@@ -1,0 +1,442 @@
+{
+"a.latest": [
+"최근 결과",
+"Latest result"
+],
+"a.import": [
+"가져오기",
+"Import"
+],
+"a.analyse": [
+"분석",
+"Analyse"
+],
+"a.system.desc": [
+"Lynis로 이 Kali 시스템의 보안 설정을 일반 사용자 권한으로 점검하거나, 승인된 다른 시스템에서 만든 Lynis 보고서를 가져옵니다. KSC는 원격 시스템 설정을 바꾸지 않습니다.",
+"Audit this Kali host with Lynis as a normal user, or import a Lynis report produced on another authorized system. KSC never changes remote settings."
+],
+"a.system.import_hint": [
+"다른 시스템에서 실행한 lynis-report.dat는 아래에서 가져올 수 있습니다.",
+"A lynis-report.dat from another system can be imported below."
+],
+"a.ad.desc": [
+"승인된 환경에서 생성한 PingCastle 보고서를 가져와 AD 위험 규칙과 점수를 분석합니다. KSC는 도메인 자격 증명을 다루거나 AD 데이터를 수집하지 않습니다.",
+"Import a PingCastle report produced in an authorized environment to analyse AD risk rules and scores. KSC never handles domain credentials or collects AD data."
+],
+"a.traffic.desc": [
+"PCAP을 tshark로 분석하거나, 승인된 대상 IP와 주고받는 트래픽만 dumpcap으로 캡처합니다(cap_net_raw, root 불필요). 평문 프로토콜은 발견 사항으로 기록됩니다.",
+"Analyse PCAPs with tshark, or capture only traffic to/from an authorized IP with dumpcap (cap_net_raw, no root). Plaintext protocols become findings."
+],
+"a.wireless.desc": [
+"airodump-ng CSV를 가져와 주변 AP의 암호화 방식을 분석합니다. 이 VM에는 무선 어댑터가 없어 KSC가 직접 수집하지 않으며, 공격 기능은 제공하지 않습니다.",
+"Import airodump-ng CSV to review nearby APs' encryption. This VM has no wireless adapter so KSC does not collect itself, and offers no attack features."
+],
+"a.threat.desc": [
+"Suricata eve.json을 가져와 경보를 시그니처·출발지·목적지·시간대로 요약합니다. 경보는 '사건'이지 취약점이 아니므로 발견 사항으로 만들지 않습니다.",
+"Import Suricata eve.json and summarise alerts by signature, source, destination and time. Alerts are events, not vulnerabilities, so they are not turned into findings."
+],
+"a.container.desc": [
+"Trivy(이미지·파일시스템·비밀 정보)와 Checkov(IaC) JSON 결과를 가져와 발견 사항으로 정규화합니다. 비밀 정보 값은 저장하지 않고 위치만 기록합니다.",
+"Import Trivy (images, filesystems, secrets) and Checkov (IaC) JSON into findings. Secret values are never stored — only their location."
+],
+"a.forensics.desc": [
+"증거 파일을 받으면 즉시 SHA-256을 기록하고 읽기 전용으로 보관한 뒤, file·exiftool로 분석하고 분석 후 해시를 다시 확인해 원본이 바뀌지 않았음을 보여 줍니다.",
+"Evidence is hashed (SHA-256) on intake and stored read-only, analysed with file and exiftool, then re-hashed to show the original was not modified."
+],
+"up.how": [
+"결과 파일 만드는 법",
+"How to produce the file"
+],
+"up.note": [
+"파일은 읽기 전용으로 보관되고 해시가 기록됩니다.",
+"Files are stored read-only with their hash recorded."
+],
+"up.forensics": [
+"증거 파일 분석",
+"Analyse an evidence file"
+],
+"up.forensics.desc": [
+"이미지, 문서, 실행 파일 등 어떤 파일이든 형식·메타데이터·해시를 확인합니다(최대 200MB).",
+"Check type, metadata and hash of any file (up to 200 MB)."
+],
+"up.pcap": [
+"PCAP 분석 (tshark)",
+"PCAP analysis (tshark)"
+],
+"up.pcap.desc": [
+"승인된 실습 환경에서 캡처한 .pcap/.pcapng 파일의 프로토콜, 통신 흐름, 평문 노출을 분석합니다.",
+"Analyse protocols, flows and plaintext exposure in a .pcap/.pcapng captured in an authorized lab."
+],
+"up.openvas": [
+"Greenbone/OpenVAS 결과 가져오기",
+"Import Greenbone/OpenVAS results"
+],
+"up.openvas.desc": [
+"GVM 보고서 XML을 가져옵니다. QoD 80% 이하(버전 배너 기반) 결과는 '의심'으로 표시합니다.",
+"Import a GVM report XML. Results with QoD ≤ 80% (banner-based) are marked 'suspected'."
+],
+"up.openvas.how": [
+"gvm-cli … --xml '<get_reports report_id=\"…\" format_id=\"a994b278-1f62-11e1-96ac-406186ea4fc5\"/>' > report.xml",
+"gvm-cli … --xml '<get_reports report_id=\"…\" format_id=\"a994b278-1f62-11e1-96ac-406186ea4fc5\"/>' > report.xml"
+],
+"up.suricata": [
+"Suricata eve.json 가져오기",
+"Import Suricata eve.json"
+],
+"up.suricata.desc": [
+"EVE JSON 로그(한 줄에 이벤트 하나)에서 alert 이벤트를 요약합니다.",
+"Summarise alert events from an EVE JSON log (one event per line)."
+],
+"up.suricata.how": [
+"sudo cp /var/log/suricata/eve.json ~/eve.json   # 센서에서",
+"sudo cp /var/log/suricata/eve.json ~/eve.json   # on the sensor"
+],
+"up.pingcastle": [
+"PingCastle 보고서 가져오기",
+"Import a PingCastle report"
+],
+"up.pingcastle.desc": [
+"PingCastle healthcheck XML(ad_hc_<도메인>.xml)을 가져옵니다.",
+"Import a PingCastle healthcheck XML (ad_hc_<domain>.xml)."
+],
+"up.pingcastle.how": [
+"PingCastle.exe --healthcheck --server dc01.lab.local   # 도메인 가입 Windows에서",
+"PingCastle.exe --healthcheck --server dc01.lab.local   # on a domain-joined Windows host"
+],
+"up.trivy": [
+"Trivy 결과 가져오기",
+"Import Trivy results"
+],
+"up.trivy.desc": [
+"trivy image/fs/config의 JSON 결과(취약점, 설정 오류, 비밀 정보)를 가져옵니다.",
+"Import trivy image/fs/config JSON (vulnerabilities, misconfigurations, secrets)."
+],
+"up.trivy.how": [
+"trivy image --format json -o trivy.json lab/web:1.0",
+"trivy image --format json -o trivy.json lab/web:1.0"
+],
+"up.checkov": [
+"Checkov 결과 가져오기",
+"Import Checkov results"
+],
+"up.checkov.desc": [
+"Terraform·Kubernetes·Dockerfile 등 IaC 점검 JSON을 가져옵니다.",
+"Import IaC scan JSON for Terraform, Kubernetes, Dockerfiles…"
+],
+"up.checkov.how": [
+"checkov -d ./infra -o json > checkov.json",
+"checkov -d ./infra -o json > checkov.json"
+],
+"up.lynis": [
+"Lynis 보고서 가져오기",
+"Import a Lynis report"
+],
+"up.lynis.desc": [
+"다른 시스템에서 실행한 Lynis의 lynis-report.dat를 가져옵니다.",
+"Import lynis-report.dat from a Lynis run on another system."
+],
+"up.lynis.how": [
+"sudo lynis audit system --quick && sudo cp /var/log/lynis-report.dat ~/",
+"sudo lynis audit system --quick && sudo cp /var/log/lynis-report.dat ~/"
+],
+"up.airodump": [
+"airodump-ng CSV 가져오기",
+"Import airodump-ng CSV"
+],
+"up.airodump.desc": [
+"승인된 무선 조사에서 저장한 airodump-ng의 -01.csv 파일을 가져옵니다.",
+"Import the -01.csv file saved by airodump-ng during an authorized wireless survey."
+],
+"up.airodump.how": [
+"sudo airodump-ng --output-format csv -w survey wlan0mon",
+"sudo airodump-ng --output-format csv -w survey wlan0mon"
+],
+"evd.store": [
+"증거 보관소",
+"Evidence store"
+],
+"evd.type": [
+"형식 (file)",
+"Type (file)"
+],
+"evd.at_intake": [
+"접수 시",
+"at intake"
+],
+"evd.source": [
+"출처",
+"Source"
+],
+"evd.verify": [
+"무결성 확인",
+"Verify"
+],
+"evd.verify_ok": [
+"무결성 확인: 접수 시 해시와 일치",
+"Integrity OK: matches intake hash"
+],
+"evd.verify_bad": [
+"무결성 불일치: 파일이 변경되었거나 없습니다",
+"Integrity MISMATCH: file changed or missing"
+],
+"evd.integrity": [
+"원본 무결성",
+"Original integrity"
+],
+"evd.store.help": [
+"접수 직후 기록한 해시와 지금 다시 계산한 해시가 같으면, 분석 과정에서 원본이 바뀌지 않았음을 증명할 수 있습니다. 파일은 읽기 전용(0444)으로 보관되며, 확인할 때마다 감사 로그에 남습니다.",
+"If the hash recorded at intake equals a fresh hash now, the original was not modified during analysis. Files are stored read-only (0444) and every check is written to the audit log."
+],
+"tr.packets": [
+"패킷",
+"Packets"
+],
+"tr.bytes": [
+"바이트",
+"Bytes"
+],
+"tr.duration": [
+"캡처 길이",
+"Capture length"
+],
+"tr.truncated": [
+"20만 패킷에서 잘림",
+"cut at 200k packets"
+],
+"tr.protocols": [
+"프로토콜 분포",
+"Protocol mix"
+],
+"tr.plain_legend": [
+"평문 프로토콜 — 내용을 그대로 읽을 수 있음",
+"Plaintext protocol — content readable as-is"
+],
+"tr.visible": [
+"네트워크에서 보이는 이름",
+"Names visible on the wire"
+],
+"tr.visible.help": [
+"HTTP는 Host와 경로·내용 전체가 보이지만, HTTPS는 TLS SNI(접속 호스트명)만 보입니다. DNS 질의도 기본적으로 평문입니다.",
+"HTTP exposes Host plus the whole path and content; HTTPS exposes only the TLS SNI hostname. DNS queries are plaintext by default too."
+],
+"tr.flows": [
+"통신 흐름 (상위 25개)",
+"Flows (top 25)"
+],
+"tr.no_capture": [
+"캡처된 패킷이 없습니다. 대상과 실제로 통신이 있었는지 확인하세요.",
+"No packets captured. Check that traffic to the target actually occurred."
+],
+"tr.captured": [
+"{size} 바이트 캡처 → 증거로 보관하고 분석 작업을 시작했습니다.",
+"Captured {size} bytes → stored as evidence and analysis started."
+],
+"tf.dumpcap": [
+"실시간 캡처 (dumpcap)",
+"Live capture (dumpcap)"
+],
+"tf.dumpcap.desc": [
+"범위 검증된 대상 IP와 주고받는 패킷만 정해진 시간 동안 캡처합니다. 다른 사람의 통신은 캡처 필터로 제외됩니다.",
+"Capture only packets to/from a scope-verified IP for a fixed time. Other people's traffic is excluded by the capture filter."
+],
+"opt.dumpcap.iface": [
+"인터페이스",
+"Interface"
+],
+"opt.dumpcap.duration": [
+"캡처 시간",
+"Duration"
+],
+"opt.dumpcap.duration.10": [
+"10초",
+"10 s"
+],
+"opt.dumpcap.duration.30": [
+"30초",
+"30 s"
+],
+"opt.dumpcap.duration.60": [
+"60초",
+"60 s"
+],
+"opt.dumpcap.iface.any": [
+"any (모든 인터페이스)",
+"any (all interfaces)"
+],
+"opt.dumpcap.iface.lo": [
+"lo (로컬 루프백)",
+"lo (loopback)"
+],
+"ex.dumpcap.i": [
+"캡처할 네트워크 인터페이스 (dumpcap -D 목록에서만 선택)",
+"Interface to capture on (only from dumpcap -D)"
+],
+"ex.dumpcap.f": [
+"캡처 필터: 범위 검증된 IP와 주고받는 패킷만",
+"Capture filter: only packets to/from the verified IP"
+],
+"ex.dumpcap.dur": [
+"정해진 시간 후 자동 종료",
+"Stop automatically after the duration"
+],
+"ex.dumpcap.size": [
+"파일 크기 50MB 상한",
+"50 MB file-size cap"
+],
+"ex.dumpcap.w": [
+"결과 파일 → 증거로 보관 후 tshark 분석",
+"Output file → stored as evidence, then analysed by tshark"
+],
+"tf.lynis": [
+"로컬 시스템 감사 (Lynis)",
+"Local system audit (Lynis)"
+],
+"tf.lynis.desc": [
+"이 Kali 시스템을 일반 사용자 권한(--pentest)으로 점검합니다. root가 필요한 일부 항목은 건너뜁니다.",
+"Audits this Kali host as a normal user (--pentest); checks that need root are skipped."
+],
+"ex.lynis.audit": [
+"로컬 시스템 감사",
+"Audit the local system"
+],
+"ex.lynis.quick": [
+"대화형 입력 없이 진행",
+"No interactive pauses"
+],
+"ex.lynis.pentest": [
+"비권한 모드",
+"Non-privileged mode"
+],
+"ex.lynis.report": [
+"보고서 파일 → KSC가 파싱",
+"Report file for KSC to parse"
+],
+"fo.privacy": [
+"공유 시 주의할 메타데이터",
+"Metadata to check before sharing"
+],
+"fo.meta.help": [
+"메타데이터는 파일 내용과 별개로 '누가, 언제, 무엇으로, 어디서' 만들었는지를 담습니다. 포렌식에서는 근거가 되고, 공개 문서에서는 정보 노출이 됩니다.",
+"Metadata records who, when, with what and where a file was made — evidence in forensics, a leak in published documents."
+],
+"th.alerts": [
+"경보 수",
+"Alerts"
+],
+"th.other": [
+"경보가 아닌 이벤트 {n}개 제외",
+"{n} non-alert events skipped"
+],
+"th.signatures": [
+"시그니처별",
+"By signature"
+],
+"th.signature": [
+"시그니처",
+"Signature"
+],
+"th.count": [
+"건수",
+"Count"
+],
+"th.sources": [
+"출발지",
+"Sources"
+],
+"th.destinations": [
+"목적지",
+"Destinations"
+],
+"th.timeline": [
+"시간대별 경보",
+"Alerts per hour"
+],
+"th.help": [
+"경보는 '규칙과 일치한 트래픽이 있었다'는 사실입니다. 공격 성공 여부는 대상 시스템의 로그와 상태로 따로 확인해야 하며, 같은 출발지의 경보가 몰려 있다면 KSC 같은 진단 도구의 스캔일 수도 있습니다.",
+"An alert means traffic matched a rule. Whether an attack succeeded must be checked on the target's logs and state — a burst from one source might be your own scanner (e.g. KSC)."
+],
+"ad.domain": [
+"도메인",
+"Domain"
+],
+"ad.generated": [
+"보고서 생성",
+"Generated"
+],
+"ad.lower_better": [
+"낮을수록 좋음",
+"lower is better"
+],
+"ad.help": [
+"PingCastle 점수는 범주별 위험 규칙 점수의 합(최대 100)입니다. 가장 높은 범주부터, 특히 권한 있는 계정(Privileged) 규칙부터 조치합니다.",
+"PingCastle scores sum the risk-rule points per category (max 100). Start with the highest category, especially Privileged-account rules."
+],
+"ct.artifact": [
+"대상",
+"Artifact"
+],
+"ct.counts": [
+"유형별",
+"By type"
+],
+"ct.trivy.help": [
+"이미지 안 패키지 DB 기준이라 배너보다 신뢰도가 높습니다. Fixed 버전이 있으면 베이스 이미지 갱신이 가장 빠른 조치입니다.",
+"Based on the image's package DB, so more reliable than banners. If a fixed version exists, rebuilding on an updated base image is the fastest fix."
+],
+"ct.checkov.help": [
+"Checkov OSS는 대부분 심각도를 제공하지 않습니다. 이 경우 KSC는 임의로 점수를 만들지 않고 info로 표시합니다.",
+"Checkov OSS usually gives no severity. KSC then shows 'info' rather than inventing one."
+],
+"sy.no_report": [
+"Lynis 보고서 파일이 생성되지 않았습니다. 출력에서 오류를 확인하세요.",
+"Lynis produced no report file; check the output for errors."
+],
+"sy.warnings": [
+"경고",
+"Warnings"
+],
+"sy.suggestions": [
+"제안",
+"Suggestions"
+],
+"sy.tests": [
+"수행 점검",
+"Tests run"
+],
+"sy.help": [
+"Hardening index는 Lynis가 수행한 점검 중 양호한 비율에 가까운 참고 지표입니다. 일반 사용자 권한 실행은 일부 점검을 건너뛰므로 root 실행 결과와 다를 수 있습니다. KSC 매핑: 경고=Medium, 제안=Low.",
+"The hardening index is a rough share of passed checks. Non-root runs skip some checks, so results differ from root runs. KSC mapping: warning=Medium, suggestion=Low."
+],
+"wl.privacy": [
+"암호화",
+"Privacy"
+],
+"wl.help": [
+"OPN은 암호화 없음, WEP은 수 분 내 해독 가능한 깨진 방식, WPA/TKIP는 사용 중단 권고입니다. WPA2-CCMP 이상, 가능하면 WPA3를 사용합니다.",
+"OPN = no encryption, WEP = broken in minutes, WPA/TKIP = deprecated. Use WPA2-CCMP or better, ideally WPA3."
+],
+"ov.banner": [
+"버전 배너 기반 결과",
+"Banner-based results"
+],
+"ov.banner.help": [
+"QoD ≤ 80%: 의심으로 표시",
+"QoD ≤ 80%: marked suspected"
+],
+"err.file.not_pcap": [
+"PCAP/PCAPNG 파일이 아닙니다(매직 넘버 불일치).",
+"Not a PCAP/PCAPNG file (magic number mismatch)."
+],
+"err.opt.iface": [
+"허용되지 않은 인터페이스입니다.",
+"Interface not allowed."
+],
+"err.opt.duration": [
+"허용되지 않은 시간입니다.",
+"Duration not allowed."
+],
+"job.parsed.raw": [
+"도구 원본 출력에서 파싱",
+"Parsed from the tool's raw output"
+]
+}

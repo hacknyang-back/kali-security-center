@@ -140,3 +140,20 @@ $$('form[data-crypto]').forEach(form => form.addEventListener('submit', async e 
   if (tb) tb.innerHTML = r.scrypt.map(x => `<tr><td>${esc(x.salt)}</td><td style="overflow-wrap:anywhere">${esc(x.hash)}</td></tr>`).join('');
   out.hidden = false;
 }));
+
+// Evidence upload / result import (multipart) and local tool runs; both open the resulting job
+$$('form[data-upload]').forEach(form => form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('button.primary', form), errEl = $('[data-err]', form), fd = new FormData(form);
+  fd.append('kind', form.dataset.upload);
+  btn.disabled = true;
+  const r = await (await fetch('/api/evidence', { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json();
+  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; btn.disabled = false; return; }
+  location.href = `/jobs/${r.job}`;
+}));
+$$('form[data-run-local]').forEach(form => form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await api(form.dataset.runLocal, {}), errEl = $('[data-err]', form);
+  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; return; }
+  location.href = `/jobs/${r.job}`;
+}));

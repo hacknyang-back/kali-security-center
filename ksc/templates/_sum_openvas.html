@@ -1,0 +1,2 @@
+<dl class="kv"><dt>Hosts</dt><dd class="mono">{{ s.hosts | join(', ') }}</dd><dt>{{ t('kpi.findings') }}</dt><dd>{{ s.results }} — {% for k, n in s.by_severity.items() %}{{ m.sev(k) }} {{ n }} {% endfor %}</dd>
+  <dt>{{ t('ov.banner') }}</dt><dd>{{ s.banner_based }} <span class="help">{{ t('ov.banner.help') }}</span></dd></dl>

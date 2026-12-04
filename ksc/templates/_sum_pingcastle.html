@@ -1,0 +1,3 @@
+<dl class="kv"><dt>{{ t('ad.domain') }}</dt><dd class="mono">{{ s.domain }}</dd><dt>{{ t('ad.generated') }}</dt><dd>{{ s.generated }}</dd></dl>
+<div class="grid g4" style="margin:.6rem 0">{% for k, v in s.scores.items() %}<div class="card kpi"><span class="label">{{ k | replace('Score','') }}</span><span class="value">{{ v }}</span><span class="sub">/100 · {{ t('ad.lower_better') }}</span></div>{% endfor %}</div>
+<p class="help learn-only">{{ t('ad.help') }}</p>

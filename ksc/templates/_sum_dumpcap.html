@@ -1,0 +1,1 @@
+{% if s.error %}<p class="help">{{ t('tr.no_capture') }}</p>{% else %}<p>{{ t('tr.captured', size=s.size) }} <a href="/jobs/{{ s.analysis_job }}">#{{ s.analysis_job }} tshark →</a></p>{% endif %}

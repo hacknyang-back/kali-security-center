@@ -1,0 +1,4 @@
+<dl class="kv"><dt>{{ t('ct.artifact') }}</dt><dd class="mono">{{ s.artifact }} <span class="help">({{ s.type }})</span></dd>
+  <dt>{{ t('ct.counts') }}</dt><dd>{% for k, n in s.counts.items() %}<span class="chip">{{ k }} {{ n }}</span> {% endfor %}</dd>
+  <dt>{{ t('sev') }}</dt><dd>{% for k, n in s.by_severity.items() %}{{ m.sev(k) }} {{ n }} {% endfor %}</dd></dl>
+<p class="help learn-only">{{ t('ct.trivy.help') }}</p>

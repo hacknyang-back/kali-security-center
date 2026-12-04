@@ -1,0 +1,5 @@
+<dl class="kv"><dt>{{ t('evd.integrity') }}</dt><dd>{% if s.integrity_ok %}<span class="badge ok">{{ t('evd.verify_ok') }}</span>{% else %}<span class="badge st-failed">{{ t('evd.verify_bad') }}</span>{% endif %}</dd>
+  {% if s.privacy %}<dt>{{ t('fo.privacy') }}</dt><dd>{% for k in s.privacy %}<span class="chip">{{ k }}</span> {% endfor %}</dd>{% endif %}</dl>
+{% for g, kv in s.groups.items() %}<details class="learn-more" {% if g in ('File','EXIF','IFD0','XMP-dc','PDF','GPS','Composite') %}open{% endif %}><summary><b>{{ g }}</b> <span class="help">({{ kv | length }})</span></summary>
+  <dl class="kv mono" style="font-size:.78rem;overflow-wrap:anywhere;margin-top:.4rem">{% for k, v in kv.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl></details>{% endfor %}
+<p class="help learn-only">{{ t('fo.meta.help') }}</p>

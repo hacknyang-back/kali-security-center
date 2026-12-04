@@ -48,9 +48,15 @@
     </section>
     {% endif %}
 
+    {% if j.tool != 'nmap' and j.summary and not j.summary.error %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('job.parsed') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t("job.parsed.raw") }}</span></div>
+      {% with s = j.summary %}{% include '_sum_' ~ j.tool ~ '.html' ignore missing %}{% endwith %}
+    </section>
+    {% endif %}
     {% if jf %}
     <section class="card">
-      <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('job.findings') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('job.parsed.src') }}</span></div>
+      <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('job.findings') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t("job.parsed.raw") }}</span></div>
       <div class="table-wrap"><table><thead><tr><th>{{ t('finding.event') }}</th><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th></tr></thead><tbody>
       {% for f in jf %}<tr><td><span class="badge {{ {'reverified':'ok','regressed':'st-failed','not_detected':'warn','created':'sev-low'}.get(f.ev, 'sev-info') }}">{{ t('ev.' ~ f.ev) }}</span></td>
         <td>{{ m.sev(f.severity) }}</td><td style="min-width:14rem"><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a></td><td>{{ m.fstatus(f.status) }}</td></tr>{% endfor %}

@@ -8,7 +8,7 @@ Version: see `VERSION` · Updated: 2026-12-05
 | M1 핵심 진단 흐름 | ✅ 완료·검증 (Nmap 실행→XML 파싱→자산·서비스→대시보드) |
 | M2 취약점·웹·보고 | ✅ 완료·검증 (curl/sslscan/WhatWeb/Nikto/Nuclei 실행→정규화→조치→재검증→보고서) |
 | M3 교육 | ✅ 완료·검증 (카드 71: 취약점 13·포트 25·개념 11·도구 22, 시각화 5, KB, 인증·암호 실습) |
-| M4 확장 영역 | ⏳ "준비 중(M4)" 화면만 |
+| M4 확장 영역 | ✅ 완료·검증 (7개 영역 실제 실행/가져오기 + 증거 보관소 + 교육 카드 8) |
 
 ## 구현됨 (실제 동작)
 - 로그인(scrypt, 최초 1회 비밀번호 출력·강제 변경, 실패 rate limit), 세션 쿠키 HttpOnly+SameSite=Strict, CSRF, 보안 헤더/CSP
@@ -27,20 +27,19 @@ Version: see `VERSION` · Updated: 2026-12-05
 - 취약점 카드 13종(9.2 구조 6단계, CWE·OWASP 2021·KISA 대상 범주, 변경 영향) → Finding·보고서 '분석' 자동 연결, 카드에 '이 프로젝트에서 발견된 위치'
 - 도구 카드 22종(A등급 전부 + B/C 대표, C등급 미실행 사유), 시각화 5종(TCP, HTTP, DNS, TLS 핸드셰이크, 해시 vs 암호화)
 - Knowledge Base(/kb): CVE·CWE·CVSS·OWASP·KISA 설명(출처·판·갱신일), 도구 보고 CVE/CWE만 표시, KISA 항목 번호 미표기
+- M4 증거 보관소: 업로드 즉시 SHA-256·file 매직 기록, 읽기 전용(0444) 보관, 분석 후 해시 재확인, 무결성 확인 버튼(감사 로그)
+- Traffic(/traffic): PCAP→tshark 필드 추출·집계(프로토콜·흐름·DNS/HTTP Host/SNI), 평문 프로토콜→Finding; dumpcap 실시간 캡처(범위 검증 IP `host` 필터, 10/30/60초, 50MB, root 불필요) → 증거 보관 → 자동 분석
+- Forensics(/forensics): file + exiftool 메타데이터(그룹별, 개인정보성 태그 표시)
+- 결과 가져오기(공용 업로드 경로 → job → findings → 재검증): OpenVAS XML(/vulns, QoD≤80 의심), Suricata eve.json(경보=사건, Finding 미생성), PingCastle XML, Trivy JSON(비밀 값 미저장), Checkov JSON(심각도 없음→info), Lynis report, airodump-ng CSV. XML DTD 거부
+- System(/system): Lynis 로컬 감사(--pentest, 일반 사용자) — Lynis 설치 시 실행, 미설치 시 가져오기
+- M4 교육 카드 8종: 하드닝, AD 구조, 패킷 구조, IDS/IPS·오탐/미탐, 컨테이너·클라우드, 포렌식 증거 보존, Wi-Fi·모바일 권한, 약한 무선 암호화
 - Auth & Crypto(/crypto): 해시·Salt(scrypt), 파일 SHA-256 + file 매직 넘버, openssl x509 인증서 해석 — 로컬 계산, 저장 안 함
 
 ## 준비 중 (이유)
-- M4 System(Lynis 미설치 — USER_ACTIONS), Traffic, AD, Container(Trivy/Checkov 미설치), Forensics, Threat, Wireless
-- Netdiscover 연동: ARP는 raw 권한 필요, nmap 같은 서브넷 ARP 탐색으로 대체 중
+- Lynis/Trivy/Checkov/Suricata 직접 실행: 미설치(USER_ACTIONS) — 결과 가져오기는 동작
+- BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
 
 ## 다음 작업
-1. M4 확장 영역별 최소 1개 실제 연동/가져오기 + 교육 콘텐츠:
-   - Forensics: 업로드 파일 file/exiftool/sha256sum (도구 설치됨, 가장 먼저)
-   - Traffic: PCAP 업로드 → tshark 프로토콜 계층·대화 통계 (설치됨)
-   - Threat: Suricata eve.json 가져오기 (파서만)
-   - AD: PingCastle XML / BloodHound JSON 가져오기 (파서만)
-   - System: Lynis(미설치 → USER_ACTIONS), 설치 전엔 로컬 읽기 전용 점검 안내
-   - Container: Trivy/Checkov(미설치) JSON 결과 가져오기
-   - Wireless: Kismet 로그 가져오기(어댑터 없음)
-2. 1.0.0: M4 완료 후 VERSION 갱신, 체크섬, 최종 보고(REQUIREMENTS §20)
+1. 1.0.0: VERSION 갱신, 체크섬, 최종 보고(REQUIREMENTS §20)
+2. 이후 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시 목록 포함
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분(3,266 템플릿, -rl 20)

@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import VERSION, auth, content, db, findings, i18n, nmap, reports, runner, scope, tools, webtools
+from . import VERSION, auth, content, db, evidence, findings, i18n, imports, nmap, reports, runner, scope, tools, webtools
 
 BASE = Path(__file__).parent
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -23,6 +23,7 @@ tpl = Jinja2Templates(directory=BASE / "templates")
 tpl.env.filters["fromjson"] = json.loads
 runner.PARSERS["nmap"] = nmap.parse_job
 runner.PARSERS.update({k: v.parse for k, v in webtools.TOOLS.items()})
+runner.PARSERS.update(exiftool=evidence.EXIFTOOL.parse, tshark=evidence.TSHARK.parse, dumpcap=evidence.CAPTURE.parse, lynis=imports.LYNIS.parse)
 
 SEVERITIES = ["critical", "high", "medium", "low", "info"]
 # (path, key, icon, milestone-if-not-ready). Unready areas stay visible as "coming (Mx)".
@@ -30,11 +31,11 @@ NAV = [
     ("overview", [("/", "nav.dashboard", "gauge", None), ("/projects", "nav.projects", "folder", None),
                   ("/assets", "nav.assets", "server", None)]),
     ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", None),
-                ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", "M4"),
-                ("/ad", "nav.ad", "sitemap", "M4"), ("/traffic", "nav.traffic", "activity", "M4"),
-                ("/crypto", "nav.crypto", "key", None), ("/wireless", "nav.wireless", "wifi", "M4"),
-                ("/threat", "nav.threat", "alert", "M4"), ("/container", "nav.container", "box", "M4"),
-                ("/forensics", "nav.forensics", "search", "M4")]),
+                ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", None),
+                ("/ad", "nav.ad", "sitemap", None), ("/traffic", "nav.traffic", "activity", None),
+                ("/crypto", "nav.crypto", "key", None), ("/wireless", "nav.wireless", "wifi", None),
+                ("/threat", "nav.threat", "alert", None), ("/container", "nav.container", "box", None),
+                ("/forensics", "nav.forensics", "search", None)]),
     ("respond", [("/remediation", "nav.remediation", "wrench", None), ("/reports", "nav.reports", "file", None)]),
     ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", None),
                    ("/tools", "nav.tools", "toolbox", None)]),
@@ -364,7 +365,7 @@ def discovery(req: Request, target: str = ""):
                 installed=tools.installed("nmap"), nmap_tool=tools.get("nmap"), defaults=nmap.DEFAULTS)
 
 
-TOOLS = {"nmap": nmap, **webtools.TOOLS}
+TOOLS = {"nmap": nmap, **webtools.TOOLS, "dumpcap": evidence.CAPTURE}
 
 
 def _prepare(req, tid, body):
@@ -560,6 +561,99 @@ def report_export(req: Request, pid: int, fmt: str):
         return tpl.TemplateResponse(req, "report.html", {"d": d, "t": t, "L": lambda o: i18n.L(o, lang), "lang": lang,
                                                          "fmt_ts": fmt_ts, "version": VERSION, "theme": p["theme"]})
     return Response("unknown format", status_code=400)
+
+
+# ---------- M4 areas: evidence upload, result imports, local tools ----------
+AREAS = {  # area -> (concept card, import kinds, tools whose jobs/findings belong here)
+    "system": ("concept-hardening", ["lynis"], ["lynis"]),
+    "ad": ("concept-ad", ["pingcastle"], ["pingcastle"]),
+    "traffic": ("concept-packet", [], ["tshark", "dumpcap"]),
+    "wireless": ("concept-wifi", ["airodump"], ["airodump"]),
+    "threat": ("concept-ids", ["suricata"], ["suricata"]),
+    "container": ("concept-container", ["trivy", "checkov"], ["trivy", "checkov"]),
+    "forensics": ("concept-forensics", [], ["exiftool"]),
+}
+
+
+@app.post("/api/evidence")
+async def evidence_upload(req: Request, f: UploadFile, kind: str = Form(...)):
+    p = current_project(req)
+    if not p:
+        return err(req, "scope.no_project")
+    if kind not in ("forensics", "pcap", *imports.KINDS):
+        return err(req, "opt.unknown_tool")
+    try:
+        ev = await evidence.intake(p["id"], f, req.state.sess["username"])
+    except nmap.OptionError:
+        return err(req, "file.too_large")
+    if kind in imports.KINDS:
+        return {"job": imports.run(p["id"], kind, ev, req.state.sess["username"])}
+    tool = evidence.TSHARK if kind == "pcap" else evidence.EXIFTOOL
+    if kind == "pcap" and ev["kind"] != "pcap":
+        return err(req, "file.not_pcap")
+    if not tools.installed(tool.bin):
+        return err(req, "tool_missing")
+    jid = runner.submit(p["id"], tool.id, "analyse", ev["name"], tool.build(ev), {"evidence_id": ev["id"]})
+    db.audit(req.state.sess["username"], "job_submit", f"#{jid} {tool.id} evidence #{ev['id']}")
+    return {"job": jid}
+
+
+@app.post("/evidence/{eid}/verify")
+def evidence_verify(req: Request, eid: int):
+    ev = db.one("SELECT * FROM evidence WHERE id=?", eid)
+    if ev:
+        ok = evidence.verify(ev)
+        db.audit(req.state.sess["username"], "evidence_verify", f"#{eid} {ev['name']} {'match' if ok else 'MISMATCH'}")
+    return RedirectResponse(f"/forensics?verified={eid}", status_code=303)
+
+
+@app.post("/api/lynis/run")
+def lynis_run(req: Request):
+    p = current_project(req)
+    if not p:
+        return err(req, "scope.no_project")
+    if not tools.installed("lynis"):
+        return err(req, "tool_missing")
+    argv, _ = imports.LYNIS.build()
+    jid = runner.submit(p["id"], "lynis", "audit", "localhost", argv)
+    db.audit(req.state.sess["username"], "job_submit", f"#{jid} lynis local audit")
+    return {"job": jid}
+
+
+def area_view(req: Request, area: str, verified: int = 0):
+    card_id, kinds, tids = AREAS[area]
+    p = current_project(req)
+    pid = p["id"] if p else 0
+    jobs = db.q(f"SELECT * FROM jobs WHERE project_id=? AND tool IN ({','.join('?' * len(tids))}) ORDER BY id DESC LIMIT 15", pid, *tids)
+    for j in jobs:
+        j["summary"] = json.loads(j["summary"]) if j["summary"] else None
+    latest = {}
+    for j in jobs:
+        if j["status"] == "success" and j["summary"] and not j["summary"].get("error"):
+            latest.setdefault(j["tool"], j)
+    rows = [r for t in tids for r in (finding_rows(pid, tool=t) if p else [])]
+    ev = db.q("SELECT * FROM evidence WHERE project_id=? ORDER BY id DESC LIMIT 30", pid) if area in ("forensics", "traffic") else []
+    if area == "traffic":
+        ev = [e for e in ev if e["kind"] == "pcap"]
+    ok = None
+    if verified:
+        v = db.one("SELECT * FROM evidence WHERE id=? AND project_id=?", verified, pid)
+        ok = v and evidence.verify(v)
+    card = content.get(card_id)
+    icon = next(i for _, items in NAV for path, _k, i, _m in items if path == f"/{area}")
+    return page(req, "area.html", area=area, icon=icon, kinds=kinds, jobs=jobs, latest=latest, rows=list({r["id"]: r for r in rows}.values()),
+                evidence_rows=ev, verified=verified, verified_ok=ok, acard=card, inst={t: tools.get(t) for t in ("lynis", "tshark", "exiftool", "dumpcap", "file")},
+                capture=evidence.CAPTURE, targets=[e["value"] for e in db.q("SELECT value FROM scope WHERE project_id=? AND kind IN ('ip','host') AND exclude=0", pid)])
+
+
+def _area_route(area):
+    def view(req: Request, verified: int = 0):
+        return area_view(req, area, verified)
+    return view
+
+
+for _a in AREAS:  # registered before the generic placeholder route
+    app.add_api_route(f"/{_a}", _area_route(_a), methods=["GET"], response_class=HTMLResponse)
 
 
 # ---------- jobs / audit ----------

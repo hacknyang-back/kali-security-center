@@ -70,3 +70,12 @@
 ### 검증하지 못한 것
 - OWASP Top 10 최신 판과의 매핑(2021판 기준으로 표기, 공식 사이트 안내)
 - KISA 항목 번호(원칙상 미표기 — 대상 범주만 연결)
+
+## 2026-12-05 — M4
+- pytest 89 passed (tests/test_m4.py 19: 증거 0444·변조 감지, 실제 tshark로 lab.pcapng 분석→평문 HTTP Finding, 실제 exiftool,
+  캡처 argv=`host <검증 IP>`·인터페이스 허용 목록, 7종 가져오기(OpenVAS 배너 결과=의심/tentative, Trivy 비밀 값 미저장), DTD/비PCAP 거부, 7개 영역 화면)
+- 브라우저(KSC_M4=1 scripts/ui_check.py): dumpcap `lo` 10초 실제 캡처(범위 IP 127.0.0.1, curl 트래픽 82패킷) → 증거 보관 → tshark 자동 분석 성공,
+  미리보기 명령 == 실행 명령; PCAP·포렌식·OpenVAS·Suricata·PingCastle·Trivy·Checkov·Lynis·airodump 업로드 전부 성공; 무결성 재확인 "일치";
+  콘솔/HTTP 오류 없음
+- 가져오기 fixture(tests/fixtures/import)는 각 도구 공개 출력 형식에 맞춘 테스트 데이터이며 프로젝트 데이터로 표시되지 않음
+- 미검증: Lynis 로컬 실행(미설치), 실제 Greenbone/PingCastle/Trivy 출력 파일(도구 없음)

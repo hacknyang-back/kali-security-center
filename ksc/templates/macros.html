@@ -47,7 +47,7 @@
   </div>
   {% for o in spec.OPTIONS %}
     {% if o.kind == 'select' %}<div class="field"><label for="{{ tid }}-{{ o.name }}">{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</label>
-      <select id="{{ tid }}-{{ o.name }}" name="{{ o.name }}">{% for c in o.choices %}<option value="{{ c }}" {% if c == o.default %}selected{% endif %}>{{ t('opt.' ~ tid ~ '.' ~ o.name ~ '.' ~ c) }}</option>{% endfor %}</select></div>
+      <select id="{{ tid }}-{{ o.name }}" name="{{ o.name }}">{% for c in o.choices %}{% set lk = 'opt.' ~ tid ~ '.' ~ o.name ~ '.' ~ c %}<option value="{{ c }}" {% if c == o.default %}selected{% endif %}>{{ t(lk) if t(lk) != lk else c }}</option>{% endfor %}</select></div>
     {% else %}<label class="check"><input type="checkbox" name="{{ o.name }}" {% if o.default %}checked{% endif %}><span>{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</span></label>{% endif %}
   {% endfor %}
   {{ cmd_block() }}

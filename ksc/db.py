@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS findings (
 CREATE TABLE IF NOT EXISTS finding_events (
   id INTEGER PRIMARY KEY, finding_id INTEGER REFERENCES findings(id) ON DELETE CASCADE,
   ts REAL, kind TEXT, job_id INTEGER, detail TEXT);
+CREATE TABLE IF NOT EXISTS evidence (id INTEGER PRIMARY KEY, project_id INTEGER, name TEXT, path TEXT, sha256 TEXT, size INTEGER,
+  magic TEXT, mime TEXT, kind TEXT, source TEXT, created REAL, actor TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, ts REAL, actor TEXT, action TEXT, detail TEXT);
 """
 

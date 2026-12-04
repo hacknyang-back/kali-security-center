@@ -21,6 +21,7 @@
   <div class="grid g2" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     {{ m.toolform('nuclei', specs.nuclei, inst.nuclei, targets, target) }}
     {{ m.toolform('nikto', specs.nikto, inst.nikto, targets, target) }}
+    {% with kind='openvas' %}{% include '_upload.html' %}{% endwith %}
   </div>
   {% call m.learn_panel(t('vulns.learn.title'), 'detect') %}
     <p>{{ t('vulns.learn.body') }}</p>

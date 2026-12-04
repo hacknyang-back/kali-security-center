@@ -1,0 +1,4 @@
+{"check_type":"terraform","results":{"passed_checks":[],"failed_checks":[
+ {"check_id":"CKV_AWS_20","check_name":"S3 Bucket has an ACL defined which allows public READ access.","file_path":"/main.tf","file_line_range":[1,8],"resource":"aws_s3_bucket.data","severity":null,"guideline":"https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-1-acl-read-permissions-everyone"},
+ {"check_id":"CKV_AWS_24","check_name":"Ensure no security groups allow ingress from 0.0.0.0:0 to port 22","file_path":"/network.tf","file_line_range":[10,22],"resource":"aws_security_group.ssh","severity":"HIGH","guideline":""}]},
+ "summary":{"passed":12,"failed":2,"skipped":0,"parsing_errors":0,"resource_count":6,"checkov_version":"3.2.0"}}

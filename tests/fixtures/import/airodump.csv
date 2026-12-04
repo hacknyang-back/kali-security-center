@@ -1,0 +1,7 @@
+BSSID, First time seen, Last time seen, channel, Speed, Privacy, Cipher, Authentication, Power, # beacons, # IV, LAN IP, ID-length, ESSID, Key
+00:11:22:33:44:01, 2026-12-01 10:00:00, 2026-12-01 10:05:00,  6,  54, OPN,,   , -40,  120,  0,   0.  0.  0.  0,   8, LabGuest, 
+00:11:22:33:44:02, 2026-12-01 10:00:01, 2026-12-01 10:05:00, 11, 130, WPA2, CCMP, PSK, -50,  200,  0,   0.  0.  0.  0,   7, LabCorp, 
+00:11:22:33:44:03, 2026-12-01 10:00:02, 2026-12-01 10:05:00,  1,  54, WEP, WEP,   , -70,   50,  0,   0.  0.  0.  0,   6, OldCam, 
+
+Station MAC, First time seen, Last time seen, Power, # packets, BSSID, Probed ESSIDs
+AA:BB:CC:DD:EE:01, 2026-12-01 10:00:00, 2026-12-01 10:05:00, -45, 30, 00:11:22:33:44:01,

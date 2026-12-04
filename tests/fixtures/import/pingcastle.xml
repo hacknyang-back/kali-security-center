@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HealthcheckData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EngineVersion>3.2.0.1</EngineVersion><GenerationDate>2026-11-30T09:00:00</GenerationDate><DomainFQDN>lab.local</DomainFQDN>
+  <GlobalScore>55</GlobalScore><StaleObjectsScore>20</StaleObjectsScore><PrivilegiedGroupScore>55</PrivilegiedGroupScore><TrustScore>0</TrustScore><AnomalyScore>30</AnomalyScore>
+  <RiskRules>
+    <HealthcheckRiskRule><Points>55</Points><Category>PrivilegedAccounts</Category><Model>AccountTakeOver</Model><RiskId>P-Kerberoasting</RiskId><Rationale>Presence of Admin accounts which have a Service Principal Name: 2</Rationale></HealthcheckRiskRule>
+    <HealthcheckRiskRule><Points>20</Points><Category>StaleObjects</Category><Model>ObjectConfig</Model><RiskId>S-SMB-v1</RiskId><Rationale>SMB v1 activated on 1 DC</Rationale></HealthcheckRiskRule>
+    <HealthcheckRiskRule><Points>0</Points><Category>Anomalies</Category><Model>Audit</Model><RiskId>A-AuditDC</RiskId><Rationale>Audit policy on DC is incomplete</Rationale></HealthcheckRiskRule>
+  </RiskRules>
+</HealthcheckData>

@@ -1,0 +1,11 @@
+# Lynis Report
+report_version_major=1
+lynis_version=3.1.2
+os=Linux
+os_name=Debian
+hostname=lab-web
+hardening_index=63
+lynis_tests_done=243
+warning[]=SSH-7408|SSH option PermitRootLogin is not configured securely|PermitRootLogin|-|
+suggestion[]=AUTH-9230|Configure password hashing rounds in /etc/login.defs|-|-|
+suggestion[]=FIRE-4590|Configure a firewall/packet filter to filter incoming and outgoing traffic|-|-|

@@ -76,6 +76,44 @@ def m2_flow(pg):
     pg.goto(URL + f"/reports/{pid}/report.html"); pg.screenshot(path=OUT / "report.png", full_page=True)
 
 
+def m4_flow(pg):
+    """Real M4 runs: live capture of in-scope traffic, PCAP/evidence analysis, and every result import."""
+    import subprocess, threading
+    fx = Path(__file__).parent.parent / "tests" / "fixtures"
+    print("M4 runs:")
+    pg.goto(URL + "/traffic")
+    f = pg.locator("form[data-tool-form=dumpcap]")
+    f.locator("input[name=target]").fill("127.0.0.1")
+    f.locator("select[name=iface]").select_option("lo"); f.locator("select[name=duration]").select_option("10")
+    f.locator("[data-cmd-preview]", has_text="host 127.0.0.1").wait_for()
+    shown = f.locator("[data-cmd-preview]").inner_text().strip()
+    # generate in-scope traffic while capturing: plaintext HTTP to the lab server
+    threading.Timer(3, lambda: [subprocess.run(["curl", "-s", "-o", "/dev/null", os.environ.get("KSC_LAB_HTTP", "http://127.0.0.1:8099/")]) for _ in range(3)]).start()
+    f.locator("[data-run]").click(); pg.wait_for_url("**/jobs/*")
+    pg.wait_for_selector(".badge.st-success, .badge.st-failed", timeout=60_000); pg.wait_for_timeout(2500); pg.goto(pg.url)
+    assert pg.inner_text(".cmd code").strip() == shown, "capture: preview != executed"
+    print("  dumpcap  ->", pg.url.rsplit("/", 1)[1], pg.inner_text("[data-job-status]"))
+    pg.click("a[href^='/jobs/'] >> text=tshark"); pg.wait_for_selector(".badge.st-success, .badge.st-failed", timeout=60_000)
+    pg.wait_for_timeout(2500); pg.goto(pg.url); pg.screenshot(path=OUT / "m4-capture-analysis.png", full_page=True)
+    print("  tshark   ->", pg.url.rsplit("/", 1)[1], pg.inner_text("[data-job-status]"))
+    for page, kind, file in [("/traffic", "pcap", fx / "lab.pcapng"), ("/forensics", "forensics", Path(__file__).parent.parent / "ksc/static/img/logo.svg"),
+                             ("/vulns", "openvas", fx / "import/openvas.xml"), ("/threat", "suricata", fx / "import/eve.json"),
+                             ("/ad", "pingcastle", fx / "import/pingcastle.xml"), ("/container", "trivy", fx / "import/trivy.json"),
+                             ("/container", "checkov", fx / "import/checkov.json"), ("/system", "lynis", fx / "import/lynis-report.dat"),
+                             ("/wireless", "airodump", fx / "import/airodump.csv")]:
+        pg.goto(URL + page)
+        form = pg.locator(f"form[data-upload={kind}]")
+        form.locator("input[type=file]").set_input_files(str(file))
+        form.locator("button.primary").click(); pg.wait_for_url("**/jobs/*")
+        pg.wait_for_selector(".badge.st-success, .badge.st-failed", timeout=60_000); pg.wait_for_timeout(1500); pg.goto(pg.url)
+        st = pg.inner_text("[data-job-status]")
+        print(f"  {kind:9} -> {pg.url.rsplit('/', 1)[1]:>4} {st}", flush=True)
+        assert "실패" not in st and "Failed" not in st, kind
+        pg.goto(URL + page); pg.screenshot(path=OUT / f"m4-{page.strip('/')}-{kind}.png", full_page=True)
+    pg.goto(URL + "/forensics"); pg.locator("form[action$='/verify'] button").first.click()
+    assert "일치" in pg.inner_text("[data-verify-result]") or "matches" in pg.inner_text("[data-verify-result]"), "integrity re-check"
+
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
@@ -125,6 +163,8 @@ def main():
 
         if os.environ.get("KSC_LAB_HTTP"):
             m2_flow(pg)
+        if os.environ.get("KSC_M4"):
+            m4_flow(pg)
 
         for lang in ("ko", "en"):
             for theme in ("dark", "light"):

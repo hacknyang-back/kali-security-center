@@ -1,0 +1,8 @@
+{% if s.error %}<p class="help">{{ t('sy.no_report') }}</p>{% else %}
+<div class="grid g4" style="margin-bottom:.6rem">
+  <div class="card kpi"><span class="label">Hardening index</span><span class="value">{{ s.hardening_index or '-' }}</span><span class="sub">/100</span></div>
+  <div class="card kpi"><span class="label">{{ t('sy.warnings') }}</span><span class="value">{{ s.warnings }}</span></div>
+  <div class="card kpi"><span class="label">{{ t('sy.suggestions') }}</span><span class="value">{{ s.suggestions }}</span></div>
+  <div class="card kpi"><span class="label">{{ t('sy.tests') }}</span><span class="value">{{ s.tests or '-' }}</span></div></div>
+<dl class="kv"><dt>Host</dt><dd class="mono">{{ s.host }}</dd><dt>OS</dt><dd>{{ s.os }}</dd><dt>Lynis</dt><dd>{{ s.lynis }}</dd></dl>
+<p class="help learn-only">{{ t('sy.help') }}</p>{% endif %}
