@@ -8,13 +8,13 @@
   <div>
     <section class="card">
       <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('kb.entries') }}</h2><span class="spacer"></span>
-        <form method="get" class="row"><input type="search" name="q" value="{{ q }}" placeholder="{{ t('kb.search') }}" style="max-width:240px"><button class="btn sm">{{ m.icon('search','sm') }}</button></form></div>
+        <form method="get" class="row" style="flex-wrap:nowrap"><input type="search" name="q" value="{{ q }}" placeholder="{{ t('kb.search') }}" style="max-width:240px"><button class="btn sm">{{ m.icon('search','sm') }}</button></form></div>
       <div class="table-wrap"><table><thead><tr><th>{{ t('finding.title') }}</th><th>CWE</th><th>OWASP 2021</th><th>{{ t('kb.kisa_cat') }}</th><th>{{ t('kb.typical') }}</th><th>{{ t('kb.in_project') }}</th></tr></thead><tbody>
       {% for c in vulns %}<tr>
-        <td style="min-width:16rem"><a href="/learn/{{ c.id }}"><b>{{ L(c.title) }}</b></a></td>
-        <td>{% for w in c.cwe or [] %}<span class="chip">{{ w }}</span> {% endfor %}</td>
+        <td style="min-width:12rem"><a href="/learn/{{ c.id }}"><b>{{ L(c.title) }}</b></a></td>
+        <td>{% for w in c.cwe or [] %}<span class="chip" style="margin:0 .2rem .2rem 0">{{ w }}</span>{% endfor %}</td>
         <td>{% if c.owasp %}<span class="chip" title="{{ (kb.owasp2021 | selectattr(0,'equalto',c.owasp) | first)[1] }}">{{ c.owasp[:3] }}</span>{% else %}<span class="help">-</span>{% endif %}</td>
-        <td class="help">{% for k in c.kisa or [] %}{{ kb.kisa_cats[k][0 if lang == 'ko' else 1] }}{{ ', ' if not loop.last }}{% endfor %}</td>
+        <td class="help" style="min-width:6rem">{% for k in c.kisa or [] %}{{ kb.kisa_cats[k][0 if lang == 'ko' else 1] }}{{ ', ' if not loop.last }}{% endfor %}</td>
         <td>{{ m.sev(c.severity) }}</td>
         <td>{% if counts[c.id] %}<a href="/learn/{{ c.id }}" class="badge warn">{{ counts[c.id] }}</a>{% else %}<span class="help">0</span>{% endif %}</td></tr>
       {% else %}<tr><td colspan="6" class="help">{{ t('kb.none') }}</td></tr>{% endfor %}
@@ -25,8 +25,8 @@
     <section class="card">
       <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('kb.tool_ids') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
       {% if tool_ids %}<div class="table-wrap"><table><thead><tr><th>CVE</th><th>CWE</th><th>CVSS</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.tool') }}</th><th>{{ t('finding.status') }}</th></tr></thead><tbody>
-      {% for f in tool_ids %}<tr><td class="mono">{% if f.cve %}{% for cv in f.cve.split(',') %}<a href="https://www.cve.org/CVERecord?id={{ cv.strip() }}" target="_blank" rel="noopener noreferrer">{{ cv.strip() }}</a> {% endfor %}{% else %}-{% endif %}</td>
-        <td class="mono">{{ f.cwe or '-' }}</td><td class="mono">{{ f.cvss or '-' }}</td><td><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a></td><td>{{ f.source_tool }}</td><td>{{ m.fstatus(f.status) }}</td></tr>{% endfor %}
+      {% for f in tool_ids %}<tr><td class="mono nowrap">{% if f.cve %}{% for cv in f.cve.split(',') %}<a href="https://www.cve.org/CVERecord?id={{ cv.strip() }}" target="_blank" rel="noopener noreferrer">{{ cv.strip() }}</a> {% endfor %}{% else %}-{% endif %}</td>
+        <td class="mono nowrap">{{ f.cwe or '-' }}</td><td class="mono">{{ f.cvss or '-' }}</td><td><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a></td><td>{{ f.source_tool }}</td><td>{{ m.fstatus(f.status) }}</td></tr>{% endfor %}
       </tbody></table></div><p class="help">{{ t('kb.tool_ids.note') }}</p>
       {% else %}<p class="help">{{ t('kb.tool_ids.none') }}</p>{% endif %}
     </section>
@@ -34,7 +34,7 @@
     <section class="card">
       <div class="card-head">{{ m.icon('library') }}<h2>{{ t('kb.standards') }}</h2></div>
       {% for s in kb.standards %}
-      <details class="learn-more" {% if loop.first %}open{% endif %}><summary><b>{{ s.name }}</b> <span class="help">— {{ s.org }} · {{ s.version }}</span></summary>
+      <details class="learn-more" {% if loop.first %}open{% endif %}><summary><b>{{ s.name }}</b> <span class="help">— {{ s.org }}{% if s.version and s.version != '-' %} · {{ s.version }}{% endif %}</span></summary>
         <p style="margin:.5rem 0">{{ s[lang] }}</p><p class="help" style="overflow-wrap:anywhere"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a></p>
         {% if s.id == 'owasp' %}<ol style="padding-left:1.2rem;margin:.3rem 0">{% for o in kb.owasp2021 %}<li><span class="mono">{{ o[0] }}</span> {{ o[2] if lang == 'ko' else o[1] }}
           {% set mapped = vulns | selectattr('owasp','defined') | selectattr('owasp','equalto',o[0]) | list %}{% for c in mapped %} <a class="chip" href="/learn/{{ c.id }}">{{ L(c.title)[:18] }}…</a>{% endfor %}</li>{% endfor %}</ol>{% endif %}

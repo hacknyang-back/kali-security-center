@@ -40,7 +40,7 @@
         {% if shown %}<div class="table-wrap"><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.reason') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
         {% for p in shown %}{% set c = port_card(p.port) %}<tr>
           <td>{{ m.port_chip(p.port, p.proto) }}</td><td><span class="badge {{ 'ok' if p.state == 'open' else 'sev-info' }}">{{ p.state }}</span></td>
-          <td class="mono help">{{ p.reason }}</td><td>{{ p.name }}</td><td>{{ p.product }} {{ p.version }}{% if p.method == 'table' %} <span class="help" title="{{ t('svc.guess.help') }}">({{ t('svc.guess') }})</span>{% endif %}</td>
+          <td class="mono help nowrap">{{ p.reason }}</td><td>{{ p.name }}</td><td>{{ p.product }} {{ p.version }}{% if p.method == 'table' %} <span class="help" title="{{ t('svc.guess.help') }}">({{ t('svc.guess') }})</span>{% endif %}</td>
           <td class="learn-only">{% if c %}<a href="/learn/{{ c.id }}">{{ L(c.title) }}</a>{% endif %}</td></tr>
           {% for sc in p.scripts %}<tr><td></td><td colspan="5"><span class="chip">NSE {{ sc.id }}</span><pre class="term" style="max-height:160px;margin-top:.3rem">{{ sc.output }}</pre></td></tr>{% endfor %}
         {% endfor %}</tbody></table></div>{% else %}<p class="help">{{ t('job.no_ports') }}</p>{% endif %}

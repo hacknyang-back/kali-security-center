@@ -2,7 +2,7 @@
 {% block title %}{{ t('nav.' ~ area) }}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon(icon,'sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.' ~ area) }}</h1><p>{{ t('a.' ~ area ~ '.desc') }}</p></div></div>
-{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>{% else %}
+{{ m.demo_banner() }}
 <div class="split">
   <div>
     <div class="grid g2" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
@@ -19,7 +19,7 @@
         {{ m.cmd('lynis audit system --quick --no-colors --pentest --report-file lynis-report.dat --logfile lynis.log') }}
         {% if not (inst.lynis and inst.lynis.installed) %}<div class="alert warn" style="margin-top:.6rem">{{ m.icon('alert') }}<span>{{ t('tool.install') }}: <code>sudo apt install -y lynis</code> · {{ t('a.system.import_hint') }}</span></div>{% endif %}
         <div class="alert error" data-err hidden style="margin-top:.6rem">{{ m.icon('alert') }}<span></span></div>
-        <div class="row end" style="margin-top:.8rem"><button class="btn primary" {% if not (inst.lynis and inst.lynis.installed) %}disabled{% endif %}>{{ m.icon('play','sm') }} {{ t('run') }}</button></div>
+        <div class="row end" style="margin-top:.8rem"><button class="btn primary" {% if not project or not (inst.lynis and inst.lynis.installed) %}disabled{% endif %}>{{ m.icon('play','sm') }} {{ t('run') }}</button></div>
       </form>
       {% endif %}
       {% for kind in kinds %}{% include '_upload.html' %}{% endfor %}
@@ -45,6 +45,8 @@
     </section>
     {% endfor %}
 
+    {% for tool in tids if tool not in latest %}{% include '_sample.html' %}{% endfor %}
+
     {% if rows %}<section class="card" style="margin-top:1rem">
       <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('findings.title') }}</h2></div>
       {% include '_findings_table.html' %}
@@ -65,5 +67,4 @@
   {% endcall %}
   </div>
 </div>
-{% endif %}
 {% endblock %}

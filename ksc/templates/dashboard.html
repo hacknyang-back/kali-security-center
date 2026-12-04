@@ -1,57 +1,156 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.dashboard') }}{% endblock %}
 {% block content %}
-{% if not project %}
-  <div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>
-{% else %}
 <div class="page-head">
-  <div class="grow"><div class="crumb">{{ m.icon('folder','sm') }} {{ project.name }}</div><h1>{{ t('nav.dashboard') }}</h1><p>{{ t('dash.desc') }}</p></div>
-  <a class="btn" href="/projects/{{ project.id }}">{{ m.icon('target','sm') }} {{ t('scope') }} ({{ s.scope }})</a>
-  <a class="btn primary" href="/discovery">{{ m.icon('radar','sm') }} {{ t('nav.discovery') }}</a>
+  <div class="grow"><div class="crumb">{{ m.icon('gauge','sm') }} {{ t('navg.overview') }}</div><h1>{{ t('nav.dashboard') }}</h1><p>{{ t('dash.desc2') }}</p></div>
+  {% if project %}<a class="btn" href="/projects/{{ project.id }}">{{ m.icon('target','sm') }} {{ t('scope') }} ({{ s.scope }})</a>
+  <a class="btn primary" href="/discovery">{{ m.icon('radar','sm') }} {{ t('nav.discovery') }}</a>{% endif %}
 </div>
+
+{# ---------------- Kali host monitor (real /proc data, polled) ---------------- #}
+<section data-sysmon aria-labelledby="sys-title">
+  <div class="section-title"><h2 id="sys-title">{{ m.icon('terminal','sm') }} {{ t('sys.title') }} <span class="mono sys-host">{{ sys.host }}</span></h2>
+    <span class="live" data-live><i></i><span data-live-text data-on="{{ t('sys.live') }}" data-off="{{ t('sys.paused') }}">{{ t('sys.live') }}</span></span>
+    <button type="button" class="btn sm ghost" data-sys-pause aria-pressed="false" data-l-pause="{{ t('sys.pause') }}" data-l-resume="{{ t('sys.resume') }}">{{ m.icon('pause','sm') }}<span>{{ t('sys.pause') }}</span></button>
+  </div>
+  <div class="grid g4">
+    <div class="card metric">
+      <div class="metric-head"><span class="metric-ic" style="--c:var(--primary)">{{ m.icon('cpu','sm') }}</span><span class="label">CPU</span><span class="spacer"></span><b class="metric-val" data-s="cpu">{{ sys.cpu }}%</b></div>
+      <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="{{ t('sys.cpu_hist') }}"><path data-spark="cpu" class="area" d=""/><path data-spark-line="cpu" class="line" d=""/></svg>
+      <span class="sub">{{ t('sys.load') }} <span class="mono" data-s="load">{{ sys.load | join(' · ') }}</span> · {{ sys.cores | length }} {{ t('sys.cores') }}</span>
+    </div>
+    <div class="card metric">
+      <div class="metric-head"><span class="metric-ic" style="--c:var(--accent)">{{ m.icon('layers','sm') }}</span><span class="label">{{ t('sys.mem') }}</span><span class="spacer"></span><b class="metric-val" data-s="mem.pct">{{ sys.mem.pct }}%</b></div>
+      <div class="meter" role="meter" aria-label="{{ t('sys.mem') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ sys.mem.pct }}"><i data-bar="mem" style="width:{{ sys.mem.pct }}%"></i></div>
+      <span class="sub"><span data-s="mem.used">{{ fmt_bytes(sys.mem.used) }}</span> / {{ fmt_bytes(sys.mem.total) }}</span>
+      <span class="sub">Swap <span data-s="swap">{{ fmt_bytes(sys.mem.swap_used) }} / {{ fmt_bytes(sys.mem.swap_total) }}</span></span>
+    </div>
+    <div class="card metric">
+      <div class="metric-head"><span class="metric-ic" style="--c:var(--warn)">{{ m.icon('server','sm') }}</span><span class="label">{{ t('sys.disk') }}</span><span class="spacer"></span><b class="metric-val" data-s="disk.pct">{{ sys.disks[0].pct if sys.disks else '-' }}%</b></div>
+      {% for d in sys.disks %}<div class="disk-row"><span class="mono">{{ d.label if d.label == '/' else t('sys.disk.data') }}</span>
+        <div class="meter sm"><i data-bar="disk{{ loop.index0 }}" style="width:{{ d.pct }}%"></i></div><span class="sub" data-s="disk{{ loop.index0 }}">{{ fmt_bytes(d.used) }} / {{ fmt_bytes(d.total) }}</span></div>{% endfor %}
+    </div>
+    <div class="card metric">
+      <div class="metric-head"><span class="metric-ic" style="--c:var(--learn)">{{ m.icon('activity','sm') }}</span><span class="label">{{ t('sys.net') }}</span><span class="spacer"></span></div>
+      <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="{{ t('sys.net_hist') }}"><path data-spark="rx" class="area rx" d=""/><path data-spark-line="rx" class="line rx" d=""/><path data-spark-line="tx" class="line tx" d=""/></svg>
+      <span class="sub"><i class="dot" style="background:var(--accent)"></i> ↓ <b class="mono" data-s="net.rx">{{ fmt_bytes(sys.net.rx) }}/s</b> &nbsp; <i class="dot" style="background:var(--learn)"></i> ↑ <b class="mono" data-s="net.tx">{{ fmt_bytes(sys.net.tx) }}/s</b></span>
+    </div>
+  </div>
+
+  <div class="grid sys-grid" style="margin-top:1rem">
+    <div class="card">
+      <div class="card-head">{{ m.icon('info','sm') }}<h3>{{ t('sys.info') }}</h3></div>
+      <dl class="kv">
+        <dt>{{ t('sys.hostname') }}</dt><dd class="mono">{{ sys.host }}</dd>
+        <dt>OS</dt><dd>{{ sys.os }}</dd>
+        <dt>{{ t('sys.kernel') }}</dt><dd class="mono">{{ sys.kernel }} ({{ sys.arch }})</dd>
+        <dt>CPU</dt><dd>{{ sys.cpu_model }}</dd>
+        <dt>{{ t('sys.uptime') }}</dt><dd data-s="uptime" data-uptime="{{ sys.uptime }}">{{ sys.uptime // 86400 }}d {{ (sys.uptime % 86400) // 3600 }}h {{ (sys.uptime % 3600) // 60 }}m</dd>
+        <dt>{{ t('sys.procs') }}</dt><dd class="mono" data-s="procs">{{ sys.procs }}</dd>
+        <dt>IP</dt><dd class="mono">{% for i in sys.ifaces if i.name != 'lo' %}{% for a in i.addrs %}<span class="chip">{{ a }}</span> {% endfor %}{% endfor %}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="card-head">{{ m.icon('cpu','sm') }}<h3>{{ t('sys.per_core') }}</h3></div>
+      <div class="cores">{% for c in sys.cores %}<div class="core"><span class="mono">cpu{{ loop.index0 }}</span><div class="meter sm"><i data-core="{{ loop.index0 }}" style="width:{{ c }}%"></i></div><b class="mono num" data-core-v="{{ loop.index0 }}">{{ c }}%</b></div>{% endfor %}</div>
+      <p class="help learn-only">{{ t('sys.cpu.help') }}</p>
+    </div>
+    <div class="card">
+      <div class="card-head">{{ m.icon('activity','sm') }}<h3>{{ t('sys.ifaces') }}</h3></div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>{{ t('sys.iface') }}</th><th>{{ t('sys.state') }}</th><th>{{ t('sys.addr') }}</th><th class="num">↓/s</th><th class="num">↑/s</th></tr></thead><tbody>
+      {% for i in sys.ifaces %}<tr><td class="mono">{{ i.name }}</td><td><span class="badge {{ 'ok' if i.state in ('UP','UNKNOWN') else 'sev-info' }}">{{ i.state }}</span></td>
+        <td class="mono" style="overflow-wrap:anywhere;min-width:7rem">{{ i.addrs | join(", ") or "-" }}</td><td class="num mono" data-if-rx="{{ i.name }}">{{ fmt_bytes(i.rx) }}</td><td class="num mono" data-if-tx="{{ i.name }}">{{ fmt_bytes(i.tx) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <div class="card-head">{{ m.icon('toolbox','sm') }}<h3>{{ t('dash.tools') }}</h3><span class="spacer"></span><a href="/tools" class="btn sm ghost">{{ t('view_all') }}</a></div>
+      {% for g in 'ABC' %}
+        <div class="hbar"><span>{{ m.grade(g) }}</span><span class="track"><i style="width:{{ (100 * toolsum[g][0] / toolsum[g][1]) | round }}%"></i></span><b class="num">{{ toolsum[g][0] }}/{{ toolsum[g][1] }}</b></div>
+      {% endfor %}
+      <p class="help">{{ t('dash.tools.help') }}</p>
+    </div>
+    <div class="card">
+      <div class="card-head">{{ m.icon('history','sm') }}<h3>{{ t('sys.jobs') }}</h3><span class="spacer"></span><span class="badge st-running" data-s="jobs.n">{{ active | length }}</span></div>
+      <div data-active-jobs data-empty="{{ t('sys.jobs.none') }}" data-l-running="{{ t('job.running') }}" data-l-queued="{{ t('job.queued') }}">
+      {% for j in active %}<a class="job-line" href="/jobs/{{ j.id }}">{{ m.status(j.status) }}<b>{{ j.tool }}</b><span class="mono grow ellipsis">{{ j.target }}</span><span class="help">{{ j.project }}</span></a>
+      {% else %}<p class="help">{{ t('sys.jobs.none') }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------------- Security assessment (project data only) ---------------- #}
+<div class="section-title" style="margin-top:2rem"><h2>{{ m.icon('shield','sm') }} {{ t('dash.assess') }}{% if project %} <span class="sys-host">{{ project.name }}</span>{% endif %}</h2>{% if project %}<span class="badge ok plain">{{ t('real_data') }}</span>{% endif %}</div>
+{% if not project %}
+<div class="card start">
+  <img src="/static/img/nyang-hack.svg" alt="">
+  <div class="grow">
+    <h3>{{ t('start.title') }}</h3>
+    <p class="help">{{ t('start.desc') }}</p>
+    <ol class="start-steps">
+      <li><a href="/projects"><b>{{ t('start.s1') }}</b></a><span>{{ t('start.s1.d') }}</span></li>
+      <li><a href="/discovery"><b>{{ t('start.s2') }}</b></a><span>{{ t('start.s2.d') }}</span></li>
+      <li><a href="/learn"><b>{{ t('start.s3') }}</b></a><span>{{ t('start.s3.d') }}</span></li>
+    </ol>
+    <div class="row"><a class="btn primary" href="/projects">{{ m.icon('plus','sm') }} {{ t('project.new') }}</a><a class="btn" href="/learn">{{ m.icon('cap','sm') }} {{ t('nav.learn') }}</a></div>
+  </div>
+</div>
+{% else %}
 
 {% set phases = [('scope', s.scope > 0), ('discovery', s.assets > 0), ('assessment', s.findings > 0), ('analysis', s.findings > 0), ('validation', (s.remed.get('confirmed',0) + s.remed.get('false_positive',0)) > 0), ('remediation', s.remed.get('resolved',0) > 0), ('verification', s.remed.get('reverified',0) > 0), ('reporting', false)] %}
 <div class="card learn-only" style="margin-bottom:1rem">
-  <div class="card-head">{{ m.icon('cap') }}<h2>{{ t('process.title') }}</h2><span class="edu-label">{{ t('edu') }}</span></div>
-  <div class="row" style="gap:.4rem">
-    {% for k, done in phases %}<span class="badge {{ 'ok' if done else 'plain' }}" style="{{ '' if done else 'border-color:var(--border-strong);color:var(--muted)' }}" title="{{ t('process.' ~ k ~ '.desc') }}">{{ loop.index }}. {{ t('process.' ~ k) }}</span>{% if not loop.last %}<span style="color:var(--faint)">→</span>{% endif %}{% endfor %}
-  </div>
+  <div class="card-head">{{ m.icon('cap') }}<h3>{{ t('process.title') }}</h3><span class="edu-label">{{ t('edu') }}</span></div>
+  <ol class="phases">
+    {% for k, done in phases %}<li class="{{ 'done' if done }}" title="{{ t('process.' ~ k ~ '.desc') }}"><span>{{ loop.index }}</span>{{ t('process.' ~ k) }}</li>{% endfor %}
+  </ol>
   <p class="help" style="margin-top:.6rem">{{ t('process.help') }}</p>
 </div>
 
 <div class="grid g4">
-  <div class="card kpi"><span class="label">{{ m.icon('server','sm') }}{{ t('kpi.assets') }}</span><a class="value" href="/assets">{{ s.assets }}</a><span class="sub">{{ t('kpi.assets.sub') }}</span></div>
-  <div class="card kpi"><span class="label">{{ m.icon('layers','sm') }}{{ t('kpi.services') }}</span><a class="value" href="/assets">{{ s.services }}</a><span class="sub">{{ t('kpi.services.sub') }}</span></div>
-  <div class="card kpi"><span class="label">{{ m.icon('bug','sm') }}{{ t('kpi.findings') }}</span><span class="value">{{ s.findings }}</span><span class="sub">{{ t('kpi.findings.sub') }}</span></div>
-  <div class="card kpi"><span class="label">{{ m.icon('history','sm') }}{{ t('kpi.jobs') }}</span><a class="value" href="/jobs">{{ s.jobs_total }}</a><span class="sub">{{ t('kpi.jobs.sub', n=s.jobs_running) }}</span></div>
+  <div class="card metric"><div class="metric-head"><span class="metric-ic" style="--c:var(--primary)">{{ m.icon('server','sm') }}</span><span class="label">{{ t('kpi.assets') }}</span></div><a class="kpi-num" href="/assets">{{ s.assets }}</a><span class="sub">{{ t('kpi.assets.sub') }}</span></div>
+  <div class="card metric"><div class="metric-head"><span class="metric-ic" style="--c:var(--accent)">{{ m.icon('layers','sm') }}</span><span class="label">{{ t('kpi.services') }}</span></div><a class="kpi-num" href="/assets">{{ s.services }}</a><span class="sub">{{ t('kpi.services.sub') }}</span></div>
+  <div class="card metric"><div class="metric-head"><span class="metric-ic" style="--c:var(--crit)">{{ m.icon('bug','sm') }}</span><span class="label">{{ t('kpi.findings') }}</span></div><a class="kpi-num" href="/vulns">{{ s.findings }}</a><span class="sub">{{ t('kpi.findings.sub') }}</span></div>
+  <div class="card metric"><div class="metric-head"><span class="metric-ic" style="--c:var(--learn)">{{ m.icon('history','sm') }}</span><span class="label">{{ t('kpi.jobs') }}</span></div><a class="kpi-num" href="/jobs">{{ s.jobs_total }}</a><span class="sub">{{ t('kpi.jobs.sub', n=s.jobs_running) }}</span></div>
 </div>
 
 <div class="grid g3" style="margin-top:1rem">
   <div class="card">
     <div class="card-head"><h3>{{ t('dash.sev') }}</h3></div>
     {% set total = s.sev | map(attribute=1) | sum %}
-    <div class="sevbar" role="img" aria-label="{{ t('dash.sev') }}">{% for k, n in s.sev %}{% if n %}<i class="sev-{{ k }}" style="width:{{ 100 * n / total }}%;background:currentColor"></i>{% endif %}{% endfor %}</div>
-    <div class="legend">{% for k, n in s.sev %}<span><i class="dot sev-{{ k }}" style="background:currentColor"></i>{{ t('sev.' ~ k) }} <b>{{ n }}</b></span>{% endfor %}</div>
+    <div class="donut-wrap">
+      <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="{{ t('dash.sev') }}: {% for k, n in s.sev %}{{ t('sev.' ~ k) }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}">
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--surface-3)" stroke-width="5"/>
+        {% set ns = namespace(off=25) %}{% for k, n in s.sev %}{% if n %}{% set pct = 100 * n / total %}
+        <circle class="sev-{{ k }}" cx="21" cy="21" r="15.9" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="{{ pct }} {{ 100 - pct }}" stroke-dashoffset="{{ ns.off }}"/>
+        {% set ns.off = ns.off - pct %}{% endif %}{% endfor %}
+        <text x="21" y="21" text-anchor="middle" dy=".1em" class="donut-num">{{ total }}</text><text x="21" y="27" text-anchor="middle" class="donut-lbl">{{ t('dash.open') }}</text>
+      </svg>
+      <div class="legend col">{% for k, n in s.sev %}<span><i class="dot sev-{{ k }}" style="background:currentColor"></i>{{ t('sev.' ~ k) }} <b>{{ n }}</b></span>{% endfor %}</div>
+    </div>
     {% if not total %}<p class="help" style="margin-top:.7rem">{{ t('dash.sev.none') }}</p>{% endif %}
   </div>
   <div class="card">
-    <div class="card-head"><h3>{{ t('dash.remed') }}</h3></div>
+    <div class="card-head"><h3>{{ t('dash.remed') }}</h3><span class="spacer"></span><a href="/remediation" class="btn sm ghost">{{ t('view_all') }}</a></div>
     {% for k in ['discovered','needs_review','confirmed','resolved','reverified','false_positive'] %}
       <div class="hbar"><span>{{ t('fs.' ~ k) }}</span><span class="track"><i style="width:{{ (100 * s.remed.get(k,0) / (s.findings or 1)) | round }}%"></i></span><b class="num">{{ s.remed.get(k, 0) }}</b></div>
     {% endfor %}
   </div>
   <div class="card">
-    <div class="card-head"><h3>{{ t('dash.tools') }}</h3><span class="spacer"></span><a href="/tools" class="btn sm ghost">{{ t('view_all') }}</a></div>
-    {% for g in 'ABC' %}
-      <div class="hbar"><span>{{ m.grade(g) }}</span><span class="track"><i style="width:{{ (100 * toolsum[g][0] / toolsum[g][1]) | round }}%"></i></span><b class="num">{{ toolsum[g][0] }}/{{ toolsum[g][1] }}</b></div>
-    {% endfor %}
-    <p class="help">{{ t('dash.tools.help') }}</p>
+    <div class="card-head"><h3>{{ t('dash.top_ports') }}</h3></div>
+    {% if top_ports %}
+      {% set mx = top_ports[0].n %}
+      {% for p in top_ports %}<div class="hbar"><span>{{ m.port_chip(p.port, p.proto) }} <small style="color:var(--muted)">{{ p.name }}</small></span><span class="track"><i style="width:{{ (100 * p.n / mx) | round }}%"></i></span><b class="num">{{ p.n }}</b></div>{% endfor %}
+      <p class="help learn-only" style="margin-top:.6rem">{{ t('dash.top_ports.help') }}</p>
+    {% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
   </div>
 </div>
 
 <div class="split wide" style="margin-top:1rem">
   <div class="card">
-    <div class="card-head"><h3>{{ t('dash.topo') }}</h3><span class="badge ok plain">{{ t('real_data') }}</span></div>
+    <div class="card-head"><h3>{{ t('dash.topo') }}</h3></div>
     {% if topo %}
     <svg class="topo" viewBox="0 0 800 320" role="img" aria-label="{{ t('dash.topo') }}">
       {% for n in topo %}<line x1="400" y1="160" x2="{{ n.x }}" y2="{{ n.y }}" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="{{ '0' if n.open_ports else '4 4' }}"/>{% endfor %}
@@ -70,35 +169,26 @@
     {% else %}{{ m.empty(t('dash.no_assets'), t('dash.no_assets.desc'), 'detect', t('nav.discovery'), '/discovery') }}{% endif %}
   </div>
   <div class="card">
-    <div class="card-head"><h3>{{ t('dash.top_ports') }}</h3></div>
-    {% if top_ports %}
-      {% set mx = top_ports[0].n %}
-      {% for p in top_ports %}<div class="hbar"><span>{{ m.port_chip(p.port, p.proto) }} <small style="color:var(--muted)">{{ p.name }}</small></span><span class="track"><i style="width:{{ (100 * p.n / mx) | round }}%"></i></span><b class="num">{{ p.n }}</b></div>{% endfor %}
-      <p class="help learn-only" style="margin-top:.6rem">{{ t('dash.top_ports.help') }}</p>
-    {% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
-  </div>
-</div>
-
-<div class="grid g2" style="margin-top:1rem">
-  <div class="card">
     <div class="card-head"><h3>{{ t('dash.asset_risk') }}</h3><span class="spacer"></span><a class="btn sm ghost" href="/assets">{{ t('view_all') }}</a></div>
     {% if assets %}<div class="table-wrap"><table><thead><tr><th>IP</th><th>{{ t('asset.hostname') }}</th><th class="num">{{ t('asset.open_ports') }}</th><th class="num">{{ t('kpi.findings') }}</th></tr></thead><tbody>
     {% for a in (assets | sort(attribute='findings', reverse=true))[:8] %}<tr><td><a href="/assets/{{ a.id }}" class="mono">{{ a.ip }}</a></td><td>{{ a.hostname or '-' }}</td><td class="num">{{ a.open_ports }}</td><td class="num">{{ a.findings }}</td></tr>{% endfor %}
     </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
   </div>
+</div>
+
+<div class="grid g2" style="margin-top:1rem">
+  <div class="card">
+    <div class="card-head"><h3>{{ t('dash.recent_findings') }}</h3><span class="spacer"></span><a class="btn sm ghost" href="/vulns">{{ t('view_all') }}</a></div>
+    {% if findings %}<div class="table-wrap"><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th></tr></thead><tbody>
+    {% for f in findings %}<tr><td>{{ m.sev(f.severity) }}</td><td><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a><div class="help mono" style="margin:0">{{ f.target }} · {{ f.source_tool }}</div></td><td>{{ m.fstatus(f.status) }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="help">{{ t('dash.findings.none') }}</p>{% endif %}
+  </div>
   <div class="card">
     <div class="card-head"><h3>{{ t('dash.recent_jobs') }}</h3><span class="spacer"></span><a class="btn sm ghost" href="/jobs">{{ t('view_all') }}</a></div>
     {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
-    {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
+    {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono ellipsis" style="max-width:180px">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td style="white-space:nowrap">{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
     </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
   </div>
-</div>
-
-<div class="card" style="margin-top:1rem">
-  <div class="card-head"><h3>{{ t('dash.recent_findings') }}</h3></div>
-  {% if findings %}<div class="table-wrap"><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('job.target') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.tool') }}</th></tr></thead><tbody>
-  {% for f in findings %}<tr><td>{{ m.sev(f.severity) }}</td><td>{{ f.title }}</td><td class="mono">{{ f.target }}</td><td>{{ m.fstatus(f.status) }}</td><td>{{ f.source_tool }}</td></tr>{% endfor %}
-  </tbody></table></div>{% else %}<p class="help">{{ t('dash.findings.none') }}</p>{% endif %}
 </div>
 {% endif %}
 {% endblock %}

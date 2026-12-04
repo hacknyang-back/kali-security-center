@@ -17,7 +17,8 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "screenshots")
 OUT.mkdir(parents=True, exist_ok=True)
 PAGES = ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/nmap", "/learn", "/learn/port-ssh",
          "/learn/tool-nmap", "/learn/concept-hash", "/settings", "/about", "/vulns", "/web", "/remediation", "/reports", "/kb", "/crypto",
-         "/learn/vuln-cookie-flags", "/learn/concept-tls", "/learn/concept-dns"]
+         "/learn/vuln-cookie-flags", "/learn/concept-tls", "/learn/concept-dns",
+         "/system", "/ad", "/traffic", "/wireless", "/threat", "/container", "/forensics"]
 errors = []
 
 

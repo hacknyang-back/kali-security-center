@@ -41,9 +41,11 @@
   {% if inst and not inst.installed %}<div class="alert warn">{{ icon('alert') }}<span>{{ t('tool.install') }}: <code>sudo apt install -y {{ inst.pkg }}</code></span></div>{% endif %}
   <div class="field">
     <label for="target-{{ tid }}">{{ t('tf.target_url') }}</label>
-    <input id="target-{{ tid }}" type="text" name="target" value="{{ target }}" placeholder="http://192.168.56.10/ · https://lab.local:8443/" spellcheck="false">
+    {% if project %}<input id="target-{{ tid }}" type="text" name="target" value="{{ target }}" placeholder="http://192.168.56.10/ · https://lab.local:8443/" spellcheck="false">
     <div class="row" style="margin-top:.45rem;gap:.35rem"><span class="help" style="margin:0">{{ t('tf.suggested') }}</span>
       {% for u in targets %}<button type="button" class="chip" data-fill-target="{{ u }}">{{ u }}</button>{% else %}<span class="help" style="margin:0">{{ t('tf.no_targets') }}</span>{% endfor %}</div>
+    {% else %}<input id="target-{{ tid }}" type="text" name="target" value="{{ '192.0.2.10' if spec.want == 'host' else 'https://192.0.2.10/' }}" readonly aria-describedby="demo-{{ tid }}">
+    <p class="help" id="demo-{{ tid }}">{{ t('demo.target') }}</p>{% endif %}
   </div>
   {% for o in spec.OPTIONS %}
     {% if o.kind == 'select' %}<div class="field"><label for="{{ tid }}-{{ o.name }}">{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</label>
@@ -51,7 +53,21 @@
     {% else %}<label class="check"><input type="checkbox" name="{{ o.name }}" {% if o.default %}checked{% endif %}><span>{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</span></label>{% endif %}
   {% endfor %}
   {{ cmd_block() }}
-  <div class="row end" style="margin-top:1rem"><span class="help grow" style="margin:0">{{ t('disc.run_note') }}</span>
-    <button class="btn primary" data-run disabled>{{ icon('play','sm') }} {{ t('run') }}</button></div>
+  {{ run_row() }}
 </form>
 {% endmacro %}
+
+{% macro run_row(note=None) %}
+<div class="row end" style="margin-top:1rem">
+  {% if project %}<span class="help grow" style="margin:0">{{ note or t('disc.run_note') }}</span>
+  <button class="btn primary" data-run disabled>{{ icon('play','sm') }} {{ t('run') }}</button>
+  {% else %}<span class="help grow" style="margin:0">{{ icon('lock','sm') }} {{ t('demo.run_locked') }}</span>
+  <button class="btn primary" data-run disabled hidden>{{ t('run') }}</button>
+  <a class="btn" href="/projects">{{ icon('plus','sm') }} {{ t('demo.create') }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro demo_banner() %}{% if not project %}
+<div class="alert demo">{{ icon('cap') }}<div class="grow"><b>{{ t('demo.title') }}</b><span>{{ t('demo.desc') }}</span></div><a class="btn sm" href="/projects">{{ icon('plus','sm') }} {{ t('project.new') }}</a></div>
+{% endif %}{% endmacro %}
+

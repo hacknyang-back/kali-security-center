@@ -1,0 +1,3 @@
+<h3 style="margin-top:1rem">{{ t('web.tech') }} {% if jid %}<a class="help" href="/jobs/{{ jid }}">#{{ jid }}</a>{% endif %}</h3>
+        <div class="row">{% for x in s.technologies %}<span class="chip" title="{{ x.string }}">{{ x.name }}{% if x.version %} {{ x.version }}{% endif %}</span>{% else %}<span class="help">-</span>{% endfor %}</div>
+        <p class="help learn-only" style="margin-top:.5rem">{{ t('web.tech.help') }}</p>

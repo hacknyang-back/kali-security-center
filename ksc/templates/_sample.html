@@ -1,0 +1,13 @@
+{# expects `tool`; renders content/samples.json — never project data #}{% import 'macros.html' as m with context %}{% set smp = samples(tool) %}{% if smp %}
+<section class="card sample-card">
+  <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('sample.title') }} · {{ tool }}</h2><span class="spacer"></span><span class="badge sample-badge plain">{{ t('sample.badge') }}</span></div>
+  <p class="help sample-note">{{ t('sample.note') }}</p>
+  {% if smp.cmd %}{{ m.cmd(smp.cmd) }}{% endif %}
+  <div class="sample-body">{% with s = smp.summary %}{% include '_sum_' ~ tool ~ '.html' ignore missing %}{% endwith %}
+  {% if smp.findings %}<h3 style="margin-top:.9rem">{{ t('sample.findings') }}</h3>
+  <div class="table-wrap"><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('job.target') }}</th><th>{{ t('learn.card') }}</th></tr></thead><tbody>
+  {% for f in smp.findings %}<tr><td>{{ m.sev(f.severity) }}</td><td>{{ L(f.title) }}</td><td class="mono">{{ f.target }}</td><td>{% set c = card(f.kb) if f.kb else None %}{% if c %}<a href="/learn/{{ c.id }}">{{ L(c.title) }}</a>{% else %}-{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</div>
+  {% if smp.read %}<div class="interpret"><h3>{{ m.icon('cap','sm') }} {{ t('sample.read') }}</h3><ol>{% for r in smp.read %}<li>{{ L(r) }}</li>{% endfor %}</ol></div>{% endif %}
+</section>
+{% endif %}

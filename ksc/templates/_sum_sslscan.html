@@ -1,0 +1,3 @@
+<h3 style="margin-top:1rem">TLS {% if jid %}<a class="help" href="/jobs/{{ jid }}">#{{ jid }}</a>{% endif %}</h3>
+        <div class="row">{% for p in s.protocols or [] %}<span class="badge {{ 'plain' if not p.enabled else ('sev-medium' if p.type == 'ssl' or p.version in ('1.0','1.1') else 'ok') }}" style="{{ 'color:var(--faint);border:1px solid var(--border)' if not p.enabled }}">{{ p.type|upper }} {{ p.version }} {{ '✓' if p.enabled else '✗' }}</span>{% endfor %}</div>
+        {% if s.cert %}<dl class="kv" style="margin-top:.7rem">{% for k, v in s.cert.items() %}<dt>{{ k }}</dt><dd class="mono">{{ v }}</dd>{% endfor %}</dl>{% endif %}

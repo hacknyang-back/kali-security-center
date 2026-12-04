@@ -79,3 +79,9 @@
   콘솔/HTTP 오류 없음
 - 가져오기 fixture(tests/fixtures/import)는 각 도구 공개 출력 형식에 맞춘 테스트 데이터이며 프로젝트 데이터로 표시되지 않음
 - 미검증: Lynis 로컬 실행(미설치), 실제 Greenbone/PingCastle/Trivy 출력 파일(도구 없음)
+
+## 2026-12-05 — 1.1 (UI/UX·교육 접근성)
+- pytest 106 passed (tests/test_monitor_edu.py: /proc 실데이터 스냅샷, /api/system 로그인 필요, 프로젝트 없는 13개 화면 ko/en 렌더링,
+  데모 미리보기 5종이 192.0.2.10만 사용·실행 거부·작업 0건, 샘플은 문서용 주소만·DB 미저장)
+- 브라우저: 프로젝트 있는 인스턴스 ui_check 통과(29개 화면 × ko/en × dark/light, 미리보기==실행), 빈 인스턴스 116개 화면 콘솔/HTTP 오류 0,
+  스파크라인 누적·일시정지 유지 확인, 390px 폭 15개 화면 가로 스크롤 없음

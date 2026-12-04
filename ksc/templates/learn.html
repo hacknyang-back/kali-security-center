@@ -17,13 +17,20 @@
   <input type="search" name="q" value="{{ q }}" placeholder="{{ t('learn.search') }}" style="max-width:280px">
   <button class="btn">{{ m.icon('search','sm') }}</button>
 </form>
-<div class="card-grid">
-  {% for c in cs %}
+{% set order = [('concept','layers'),('vuln','bug'),('port','radar'),('tool','toolbox')] %}
+{% for kind, ic in order %}{% set group = cs | selectattr('type', 'equalto', kind) | list %}{% if group %}
+<section class="learn-group lg-{{ kind }}">
+  <div class="section-title"><h2>{{ m.icon(ic,'sm') }} {{ t('ctype.' ~ kind) }} <span class="sys-host">{{ group | length }}</span></h2><span class="help" style="margin:0">{{ t('learn.group.' ~ kind) }}</span></div>
+  <div class="card-grid">
+  {% for c in group %}
   <a class="lcard" href="/learn/{{ c.id }}">
-    <span class="row" style="gap:.4rem"><span class="edu-label">{{ t('ctype.' ~ c.type) }}</span>{% if c.ports %}<span class="chip">{{ c.ports | join(', ') }}</span>{% endif %}{% if c.severity %}{{ m.sev(c.severity) }}{% endif %}</span>
+    <span class="row" style="gap:.4rem">{% if c.ports %}<span class="chip">{{ c.ports | join(', ') }}</span>{% endif %}{% if c.severity %}{{ m.sev(c.severity) }}{% endif %}{% if c.viz %}<span class="edu-label">{{ m.icon('activity','sm') }} {{ t('learn.has_viz') }}</span>{% endif %}</span>
     <b>{{ L(c.title) }}{{ m.tr_badge(c.title) }}</b>
     <p>{{ L(c.summary) }}</p>
   </a>
-  {% else %}<p class="help">{{ t('none_yet') }}</p>{% endfor %}
-</div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}{% else %}{% endfor %}
+{% if not cs %}<div class="card">{{ m.empty(t('none_yet'), '', 'learn') }}</div>{% endif %}
 {% endblock %}

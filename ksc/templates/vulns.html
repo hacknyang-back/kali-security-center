@@ -3,9 +3,8 @@
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('bug','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.vulns') }}</h1><p>{{ t('vulns.desc') }}</p></div>
   <a class="btn" href="/remediation">{{ m.icon('wrench','sm') }} {{ t('nav.remediation') }}</a></div>
-{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>{% else %}
-
-<section class="card" style="margin-bottom:1rem">
+{{ m.demo_banner() }}
+{% if project %}<section class="card" style="margin-bottom:1rem">
   <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('findings.title') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
   <form class="row" method="get" style="margin-bottom:.9rem">
     <input type="search" name="q" value="{{ q }}" placeholder="{{ t('findings.search') }}" class="grow" style="max-width:280px">
@@ -15,7 +14,7 @@
     <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
   </form>
   {% include '_findings_table.html' %}
-</section>
+</section>{% endif %}
 
 <div class="split">
   <div class="grid g2" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
@@ -32,10 +31,10 @@
   {% endcall %}
 </div>
 
+{% if not rows %}<div class="sample-stack">{% for tool in ['nuclei','nikto','openvas'] %}{% include '_sample.html' %}{% endfor %}</div>{% endif %}
 {% if jobs %}<section class="card" style="margin-top:1rem">
   <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') | replace('Nmap', 'Nuclei / Nikto') }}</h2></div>
   <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
   {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ t('findings.count', n=j.summary.findings) if j.summary and j.summary.findings is defined else '-' }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
   </tbody></table></div></section>{% endif %}
-{% endif %}
 {% endblock %}

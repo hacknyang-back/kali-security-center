@@ -2,8 +2,8 @@
 <form class="card" data-upload="{{ kind }}" autocomplete="off">
   <div class="card-head">{{ m.icon('file') }}<h2>{{ t('up.' ~ kind) }}</h2><span class="spacer"></span><span class="chip">{{ t('a.import') if kind not in ('forensics','pcap') else t('a.analyse') }}</span></div>
   <p class="help" style="margin-top:-.4rem">{{ t('up.' ~ kind ~ '.desc') }}</p>
-  <div class="field"><label for="up-{{ kind }}">{{ t('crypto.file.input') }}</label><input id="up-{{ kind }}" type="file" name="f" required></div>
+  <div class="field"><label for="up-{{ kind }}">{{ t('crypto.file.input') }}</label><input id="up-{{ kind }}" type="file" name="f" required {% if not project %}disabled{% endif %}></div>
   {% if t('up.' ~ kind ~ '.how') != 'up.' ~ kind ~ '.how' %}<span class="label-tag">{{ t('up.how') }}</span>{{ m.cmd(t('up.' ~ kind ~ '.how')) }}{% endif %}
   <div class="alert error" data-err hidden style="margin-top:.6rem">{{ m.icon('alert') }}<span></span></div>
-  <div class="row end" style="margin-top:.8rem"><span class="help grow" style="margin:0">{{ t('up.note') }}</span><button class="btn primary">{{ m.icon('play','sm') }} {{ t('a.analyse') if kind in ('forensics','pcap') else t('a.import') }}</button></div>
+  <div class="row end" style="margin-top:.8rem"><span class="help grow" style="margin:0">{% if project %}{{ t('up.note') }}{% else %}{{ m.icon('lock','sm') }} {{ t('demo.upload_locked') }}{% endif %}</span><button class="btn primary" {% if not project %}disabled{% endif %}>{{ m.icon('play','sm') }} {{ t('a.analyse') if kind in ('forensics','pcap') else t('a.import') }}</button></div>
 </form>

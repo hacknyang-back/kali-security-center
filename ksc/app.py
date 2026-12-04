@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import VERSION, auth, content, db, evidence, findings, i18n, imports, nmap, reports, runner, scope, tools, webtools
+from . import VERSION, auth, content, db, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, webtools
 
 BASE = Path(__file__).parent
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -71,6 +71,14 @@ def fmt_dur(a, b):
     return f"{s // 60}m {s % 60}s" if s >= 60 else f"{s}s"
 
 
+def fmt_bytes(n):
+    n = float(n or 0)
+    for u in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if n < 1024 or u == "TiB":
+            return f"{n:.0f} {u}" if u == "B" else f"{n:.1f} {u}"
+        n /= 1024
+
+
 def page(req: Request, name: str, **ctx):
     p = prefs(req)
     lang = p["lang"]
@@ -78,8 +86,8 @@ def page(req: Request, name: str, **ctx):
                t=lambda k, **kw: i18n.t(lang, k, **kw), L=lambda o: i18n.L(o, lang),
                untranslated=lambda o: i18n.missing(o, lang),
                project=current_project(req), projects=db.q("SELECT id,name FROM projects ORDER BY id DESC"),
-               path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, severities=SEVERITIES,
-               port_card=content.port_card, card=content.get, ftitle=lambda f: findings.title(f, lang))
+               path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, fmt_bytes=fmt_bytes, severities=SEVERITIES,
+               port_card=content.port_card, card=content.get, samples=content.samples, ftitle=lambda f: findings.title(f, lang))
     return tpl.TemplateResponse(req, name, ctx)
 
 
@@ -221,7 +229,18 @@ def dashboard(req: Request):
     reg = tools.registry()
     toolsum = {g: (sum(1 for t in reg if t["grade"] == g and det[t["id"]]["installed"]), sum(1 for t in reg if t["grade"] == g)) for g in "ABC"}
     return page(req, "dashboard.html", s=stats(pid), assets=assets, top_ports=top_ports, jobs=jobs,
-                findings=findings, toolsum=toolsum, topo=topology(assets))
+                findings=findings, toolsum=toolsum, topo=topology(assets), sys=sysinfo.snapshot(), active=active_jobs())
+
+
+def active_jobs():
+    """Queued/running jobs in every project: the host is shared, so the monitor shows all of them."""
+    return db.q("""SELECT j.id, j.tool, j.target, j.status, j.started, j.created, p.name project FROM jobs j
+                   LEFT JOIN projects p ON p.id=j.project_id WHERE j.status IN ('queued','running') ORDER BY j.id""")
+
+
+@app.get("/api/system")
+def api_system():
+    return {**sysinfo.snapshot(), "jobs": active_jobs()}
 
 
 def topology(assets):
@@ -368,14 +387,19 @@ def discovery(req: Request, target: str = ""):
 TOOLS = {"nmap": nmap, **webtools.TOOLS, "dumpcap": evidence.CAPTURE}
 
 
-def _prepare(req, tid, body):
+# Education mode (no project): commands are previewed against RFC 5737 documentation addresses, never run.
+DEMO = {"host": scope.Target("ip", "192.0.2.10", "192.0.2.10", ["192.0.2.10"]),
+        "url": scope.Target("url", "https://192.0.2.10:443/", "https://192.0.2.10/", ["192.0.2.10"], host="192.0.2.10", port=443, scheme="https")}
+
+
+def _prepare(req, tid, body, demo_ok=False):
     tool = TOOLS.get(tid)
     if not tool:
         raise nmap.OptionError("unknown_tool")
     p = current_project(req)
-    if not p:
+    if not p and not demo_ok:
         raise scope.ScopeError("no_project")
-    t = scope.check(p["id"], str(body.get("target", "")), want=tool.want)
+    t = scope.check(p["id"], str(body.get("target", "")), want=tool.want) if p else DEMO[tool.want]
     if tool is nmap:
         argv, ex, opts = nmap.build(t, body.get("options") or {})
     else:
@@ -389,12 +413,12 @@ async def tool_preview(req: Request, tid: str):
     body = await req.json()
     lang = prefs(req)["lang"]
     try:
-        tool, p, t, argv, ex, opts = _prepare(req, tid, body)
+        tool, p, t, argv, ex, opts = _prepare(req, tid, body, demo_ok=True)
     except scope.ScopeError as e:
         return err(req, f"scope.{e}")
     except nmap.OptionError as e:
         return err(req, f"opt.{e}")
-    return {"argv": argv, "display": runner.display(argv), "target": t.value, "ips": t.ips,
+    return {"argv": argv, "display": runner.display(argv), "target": t.value, "ips": t.ips, "demo": not p,
             "explain": [{"token": tok, "text": i18n.t(lang, "ex." + k)} for tok, k in ex]}
 
 
@@ -641,7 +665,7 @@ def area_view(req: Request, area: str, verified: int = 0):
         ok = v and evidence.verify(v)
     card = content.get(card_id)
     icon = next(i for _, items in NAV for path, _k, i, _m in items if path == f"/{area}")
-    return page(req, "area.html", area=area, icon=icon, kinds=kinds, jobs=jobs, latest=latest, rows=list({r["id"]: r for r in rows}.values()),
+    return page(req, "area.html", area=area, icon=icon, kinds=kinds, tids=tids, jobs=jobs, latest=latest, rows=list({r["id"]: r for r in rows}.values()),
                 evidence_rows=ev, verified=verified, verified_ok=ok, acard=card, inst={t: tools.get(t) for t in ("lynis", "tshark", "exiftool", "dumpcap", "file")},
                 capture=evidence.CAPTURE, targets=[e["value"] for e in db.q("SELECT value FROM scope WHERE project_id=? AND kind IN ('ip','host') AND exclude=0", pid)])
 

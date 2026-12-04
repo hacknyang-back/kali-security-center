@@ -1,8 +1,36 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.remediation') }}{% endblock %}
+{% macro rem_learn() %}
+  {% call m.learn_panel(t('rem.learn.title'), 'guard') %}
+    <p>{{ t('rem.learn.body') }}</p>
+    <ol style="padding-left:1.2rem">{% for k in ['1','2','3','4','5'] %}<li>{{ t('rem.learn.p' ~ k) }}</li>{% endfor %}</ol>
+    <p class="help">{{ t('rem.learn.auto') }}</p>
+  {% endcall %}
+{% endmacro %}
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('wrench','sm') }} {{ t('navg.respond') }}</div><h1>{{ t('nav.remediation') }}</h1><p>{{ t('rem.desc') }}</p></div></div>
-{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>{% else %}
+{% if not project %}{{ m.demo_banner() }}
+<div class="split">
+  <div>
+    <section class="card">
+      <div class="card-head">{{ m.icon('refresh') }}<h2>{{ t('rem.lifecycle') }}</h2><span class="spacer"></span><span class="edu-label">{{ t('edu') }}</span></div>
+      <ol class="lifecycle">{% for k in ['discovered','suspected','needs_review','confirmed','resolved','reverified','false_positive'] %}
+        <li class="lc-{{ k }}">{{ m.fstatus(k) }}<span>{{ t('fs.' ~ k ~ '.desc') }}</span></li>{% endfor %}</ol>
+      <p class="help">{{ t('rem.lifecycle.help') }}</p>
+    </section>
+    {% set c = card('vuln-missing-headers') %}
+    <section class="card sample-card">
+      <div class="card-head">{{ m.icon('check') }}<h2>{{ t('rem.checklist') }} · {{ L(c.title) }}</h2><span class="spacer"></span><span class="badge sample-badge plain">{{ t('sample.badge') }}</span></div>
+      <p class="help sample-note">{{ t('sample.note') }}</p>
+      <p><b>{{ t('steps92.remediation') }}:</b> {{ L(c.steps.remediation) }}</p>
+      {% if c.cmds and c.cmds.remediation %}{% for x in c.cmds.remediation %}{{ m.cmd(x) }}{% endfor %}{% endif %}
+      <p style="margin-top:.6rem"><b>{{ t('steps92.verification') }}:</b> {{ L(c.steps.verification) }}</p>
+      {% if c.impact %}<div class="alert warn">{{ m.icon('alert') }}<span><b>{{ t('rem.impact') }}:</b> {{ L(c.impact) }}</span></div>{% endif %}
+    </section>
+  </div>
+  {{ rem_learn() }}
+</div>
+{% else %}
 <div class="grid g4" style="margin-bottom:1rem">
   {% for k, img in [('todo','alert'),('resolved','wrench'),('verified','check'),('fp','x')] %}
   <div class="card kpi"><span class="label">{{ m.icon(img,'sm') }}{{ t('rem.' ~ k) }}</span><span class="value">{{ groups[k] | length }}</span><span class="sub">{{ t('rem.' ~ k ~ '.sub') }}</span></div>
@@ -38,11 +66,7 @@
       {% with rows = groups.resolved + groups.verified %}{% include '_findings_table.html' %}{% endwith %}
     </section>{% endif %}
   </div>
-  {% call m.learn_panel(t('rem.learn.title'), 'guard') %}
-    <p>{{ t('rem.learn.body') }}</p>
-    <ol style="padding-left:1.2rem">{% for k in ['1','2','3','4','5'] %}<li>{{ t('rem.learn.p' ~ k) }}</li>{% endfor %}</ol>
-    <p class="help">{{ t('rem.learn.auto') }}</p>
-  {% endcall %}
+  {{ rem_learn() }}
 </div>
 {% endif %}
 {% endblock %}

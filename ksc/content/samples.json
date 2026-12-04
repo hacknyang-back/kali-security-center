@@ -1,0 +1,879 @@
+{
+ "nmap": {
+  "cmd": "nmap -sT -sV -T3 --reason -oX scan.xml 192.0.2.10",
+  "summary": {
+   "hosts": [
+    {
+     "ip": "192.0.2.10",
+     "hostname": "web01.example",
+     "ports": [
+      {
+       "port": 22,
+       "proto": "tcp",
+       "state": "open",
+       "name": "ssh",
+       "product": "OpenSSH",
+       "version": "9.2p1 Debian 2",
+       "reason": "syn-ack"
+      },
+      {
+       "port": 80,
+       "proto": "tcp",
+       "state": "open",
+       "name": "http",
+       "product": "nginx",
+       "version": "1.22.1",
+       "reason": "syn-ack"
+      },
+      {
+       "port": 443,
+       "proto": "tcp",
+       "state": "open",
+       "name": "ssl/http",
+       "product": "nginx",
+       "version": "1.22.1",
+       "reason": "syn-ack"
+      },
+      {
+       "port": 3306,
+       "proto": "tcp",
+       "state": "open",
+       "name": "mysql",
+       "product": "MySQL",
+       "version": "8.0.36",
+       "reason": "syn-ack"
+      },
+      {
+       "port": 8080,
+       "proto": "tcp",
+       "state": "filtered",
+       "name": "http-proxy",
+       "product": "",
+       "version": "",
+       "reason": "no-response"
+      }
+     ],
+     "closed": 995
+    }
+   ]
+  },
+  "read": [
+   {
+    "ko": "open + syn-ack: 대상이 연결을 받아들였습니다. 서비스가 실제로 듣고 있다는 '사실'입니다.",
+    "en": "open + syn-ack: the target accepted the connection — a fact that a service is listening."
+   },
+   {
+    "ko": "filtered + no-response: 방화벽이 패킷을 버렸을 가능성이 큽니다. 서비스가 없다는 뜻은 아닙니다.",
+    "en": "filtered + no-response: most likely a firewall dropped the probe; it does not prove nothing is there."
+   },
+   {
+    "ko": "3306(MySQL)이 외부에 열려 있으면 '데이터베이스 포트 외부 노출' 점검 대상입니다. 열린 포트 자체는 취약점이 아닙니다.",
+    "en": "An externally reachable 3306 (MySQL) is a 'database exposed' review item. An open port by itself is not a vulnerability."
+   },
+   {
+    "ko": "버전(-sV)은 배너 기반 추정입니다. 배포판 백포트 패치 때문에 버전만으로 CVE를 확정하지 않습니다.",
+    "en": "Versions (-sV) are banner-based guesses; distro backports mean a version alone never confirms a CVE."
+   }
+  ]
+ },
+ "webcheck": {
+  "cmd": "curl -sS -k -D headers.txt -o body.bin --max-time 15 https://192.0.2.10/",
+  "summary": {
+   "origin": "https://192.0.2.10:443",
+   "status_code": 200,
+   "redirect": "",
+   "ssl_verify_result": 18,
+   "ip": "192.0.2.10",
+   "headers": [
+    [
+     "Server",
+     "nginx/1.22.1"
+    ],
+    [
+     "Content-Type",
+     "text/html; charset=utf-8"
+    ],
+    [
+     "X-Powered-By",
+     "PHP/8.2.7"
+    ],
+    [
+     "Set-Cookie",
+     "PHPSESSID=…; path=/"
+    ]
+   ],
+   "cookies": [
+    {
+     "name": "PHPSESSID",
+     "secure": false,
+     "httponly": false,
+     "samesite": ""
+    }
+   ]
+  },
+  "findings": [
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "보안 헤더 누락 (HSTS, CSP 등)",
+     "en": "Missing security headers (HSTS, CSP…)"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-missing-headers"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "세션 쿠키에 Secure·HttpOnly 없음",
+     "en": "Session cookie without Secure/HttpOnly"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-cookie-flags"
+   },
+   {
+    "severity": "low",
+    "title": {
+     "ko": "Server·X-Powered-By 버전 노출",
+     "en": "Server/X-Powered-By version disclosure"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-info-disclosure"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "자체 서명 인증서 (검증 실패 18)",
+     "en": "Self-signed certificate (verify error 18)"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-cert-invalid"
+   }
+  ],
+  "read": [
+   {
+    "ko": "'없음'으로 표시된 헤더가 각각 하나의 근거입니다. 응답 헤더는 사실, 위험도 판단은 분석입니다.",
+    "en": "Each header marked absent is one piece of evidence: the response is fact, the risk rating is analysis."
+   },
+   {
+    "ko": "PHPSESSID에 Secure·HttpOnly가 없으면 평문 구간 노출이나 XSS로 세션이 탈취될 수 있습니다.",
+    "en": "A PHPSESSID without Secure/HttpOnly can leak over plaintext or be stolen via XSS."
+   },
+   {
+    "ko": "ssl_verify_result 18은 자체 서명 인증서입니다. 내부 실습 서버라면 의도된 설정일 수 있어 '검토 필요'로 다룹니다.",
+    "en": "ssl_verify_result 18 means self-signed. On an internal lab server that may be intended, so it is triaged as 'needs review'."
+   }
+  ]
+ },
+ "sslscan": {
+  "cmd": "sslscan --no-colour --xml=sslscan.xml 192.0.2.10:443",
+  "summary": {
+   "protocols": [
+    {
+     "type": "ssl",
+     "version": "3",
+     "enabled": false
+    },
+    {
+     "type": "tls",
+     "version": "1.0",
+     "enabled": true
+    },
+    {
+     "type": "tls",
+     "version": "1.1",
+     "enabled": true
+    },
+    {
+     "type": "tls",
+     "version": "1.2",
+     "enabled": true
+    },
+    {
+     "type": "tls",
+     "version": "1.3",
+     "enabled": false
+    }
+   ],
+   "cert": {
+    "subject": "web01.example",
+    "issuer": "web01.example",
+    "not_after": "2027-01-01",
+    "key": "RSA 2048"
+   }
+  },
+  "findings": [
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "TLS 1.0/1.1 허용",
+     "en": "TLS 1.0/1.1 enabled"
+    },
+    "target": "192.0.2.10:443",
+    "kb": "vuln-weak-tls"
+   }
+  ],
+  "read": [
+   {
+    "ko": "TLS 1.0·1.1이 켜져 있고 1.3이 꺼져 있습니다. 1.2/1.3만 허용하도록 바꾸는 것이 일반적인 조치입니다.",
+    "en": "TLS 1.0/1.1 are on and 1.3 is off; the usual fix is to allow only 1.2/1.3."
+   },
+   {
+    "ko": "subject와 issuer가 같으면 자체 서명입니다. 브라우저 경고가 뜨고 중간자 공격을 구별하기 어렵습니다.",
+    "en": "Subject equal to issuer means self-signed: browsers warn and MITM becomes hard to tell apart."
+   }
+  ]
+ },
+ "whatweb": {
+  "cmd": "whatweb --color=never -a 1 --log-json=whatweb.json https://192.0.2.10/",
+  "summary": {
+   "technologies": [
+    {
+     "name": "nginx",
+     "version": "1.22.1",
+     "string": "nginx/1.22.1"
+    },
+    {
+     "name": "PHP",
+     "version": "8.2.7",
+     "string": "PHP/8.2.7"
+    },
+    {
+     "name": "WordPress",
+     "version": "6.4",
+     "string": "meta generator"
+    },
+    {
+     "name": "jQuery",
+     "version": "3.6.0",
+     "string": ""
+    }
+   ]
+  },
+  "read": [
+   {
+    "ko": "식별된 기술과 버전은 '이 서버가 그렇게 말했다'는 사실입니다. 실제 설치 버전과 다를 수 있습니다.",
+    "en": "Identified technologies and versions are what the server claims; the installed version may differ."
+   },
+   {
+    "ko": "WordPress처럼 플러그인 생태계가 큰 CMS는 Nuclei 같은 템플릿 기반 점검으로 이어가는 것이 일반적입니다.",
+    "en": "CMSs with big plugin ecosystems such as WordPress are usually followed up with template checks like Nuclei."
+   }
+  ]
+ },
+ "nuclei": {
+  "cmd": "nuclei -u https://192.0.2.10/ -jsonl -o nuclei.jsonl -severity info,low,medium,high,critical -etags intrusive,dos,fuzz,bruteforce -ni -rl 20",
+  "summary": {},
+  "findings": [
+   {
+    "severity": "high",
+    "title": {
+     "ko": "디렉터리 리스팅 활성화 (/uploads/)",
+     "en": "Directory listing enabled (/uploads/)"
+    },
+    "target": "https://192.0.2.10/uploads/",
+    "kb": "vuln-dir-listing"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "오래된 웹 서버 버전 (배너 기반, 의심)",
+     "en": "Outdated web server version (banner-based, suspected)"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-outdated-version"
+   },
+   {
+    "severity": "info",
+    "title": {
+     "ko": "기술 식별: nginx, PHP",
+     "en": "Tech detect: nginx, PHP"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": ""
+   }
+  ],
+  "read": [
+   {
+    "ko": "템플릿이 응답에서 일치 조건을 찾았다는 뜻입니다. high라도 직접 요청을 재현해 확인한 뒤 '확인됨'으로 바꿉니다.",
+    "en": "A template matched the response. Even a high match is reproduced by hand before moving it to 'confirmed'."
+   },
+   {
+    "ko": "버전 기반 템플릿은 의심(tentative)입니다. 패키지 관리자 정보로 실제 패치 여부를 확인합니다.",
+    "en": "Version-based templates are tentative; confirm the actual patch level from the package manager."
+   }
+  ]
+ },
+ "nikto": {
+  "cmd": "nikto -h https://192.0.2.10/ -Tuning 123be -Format json -o nikto.json -nointeractive",
+  "summary": {},
+  "findings": [
+   {
+    "severity": "low",
+    "title": {
+     "ko": "X-Content-Type-Options 헤더 없음",
+     "en": "X-Content-Type-Options header not set"
+    },
+    "target": "https://192.0.2.10/",
+    "kb": "vuln-missing-headers"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "/server-status 접근 가능",
+     "en": "/server-status is accessible"
+    },
+    "target": "https://192.0.2.10/server-status",
+    "kb": "vuln-info-disclosure"
+   }
+  ],
+  "read": [
+   {
+    "ko": "Nikto는 알려진 경로와 설정을 빠르게 훑는 도구입니다. 결과가 많을수록 오탐도 많으니 응답을 직접 확인합니다.",
+    "en": "Nikto sweeps known paths and settings quickly; more results means more false positives, so check responses yourself."
+   }
+  ]
+ },
+ "openvas": {
+  "summary": {
+   "hosts": [
+    "192.0.2.10",
+    "192.0.2.11"
+   ],
+   "results": 14,
+   "by_severity": {
+    "high": 2,
+    "medium": 5,
+    "low": 3,
+    "info": 4
+   },
+   "banner_based": 6
+  },
+  "findings": [
+   {
+    "severity": "high",
+    "title": {
+     "ko": "OpenSSH 원격 코드 실행 (버전 배너 기반, 의심)",
+     "en": "OpenSSH RCE (banner-based, suspected)"
+    },
+    "target": "192.0.2.10:22",
+    "kb": "vuln-outdated-version"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "약한 TLS 암호 스위트 (SWEET32)",
+     "en": "Weak TLS cipher suites (SWEET32)"
+    },
+    "target": "192.0.2.10:443",
+    "kb": "vuln-weak-tls"
+   }
+  ],
+  "read": [
+   {
+    "ko": "QoD(탐지 품질)가 80% 이하이면 버전 배너만 보고 판단한 결과입니다. KSC는 이를 '의심'으로 표시합니다.",
+    "en": "QoD ≤ 80% means the result came from a version banner only; KSC marks it 'suspected'."
+   },
+   {
+    "ko": "CVE 번호는 스캐너가 보고한 값만 그대로 표시하며, KSC가 만들거나 추측하지 않습니다.",
+    "en": "CVE IDs are shown only as the scanner reported them — KSC never invents or guesses them."
+   }
+  ]
+ },
+ "tshark": {
+  "cmd": "tshark -r capture.pcapng -n -c 200000 -T fields -E separator=/t -e frame.time_epoch -e ip.src -e ip.dst …",
+  "summary": {
+   "packets": 1240,
+   "bytes": 893122,
+   "duration": 30.0,
+   "integrity_ok": true,
+   "truncated": false,
+   "protocols": [
+    [
+     "TCP",
+     610
+    ],
+    [
+     "TLS",
+     402
+    ],
+    [
+     "HTTP",
+     88
+    ],
+    [
+     "DNS",
+     96
+    ],
+    [
+     "TELNET",
+     44
+    ]
+   ],
+   "dns": [
+    [
+     "web01.example",
+     12
+    ],
+    [
+     "updates.example",
+     4
+    ]
+   ],
+   "http_hosts": [
+    [
+     "192.0.2.10",
+     88
+    ]
+   ],
+   "tls_sni": [
+    [
+     "web01.example",
+     402
+    ]
+   ],
+   "conversations": [
+    {
+     "a": "198.51.100.20:50112",
+     "b": "192.0.2.10:443",
+     "packets": 402,
+     "bytes": 610233,
+     "protos": [
+      "TLS",
+      "TCP"
+     ]
+    },
+    {
+     "a": "198.51.100.20:50120",
+     "b": "192.0.2.10:80",
+     "packets": 88,
+     "bytes": 120552,
+     "protos": [
+      "HTTP",
+      "TCP"
+     ]
+    },
+    {
+     "a": "198.51.100.20:50200",
+     "b": "192.0.2.11:23",
+     "packets": 44,
+     "bytes": 3550,
+     "protos": [
+      "TELNET",
+      "TCP"
+     ]
+    }
+   ],
+   "plaintext": {
+    "HTTP": 88,
+    "TELNET": 44
+   }
+  },
+  "findings": [
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "캡처에서 평문 HTTP 확인",
+     "en": "Plaintext HTTP observed in capture"
+    },
+    "target": "192.0.2.10:80",
+    "kb": "vuln-plain-http"
+   },
+   {
+    "severity": "high",
+    "title": {
+     "ko": "캡처에서 Telnet 확인",
+     "en": "Telnet observed in capture"
+    },
+    "target": "192.0.2.11:23",
+    "kb": "vuln-telnet"
+   }
+  ],
+  "read": [
+   {
+    "ko": "노란 막대(평문)는 내용이 그대로 보이는 통신입니다. Telnet 44패킷 안에는 로그인 과정이 포함될 수 있습니다.",
+    "en": "Yellow (plaintext) bars are traffic readable as-is; 44 Telnet packets may contain a login."
+   },
+   {
+    "ko": "TLS 통신은 SNI(web01.example)만 보이고 내용은 보이지 않습니다. 같은 서버에 HTTP(80)도 열려 있다면 HTTPS로 리다이렉트하는지 확인합니다.",
+    "en": "TLS shows only the SNI (web01.example). If the same server also speaks HTTP on 80, check that it redirects to HTTPS."
+   },
+   {
+    "ko": "'원본 무결성 일치'는 분석 전후 SHA-256이 같다는 뜻으로, 증거가 분석 중 바뀌지 않았음을 보여 줍니다.",
+    "en": "'Integrity OK' means the SHA-256 before and after analysis match: the evidence was not altered."
+   }
+  ]
+ },
+ "exiftool": {
+  "cmd": "exiftool -json -G1 -a -n report.docx",
+  "summary": {
+   "integrity_ok": true,
+   "privacy": [
+    "Author",
+    "LastModifiedBy",
+    "GPSLatitude"
+   ],
+   "groups": {
+    "File": {
+     "FileType": "DOCX",
+     "MIMEType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "FileSize": 48211
+    },
+    "XMP-dc": {
+     "Creator": "J. Example",
+     "Title": "Q3 network plan"
+    },
+    "FlashPix": {
+     "LastModifiedBy": "admin-pc",
+     "Company": "Example Corp",
+     "CreateDate": "2026:09:01 10:12:03Z"
+    },
+    "GPS": {
+     "GPSLatitude": 37.5665,
+     "GPSLongitude": 126.978
+    }
+   }
+  },
+  "read": [
+   {
+    "ko": "작성자·마지막 수정자·회사·GPS는 문서를 공개하기 전에 지워야 할 정보입니다.",
+    "en": "Author, last modifier, company and GPS should be stripped before publishing a document."
+   },
+   {
+    "ko": "포렌식에서는 같은 값이 '언제, 누가 만들었는가'의 근거가 됩니다. 시간대(Z=UTC)를 함께 기록합니다.",
+    "en": "In forensics the same values evidence who made it and when — record the time zone (Z = UTC) too."
+   }
+  ]
+ },
+ "suricata": {
+  "summary": {
+   "alerts": 57,
+   "other_events": 1830,
+   "by_severity": {
+    "high": 3,
+    "medium": 41,
+    "low": 13
+   },
+   "signatures": [
+    [
+     2010937,
+     "ET SCAN Suspicious inbound to mySQL port 3306",
+     22
+    ],
+    [
+     2001219,
+     "ET SCAN Potential SSH Scan",
+     19
+    ],
+    [
+     2019284,
+     "ET POLICY Outgoing Basic Auth Base64 HTTP Password detected unencrypted",
+     3
+    ]
+   ],
+   "sources": [
+    [
+     "198.51.100.20",
+     41
+    ],
+    [
+     "203.0.113.7",
+     16
+    ]
+   ],
+   "destinations": [
+    [
+     "192.0.2.10:3306",
+     22
+    ],
+    [
+     "192.0.2.10:22",
+     19
+    ],
+    [
+     "192.0.2.11:80",
+     3
+    ]
+   ],
+   "categories": [
+    [
+     "Attempted Information Leak",
+     41
+    ],
+    [
+     "Potential Corporate Privacy Violation",
+     3
+    ]
+   ],
+   "timeline": [
+    [
+     "2026-12-01T09",
+     4
+    ],
+    [
+     "2026-12-01T10",
+     38
+    ],
+    [
+     "2026-12-01T11",
+     15
+    ]
+   ]
+  },
+  "read": [
+   {
+    "ko": "198.51.100.20에서 짧은 시간에 몰린 SCAN 경보는 승인된 진단(예: KSC)일 수 있습니다. 진단 일정과 출발지를 먼저 대조합니다.",
+    "en": "The burst of SCAN alerts from 198.51.100.20 may be an authorized assessment (e.g. KSC); compare with the schedule and source first."
+   },
+   {
+    "ko": "'Basic Auth 평문 전송' 경보는 실제 자격 증명 노출일 수 있어 대상 서비스의 HTTPS 적용을 확인합니다.",
+    "en": "The 'Basic Auth over plaintext' alert may be real credential exposure — check HTTPS on that service."
+   }
+  ]
+ },
+ "pingcastle": {
+  "summary": {
+   "domain": "corp.example",
+   "generated": "2026-11-30T09:00:00",
+   "scores": {
+    "GlobalScore": "65",
+    "StaleObjectsScore": "30",
+    "PrivilegiedGroupScore": "65",
+    "TrustScore": "0",
+    "AnomalyScore": "40"
+   }
+  },
+  "findings": [
+   {
+    "severity": "high",
+    "title": {
+     "ko": "SPN이 설정된 관리자 계정 2개 (Kerberoasting 위험)",
+     "en": "2 admin accounts with an SPN (Kerberoasting risk)"
+    },
+    "target": "corp.example",
+    "kb": "concept-ad"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "DC에서 SMBv1 활성화",
+     "en": "SMBv1 enabled on a DC"
+    },
+    "target": "corp.example",
+    "kb": "vuln-smbv1"
+   }
+  ],
+  "read": [
+   {
+    "ko": "전체 점수는 범주 중 가장 높은 값입니다. 여기서는 권한 있는 그룹(65)이 전체 점수를 결정합니다.",
+    "en": "The global score is the highest category; here Privileged Groups (65) drives it."
+   },
+   {
+    "ko": "관리자 계정의 SPN 제거와 SMBv1 비활성화가 가장 큰 점수 감소로 이어집니다.",
+    "en": "Removing SPNs from admin accounts and disabling SMBv1 give the biggest score drop."
+   }
+  ]
+ },
+ "trivy": {
+  "summary": {
+   "artifact": "registry.example/web:1.4",
+   "type": "container_image",
+   "counts": {
+    "vuln": 23,
+    "misconfig": 2,
+    "secret": 1
+   },
+   "by_severity": {
+    "critical": 2,
+    "high": 7,
+    "medium": 11,
+    "low": 6
+   }
+  },
+  "findings": [
+   {
+    "severity": "critical",
+    "title": {
+     "ko": "openssl 취약 버전 (수정 버전 있음)",
+     "en": "Vulnerable openssl (fixed version available)"
+    },
+    "target": "registry.example/web:1.4",
+    "kb": "vuln-outdated-version"
+   },
+   {
+    "severity": "high",
+    "title": {
+     "ko": "이미지가 root로 실행됨",
+     "en": "Image runs as root"
+    },
+    "target": "Dockerfile",
+    "kb": "concept-container"
+   },
+   {
+    "severity": "critical",
+    "title": {
+     "ko": "비밀 정보: AWS Access Key ID (값은 저장하지 않음)",
+     "en": "Secret: AWS Access Key ID (value not stored)"
+    },
+    "target": "app/config.env",
+    "kb": "concept-container"
+   }
+  ],
+  "read": [
+   {
+    "ko": "이미지 패키지 DB 기준이라 배너보다 신뢰도가 높습니다. Fixed 버전이 있으면 베이스 이미지를 갱신해 다시 빌드합니다.",
+    "en": "Based on the image's package DB, so more reliable than banners; if a fixed version exists, rebuild on an updated base."
+   },
+   {
+    "ko": "비밀 정보는 키를 즉시 폐기·교체하는 것이 먼저이고, 이미지에서 지우는 것만으로는 부족합니다(레이어 이력에 남음).",
+    "en": "For a leaked secret, revoke and rotate first — deleting it from the image is not enough (layers keep history)."
+   }
+  ]
+ },
+ "checkov": {
+  "summary": {
+   "summary": {
+    "passed": 41,
+    "failed": 5,
+    "skipped": 0,
+    "parsing_errors": 0,
+    "resource_count": 12
+   }
+  },
+  "findings": [
+   {
+    "severity": "high",
+    "title": {
+     "ko": "0.0.0.0/0에서 22번 포트 인바운드 허용",
+     "en": "Ingress from 0.0.0.0/0 to port 22"
+    },
+    "target": "network.tf",
+    "kb": "concept-container"
+   },
+   {
+    "severity": "info",
+    "title": {
+     "ko": "S3 버킷 공개 읽기 ACL",
+     "en": "S3 bucket with public-read ACL"
+    },
+    "target": "main.tf",
+    "kb": "concept-container"
+   }
+  ],
+  "read": [
+   {
+    "ko": "배포 전 IaC 단계에서 잡으면 실제 클라우드에 위험한 설정이 만들어지지 않습니다.",
+    "en": "Catching it at the IaC stage means the risky setting never reaches the cloud."
+   },
+   {
+    "ko": "Checkov OSS는 심각도를 주지 않는 경우가 많아 KSC는 임의로 만들지 않고 info로 둡니다.",
+    "en": "Checkov OSS often gives no severity; KSC leaves it as info rather than inventing one."
+   }
+  ]
+ },
+ "lynis": {
+  "cmd": "lynis audit system --quick --no-colors --pentest --report-file lynis-report.dat --logfile lynis.log",
+  "summary": {
+   "hardening_index": "64",
+   "warnings": 2,
+   "suggestions": 31,
+   "tests": "248",
+   "host": "web01",
+   "os": "Debian",
+   "lynis": "3.1.2"
+  },
+  "findings": [
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "SSH PermitRootLogin 설정 미흡",
+     "en": "SSH PermitRootLogin not hardened"
+    },
+    "target": "web01",
+    "kb": "concept-hardening"
+   },
+   {
+    "severity": "low",
+    "title": {
+     "ko": "방화벽 규칙 미설정",
+     "en": "No firewall rules configured"
+    },
+    "target": "web01",
+    "kb": "concept-hardening"
+   }
+  ],
+  "read": [
+   {
+    "ko": "Hardening index는 참고 지표입니다. 숫자보다 경고(warning)를 먼저 조치합니다.",
+    "en": "The hardening index is a guide; fix warnings before chasing the number."
+   },
+   {
+    "ko": "일반 사용자 권한(--pentest) 실행은 일부 점검을 건너뛰므로 root 실행 결과와 다를 수 있습니다.",
+    "en": "Non-root runs (--pentest) skip some checks, so they differ from root runs."
+   }
+  ]
+ },
+ "airodump": {
+  "cmd": "sudo airodump-ng --output-format csv -w survey wlan0mon",
+  "summary": {
+   "aps": [
+    {
+     "ESSID": "Corp-WiFi",
+     "BSSID": "02:00:5E:10:00:01",
+     "channel": "36",
+     "Privacy": "WPA3 WPA2",
+     "Cipher": "CCMP",
+     "Authentication": "SAE PSK",
+     "Power": "-48"
+    },
+    {
+     "ESSID": "Guest",
+     "BSSID": "02:00:5E:10:00:02",
+     "channel": "6",
+     "Privacy": "OPN",
+     "Cipher": "",
+     "Authentication": "",
+     "Power": "-55"
+    },
+    {
+     "ESSID": "Printer-3F",
+     "BSSID": "02:00:5E:10:00:03",
+     "channel": "1",
+     "Privacy": "WEP",
+     "Cipher": "WEP",
+     "Authentication": "",
+     "Power": "-71"
+    }
+   ]
+  },
+  "findings": [
+   {
+    "severity": "high",
+    "title": {
+     "ko": "WEP 사용 AP (Printer-3F)",
+     "en": "WEP access point (Printer-3F)"
+    },
+    "target": "02:00:5E:10:00:03",
+    "kb": "vuln-wifi-weak"
+   },
+   {
+    "severity": "medium",
+    "title": {
+     "ko": "개방형 AP (Guest)",
+     "en": "Open access point (Guest)"
+    },
+    "target": "02:00:5E:10:00:02",
+    "kb": "vuln-wifi-weak"
+   }
+  ],
+  "read": [
+   {
+    "ko": "Corp-WiFi는 WPA3/WPA2 전환 모드로 양호합니다. WEP 프린터는 망 분리 또는 교체가 필요합니다.",
+    "en": "Corp-WiFi runs WPA3/WPA2 transition mode — fine. The WEP printer needs isolation or replacement."
+   },
+   {
+    "ko": "개방형 게스트망은 내부망과 분리되어 있는지, 클라이언트 격리가 켜져 있는지 확인합니다.",
+    "en": "For the open guest network, confirm it is separated from internal networks with client isolation."
+   }
+  ]
+ }
+}

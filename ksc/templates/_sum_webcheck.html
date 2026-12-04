@@ -1,0 +1,15 @@
+{% set w = s %}{% set origin = origin or s.origin or (j.target if j is defined and j else '') or '' %}
+<h3>{{ t('web.headers') }} {% if jid %}<a class="help" href="/jobs/{{ jid }}">#{{ jid }}</a>{% endif %}</h3>
+        {% if w.error %}<p class="help">{{ t('web.no_response') }} {{ w.curl or '' }}</p>{% else %}
+        <dl class="kv" style="margin-bottom:.6rem"><dt>HTTP</dt><dd class="mono">{{ w.status_code }}{% if w.redirect %} → {{ w.redirect }} <span class="help">({{ t('web.redirect_not_followed') }})</span>{% endif %}</dd>
+          {% if origin.startswith('https') %}<dt>{{ t('web.cert_verify') }}</dt><dd>{% if w.ssl_verify_result == 0 %}<span class="badge ok">{{ t('web.valid') }}</span>{% else %}<span class="badge sev-medium">{{ t('web.invalid') }} ({{ w.ssl_verify_result }})</span>{% endif %}</dd>{% endif %}
+          <dt>{{ t('web.remote_ip') }}</dt><dd class="mono">{{ w.ip }}</dd></dl>
+        {% set sec = ['strict-transport-security','content-security-policy','x-frame-options','x-content-type-options','referrer-policy','permissions-policy'] %}
+        <div class="table-wrap"><table><thead><tr><th>{{ t('web.header') }}</th><th>{{ t('web.value') }}</th><th class="learn-only">{{ t('web.meaning') }}</th></tr></thead><tbody>
+          {% set present = w.headers | map('first') | map('lower') | list %}
+          {% for h in sec %}{% if h not in present %}<tr><td class="mono"><b>{{ h }}</b></td><td><span class="badge sev-low">{{ t('web.absent') }}</span></td><td class="learn-only help">{{ t('hdr.' ~ h) }}</td></tr>{% endif %}{% endfor %}
+          {% for k, v in w.headers %}<tr><td class="mono">{{ k }}</td><td class="mono" style="overflow-wrap:anywhere">{{ v if k|lower != 'set-cookie' else (v.split('=')[0] ~ '=…' ~ (';' ~ v.split(';',1)[1] if ';' in v else '')) }}</td><td class="learn-only help">{{ t('hdr.' ~ k|lower) if ('hdr.' ~ k|lower) != t('hdr.' ~ k|lower) else '' }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% if w.cookies %}<h3 style="margin-top:1rem">{{ t('web.cookies') }}</h3><div class="table-wrap"><table><thead><tr><th>{{ t('web.cookie') }}</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody>
+          {% for c in w.cookies %}<tr><td class="mono">{{ c.name }}</td>{% for ok in [c.secure, c.httponly, c.samesite] %}<td>{% if ok %}<span class="badge ok">{{ ok if ok is string else t('yes') }}</span>{% else %}<span class="badge sev-low">{{ t('no') }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+        </tbody></table></div>{% endif %}{% endif %}

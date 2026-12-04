@@ -5,8 +5,7 @@
   <div class="grow"><div class="crumb">{{ m.icon('radar','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.discovery') }}</h1><p>{{ t('disc.desc') }}</p></div>
   <a class="btn" href="/tools/nmap">{{ m.icon('toolbox','sm') }} Nmap {{ nmap_tool.version or '' }}</a>
 </div>
-{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>
-{% else %}
+{{ m.demo_banner() }}
 {% if not installed %}<div class="alert error">{{ m.icon('alert') }}<span>{{ t('tool.missing', name='nmap') }} <code>sudo apt install -y nmap</code></span></div>{% endif %}
 <div class="split">
   <div>
@@ -14,11 +13,12 @@
       <div class="card-head">{{ m.icon('target') }}<h2>{{ t('disc.target') }}</h2></div>
       <div class="field">
         <label for="target">{{ t('disc.target.label') }}</label>
-        <input id="target" type="text" name="target" value="{{ target }}" placeholder="192.168.56.10 · 192.168.56.0/24 · lab.local" spellcheck="false">
+        {% if project %}<input id="target" type="text" name="target" value="{{ target }}" placeholder="192.168.56.10 · 192.168.56.0/24 · lab.local" spellcheck="false">
         <div class="row" style="margin-top:.45rem;gap:.35rem">
           <span class="help" style="margin:0">{{ t('disc.scope_quick') }}</span>
           {% for e in scope if not e.exclude and e.kind in ('ip','cidr','host') %}<button type="button" class="chip" data-fill-target="{{ e.value }}">{{ e.value }}</button>{% else %}<a href="/projects/{{ project.id }}#scope" class="help">{{ t('scope.empty_short') }}</a>{% endfor %}
         </div>
+        {% else %}<input id="target" type="text" name="target" value="192.0.2.10" readonly aria-describedby="demo-nmap"><p class="help" id="demo-nmap">{{ t('demo.target') }}</p>{% endif %}
       </div>
 
       <div class="grid g2" style="gap:.2rem 1rem">
@@ -46,19 +46,17 @@
       </div>
 
       {{ m.cmd_block() }}
-      <div class="row end" style="margin-top:1rem">
-        <span class="help grow" style="margin:0">{{ t('disc.run_note') }}</span>
-        <button class="btn primary" data-run disabled>{{ m.icon('play','sm') }} {{ t('run') }}</button>
-      </div>
+      {{ m.run_row() }}
     </form>
 
-    <section class="card">
+    {% if not jobs %}{% with tool='nmap' %}{% include '_sample.html' %}{% endwith %}{% endif %}
+    {% if project %}<section class="card">
       <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') }}</h2></div>
       {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
       {% for j in jobs %}{% set sm = (j.summary | fromjson) if j.summary else None %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td>
       <td>{% if sm %}{{ t('disc.result.sum', h=sm.host_count or 0, p=sm.open_ports or 0) }}{% else %}-{% endif %}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
-    </section>
+    </section>{% endif %}
   </div>
 
   {% call m.learn_panel(t('disc.learn.title')) %}
@@ -73,5 +71,4 @@
     <p style="margin-top:.7rem"><a href="/learn/tool-nmap">{{ t('learn.more') }} →</a> · <a href="/learn/concept-tcp-udp">TCP / UDP →</a></p>
   {% endcall %}
 </div>
-{% endif %}
 {% endblock %}

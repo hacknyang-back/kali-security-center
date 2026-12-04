@@ -1,0 +1,298 @@
+{
+"dash.desc2": [
+"이 Kali 시스템의 실시간 상태와, 선택한 진단 프로젝트의 현황을 한 화면에서 확인합니다.",
+"Live status of this Kali host and the progress of the selected assessment project, on one screen."
+],
+"sys.title": [
+"Kali 시스템",
+"Kali host"
+],
+"sys.live": [
+"실시간 · 2초",
+"Live · 2 s"
+],
+"sys.paused": [
+"일시정지됨",
+"Paused"
+],
+"sys.pause": [
+"일시정지",
+"Pause"
+],
+"sys.resume": [
+"다시 시작",
+"Resume"
+],
+"sys.cpu_hist": [
+"최근 2분 CPU 사용률",
+"CPU usage, last 2 minutes"
+],
+"sys.net_hist": [
+"최근 2분 네트워크 송수신",
+"Network rx/tx, last 2 minutes"
+],
+"sys.load": [
+"부하",
+"Load"
+],
+"sys.cores": [
+"코어",
+"cores"
+],
+"sys.mem": [
+"메모리",
+"Memory"
+],
+"sys.disk": [
+"디스크",
+"Disk"
+],
+"sys.disk.data": [
+"KSC 데이터",
+"KSC data"
+],
+"sys.net": [
+"네트워크",
+"Network"
+],
+"sys.info": [
+"시스템 정보",
+"System info"
+],
+"sys.hostname": [
+"호스트명",
+"Hostname"
+],
+"sys.kernel": [
+"커널",
+"Kernel"
+],
+"sys.uptime": [
+"가동 시간",
+"Uptime"
+],
+"sys.procs": [
+"프로세스",
+"Processes"
+],
+"sys.per_core": [
+"코어별 CPU",
+"CPU per core"
+],
+"sys.cpu.help": [
+"진단 도구(Nuclei, Nikto 등)를 실행하면 사용률이 오릅니다. 계속 100%에 가까우면 동시 실행 작업 수를 줄이세요.",
+"Running scanners (Nuclei, Nikto…) raises usage. If it stays near 100%, run fewer jobs at once."
+],
+"sys.ifaces": [
+"네트워크 인터페이스",
+"Network interfaces"
+],
+"sys.iface": [
+"인터페이스",
+"Interface"
+],
+"sys.state": [
+"상태",
+"State"
+],
+"sys.addr": [
+"주소",
+"Address"
+],
+"sys.jobs": [
+"실행 중인 진단 작업",
+"Running assessment jobs"
+],
+"sys.jobs.none": [
+"지금 실행 중인 작업이 없습니다.",
+"No jobs are running right now."
+],
+"dash.assess": [
+"보안 진단 현황",
+"Assessment status"
+],
+"dash.open": [
+"미해결",
+"open"
+],
+"start.title": [
+"진단 프로젝트로 시작하거나, 먼저 둘러보세요",
+"Start a project — or look around first"
+],
+"start.desc": [
+"실제 진단은 승인 범위가 등록된 프로젝트에서만 실행됩니다. 프로젝트가 없어도 모든 기능 화면에서 도구 설명, 명령어 미리보기, 교육용 샘플 결과를 볼 수 있습니다.",
+"Real assessments run only inside a project with an authorized scope. Without one, every function page still shows tool explanations, command previews and educational sample results."
+],
+"start.s1": [
+"프로젝트와 승인 범위 만들기",
+"Create a project and its authorized scope"
+],
+"start.s1.d": [
+"진단 대상 IP·대역·URL을 등록합니다.",
+"Register the IPs, ranges and URLs you may test."
+],
+"start.s2": [
+"네트워크 탐색 둘러보기",
+"Explore Network Discovery"
+],
+"start.s2.d": [
+"Nmap 옵션과 명령어, 샘플 결과 해석을 봅니다.",
+"See Nmap options, the command line and how to read a sample result."
+],
+"start.s3": [
+"교육센터에서 원리 배우기",
+"Learn the principles"
+],
+"start.s3.d": [
+"포트, 프로토콜, 취약점, 도구 카드 79종.",
+"79 cards on ports, protocols, vulnerabilities and tools."
+],
+"demo.title": [
+"교육 모드 — 프로젝트 없이 둘러보는 중",
+"Education mode — browsing without a project"
+],
+"demo.desc": [
+"화면 구성과 명령어를 그대로 확인할 수 있습니다. 명령어는 문서용 예시 주소(192.0.2.10, RFC 5737)로 표시되며 실행되지 않습니다. 실제 진단·저장·보고서는 프로젝트와 승인 범위가 있어야 합니다.",
+"Explore the interface and commands as they are. Commands use a documentation-only address (192.0.2.10, RFC 5737) and never run. Real scans, storage and reports need a project with an authorized scope."
+],
+"demo.target": [
+"교육용 예시 대상: 192.0.2.10은 문서 전용 주소(RFC 5737)로 실제 네트워크에 존재하지 않습니다.",
+"Example target: 192.0.2.10 is a documentation-only address (RFC 5737) that never exists on a real network."
+],
+"demo.run_locked": [
+"실행은 프로젝트의 승인 범위 안에서만 가능합니다.",
+"Running is only possible within a project's authorized scope."
+],
+"demo.create": [
+"프로젝트 만들고 실행",
+"Create a project to run"
+],
+"demo.upload_locked": [
+"가져온 결과는 프로젝트에 저장되므로 프로젝트가 필요합니다.",
+"Imported results are stored in a project, so one is required."
+],
+"demo.report_locked": [
+"보고서는 프로젝트의 실제 데이터로만 생성합니다.",
+"Reports are generated only from a project's real data."
+],
+"sample.title": [
+"교육용 샘플 결과",
+"Educational sample"
+],
+"sample.badge": [
+"샘플 · 실제 결과 아님",
+"SAMPLE · not real"
+],
+"sample.note": [
+"이 결과는 해석 연습을 위한 예시입니다. 실제 진단 데이터와 저장되거나 섞이지 않으며, 대시보드·보고서에 포함되지 않습니다. 주소는 모두 문서용 예약 주소입니다.",
+"This is an example for practising interpretation. It is never stored with or mixed into real assessment data, dashboards or reports. All addresses are reserved documentation addresses."
+],
+"sample.findings": [
+"이런 결과는 다음 발견 사항으로 정리됩니다",
+"Such output becomes these findings"
+],
+"sample.read": [
+"결과 읽는 법",
+"How to read this result"
+],
+"learn.card": [
+"학습 카드",
+"Learning card"
+],
+"asset.port": [
+"포트",
+"Port"
+],
+"asset.state": [
+"상태",
+"State"
+],
+"asset.service": [
+"서비스",
+"Service"
+],
+"asset.version": [
+"제품 / 버전",
+"Product / version"
+],
+"rem.lifecycle": [
+"발견 사항의 생애 주기",
+"Finding lifecycle"
+],
+"rem.lifecycle.help": [
+"도구가 찾은 것(발견) → 사람이 검토(검토 필요·확인됨·오탐) → 조치(조치 완료) → 같은 도구로 재진단해 사라졌는지 확인(재검증 완료). 재검증에서 다시 나타나면 자동으로 '검토 필요'로 돌아갑니다.",
+"Tool finds it (discovered) → a person reviews it (needs review / confirmed / false positive) → it is fixed (resolved) → the same tool re-checks it is gone (re-verified). If it reappears, it automatically returns to 'needs review'."
+],
+"rep.struct": [
+"KSC 보고서의 구성",
+"What a KSC report contains"
+],
+"rep.struct.1": [
+"진단 목적",
+"Purpose"
+],
+"rep.struct.1.d": [
+"프로젝트에 적은 목적과 설명",
+"The purpose and description entered for the project"
+],
+"rep.struct.2": [
+"승인 범위",
+"Authorized scope"
+],
+"rep.struct.2.d": [
+"진단이 허용된 대상과 제외 대상",
+"Targets allowed and excluded"
+],
+"rep.struct.3": [
+"요약",
+"Summary"
+],
+"rep.struct.3.d": [
+"위험도별 개수와 상태(사실과 분석을 구분)",
+"Counts by severity and status (facts kept apart from analysis)"
+],
+"rep.struct.4": [
+"자산",
+"Assets"
+],
+"rep.struct.4.d": [
+"발견한 호스트와 열린 포트",
+"Discovered hosts and open ports"
+],
+"rep.struct.5": [
+"발견 사항",
+"Findings"
+],
+"rep.struct.5.d": [
+"도구 원본 근거(사실) + 학습 카드 기반 분석·조치·재검증 이력",
+"Raw tool evidence (fact) + card-based analysis, remediation and re-verification history"
+],
+"rep.struct.6": [
+"작업 이력",
+"Job history"
+],
+"rep.struct.6.d": [
+"실제 실행한 명령어와 종료 코드",
+"The exact commands run and their exit codes"
+],
+"learn.group.concept": [
+"원리부터: 프로토콜, 암호, 인증, 영역별 보안의 기본",
+"Start here: protocols, crypto, authentication and area basics"
+],
+"learn.group.vuln": [
+"발견→근거→이해→위험→조치→재검증 6단계로 정리한 취약점",
+"Vulnerabilities in six steps: discover → evidence → understand → risk → fix → verify"
+],
+"learn.group.port": [
+"포트 번호로 찾는 서비스 설명 — 진단 결과의 포트를 누르면 여기로 옵니다",
+"Services by port number — clicking a port in results lands here"
+],
+"learn.group.tool": [
+"KSC가 실행·연동하는 도구와, 실행하지 않는 이유가 있는 도구",
+"Tools KSC runs or imports, and tools it deliberately does not run"
+],
+"learn.has_viz": [
+"그림",
+"Diagram"
+]
+}

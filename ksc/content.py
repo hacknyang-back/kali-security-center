@@ -30,3 +30,13 @@ def get(cid: str) -> dict | None:
 @cache
 def kb() -> dict:
     return json.loads((LEARN.parent / "kb.json").read_text("utf-8"))
+
+
+@cache
+def _samples() -> dict:
+    return json.loads((LEARN.parent / "samples.json").read_text("utf-8"))
+
+
+def samples(tool: str) -> dict | None:
+    """Educational sample result for a tool: content only, never written to the DB or mixed with project data."""
+    return _samples().get(tool)
