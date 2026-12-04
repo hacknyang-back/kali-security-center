@@ -20,16 +20,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "서버와 파일을 주고받는 오래된 프로토콜. 제어 연결(21)과 별도의 데이터 연결을 사용합니다.",
-     "en": "Legacy protocol for transferring files. Uses a control connection (21) plus a separate data connection."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -86,16 +76,6 @@
    "en": "Encrypted remote login, command execution and file transfer (SFTP/SCP). The host key identifies the server; users authenticate by password or public key."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "암호화된 원격 로그인과 명령 실행, 파일 전송(SFTP/SCP)을 제공합니다. 서버의 호스트 키로 서버를 확인하고, 비밀번호나 공개키로 사용자를 인증합니다.",
-     "en": "Encrypted remote login, command execution and file transfer (SFTP/SCP). The host key identifies the server; users authenticate by password or public key."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -157,16 +137,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "SSH 이전의 원격 터미널 프로토콜. 입력한 모든 문자가 그대로 네트워크로 전송됩니다.",
-     "en": "Remote terminal protocol from before SSH. Every keystroke crosses the network as-is."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -226,16 +196,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "메일 서버 간, 또는 클라이언트에서 서버로 메일을 전달합니다. STARTTLS로 암호화를 협상할 수 있습니다.",
-     "en": "Relays mail between servers or from clients to servers. STARTTLS can negotiate encryption."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -291,16 +251,6 @@
    "en": "Translates names into IP addresses. Mostly UDP 53; TCP 53 for large answers and zone transfers (AXFR)."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "도메인 이름을 IP 주소로 바꿔 줍니다. 주로 UDP 53을 쓰고, 큰 응답이나 영역 전송(AXFR)에는 TCP 53을 씁니다.",
-     "en": "Translates names into IP addresses. Mostly UDP 53; TCP 53 for large answers and zone transfers (AXFR)."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -359,16 +309,6 @@
    "en": "The request/response protocol between browsers and servers, with no encryption."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "웹 브라우저와 서버가 요청·응답을 주고받는 프로토콜. 암호화가 없어 내용이 그대로 보입니다.",
-     "en": "The request/response protocol between browsers and servers, with no encryption."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -431,16 +371,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "메일 클라이언트가 서버에서 메일을 내려받는 프로토콜.",
-     "en": "Protocol for mail clients to download mail from a server."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -497,16 +427,6 @@
    "en": "Directory service telling clients which ports Sun RPC services (NFS...) use."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Sun RPC 서비스(NFS 등)가 어떤 포트를 쓰는지 알려주는 안내 서비스입니다.",
-     "en": "Directory service telling clients which ports Sun RPC services (NFS...) use."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -567,16 +487,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Windows의 원격 프로시저 호출(DCOM, WMI 등)을 위한 엔드포인트 매퍼입니다.",
-     "en": "Endpoint mapper for Windows remote procedure calls (DCOM, WMI...)."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -633,16 +543,6 @@
    "en": "File-sharing port from when SMB ran over NetBIOS; kept for legacy Windows/Samba."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "SMB가 NetBIOS 위에서 동작하던 시절의 파일 공유 포트입니다. 오래된 Windows·Samba 호환용입니다.",
-     "en": "File-sharing port from when SMB ran over NetBIOS; kept for legacy Windows/Samba."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -702,16 +602,6 @@
    "en": "Read and manage mail kept on the server from many devices."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "메일을 서버에 둔 채로 여러 기기에서 읽고 관리합니다.",
-     "en": "Read and manage mail kept on the server from many devices."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -774,16 +664,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "사용자·그룹·컴퓨터 정보를 조회하는 디렉터리 프로토콜. Active Directory의 핵심 통신입니다.",
-     "en": "Directory protocol to query users, groups and computers; core of Active Directory."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -840,16 +720,6 @@
    "en": "Ticket-based authentication; users reach services with tickets from the KDC instead of passwords."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "티켓 기반 인증 프로토콜. 사용자는 비밀번호 대신 KDC가 발급한 티켓으로 서비스에 접근합니다.",
-     "en": "Ticket-based authentication; users reach services with tickets from the KDC instead of passwords."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -909,16 +779,6 @@
    "en": "HTTP inside TLS: the certificate proves the server's identity and traffic is encrypted."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "HTTP를 TLS로 암호화한 것. 서버 인증서로 서버의 신원을 증명하고, 통신 내용을 암호화합니다.",
-     "en": "HTTP inside TLS: the certificate proves the server's identity and traffic is encrypted."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -981,16 +841,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Windows 파일·프린터 공유와 원격 관리에 쓰는 프로토콜. NetBIOS 없이 TCP 445에서 직접 동작합니다. SMBv1, v2, v3 버전이 있습니다.",
-     "en": "Windows file/printer sharing and remote management; runs directly on TCP 445 without NetBIOS. Versions SMBv1, v2, v3."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1048,16 +898,6 @@
    "en": "Default port of Microsoft SQL Server."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Microsoft SQL Server 데이터베이스 기본 포트.",
-     "en": "Default port of Microsoft SQL Server."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -1118,16 +958,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "MySQL·MariaDB 데이터베이스 기본 포트.",
-     "en": "Default port of MySQL/MariaDB."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1186,16 +1016,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Windows 원격 데스크톱 접속 프로토콜.",
-     "en": "Windows remote desktop protocol."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1251,16 +1071,6 @@
    "en": "Default port of PostgreSQL."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "PostgreSQL 데이터베이스 기본 포트.",
-     "en": "Default port of PostgreSQL."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -1321,16 +1131,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "원격 데스크톱 화면을 공유하는 프로토콜(RFB).",
-     "en": "Remote screen sharing protocol (RFB)."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1386,16 +1186,6 @@
    "en": "In-memory key-value store used for caches and sessions."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "캐시·세션 저장소로 쓰는 인메모리 키-값 DB.",
-     "en": "In-memory key-value store used for caches and sessions."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -1459,16 +1249,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "개발 서버, 프록시, Tomcat·Jenkins 같은 관리 콘솔이 자주 쓰는 포트입니다. 8000, 8008, 8888도 비슷합니다.",
-     "en": "Common for dev servers, proxies and admin consoles like Tomcat or Jenkins; 8000, 8008, 8888 are similar."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1526,16 +1306,6 @@
    "en": "Unix network file-sharing protocol."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "Unix 계열의 네트워크 파일 공유 프로토콜.",
-     "en": "Unix network file-sharing protocol."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",
@@ -1596,16 +1366,6 @@
   "sections": [
    {
     "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "네트워크 장비·서버 상태를 조회·설정하는 프로토콜. UDP 161을 사용하므로 TCP 스캔에는 나타나지 않습니다.",
-     "en": "Queries and configures device state over UDP 161, so TCP scans never show it."
-    }
-   },
-   {
-    "h": {
      "ko": "보안 위험",
      "en": "Security risks"
     },
@@ -1662,16 +1422,6 @@
    "en": "Default port of the MongoDB document database."
   },
   "sections": [
-   {
-    "h": {
-     "ko": "목적과 통신 구조",
-     "en": "Purpose & how it works"
-    },
-    "body": {
-     "ko": "문서형 NoSQL 데이터베이스 기본 포트.",
-     "en": "Default port of the MongoDB document database."
-    }
-   },
    {
     "h": {
      "ko": "보안 위험",

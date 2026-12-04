@@ -118,6 +118,10 @@ def store(project_id: int, job_id: int, hosts: list[dict]):
                             VALUES(?,?,?,?,?,?,?,?,?,?)""", project_id, h["ip"], h["mac"], h["vendor"],
                          h["hostname"], h["os"], h["device_type"], now, now, job_id)
         for p in h["ports"]:
+            if p["state"] == "closed":  # only record a closure for a service we already knew (verification)
+                db.run("UPDATE services SET state='closed', last_seen=?, last_job_id=? WHERE asset_id=? AND port=? AND proto=?",
+                       now, job_id, aid, p["port"], p["proto"])
+                continue
             db.run("""INSERT INTO services(asset_id,port,proto,state,name,product,version,first_seen,last_seen,last_job_id)
                       VALUES(?,?,?,?,?,?,?,?,?,?)
                       ON CONFLICT(asset_id,port,proto) DO UPDATE SET state=excluded.state,

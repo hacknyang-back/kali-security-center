@@ -4,7 +4,7 @@ import os
 import time
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -108,9 +108,10 @@ async def guard(req: Request, call_next):
         return RedirectResponse("/login", status_code=303)
     req.state.sess = sess
     if req.method not in ("GET", "HEAD"):
-        token = req.headers.get("x-csrf-token")
-        if token is None and req.headers.get("content-type", "").startswith(("application/x-www-form-urlencoded", "multipart/")):
-            token = (await req.form()).get("csrf")
+        token = req.headers.get("x-csrf-token") or req.query_params.get("csrf")
+        if token is None and req.headers.get("content-type", "").startswith("application/x-www-form-urlencoded"):
+            # read raw bytes (cached and replayed to the endpoint); req.form() here would consume the stream
+            token = (parse_qs((await req.body()).decode("utf-8", "replace")).get("csrf") or [None])[0]
         if not _same_origin(req) or token != sess["csrf"]:
             return Response("CSRF check failed", status_code=403)
     if sess["must_change"] and path not in ("/account/password", "/logout") and req.method == "GET":

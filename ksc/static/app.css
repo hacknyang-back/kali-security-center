@@ -108,6 +108,7 @@ label { display: block; font-weight: 550; font-size: .82rem; margin-bottom: .3re
 .crumb { font-size: .78rem; color: var(--faint); margin-bottom: .25rem; display: flex; gap: .35rem; align-items: center; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow); min-width: 0; }
 .card + .card { margin-top: 1rem; }
+.grid > .card + .card, .split > .card + .card { margin-top: 0; }
 .card-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .85rem; }
 .card-head h2, .card-head h3 { margin: 0; }
 .card-head .spacer { flex: 1; }
@@ -270,3 +271,5 @@ details summary { cursor: pointer; font-weight: 600; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+[hidden] { display: none !important; }
+@media (max-width: 560px) { .page-head > .grow { flex-basis: 100%; } }

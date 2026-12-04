@@ -34,8 +34,11 @@
       <div class="card-head">{{ m.icon('server') }}<h2>{{ t('job.parsed') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('job.parsed.src') }}</span></div>
       {% for h in hosts %}
         <h3 style="margin-top:.6rem"><span class="mono">{{ h.ip }}</span> {% if h.hostname %}<small class="help">{{ h.hostname }}</small>{% endif %} {% if h.os %}<span class="chip">{{ h.os }}</span>{% endif %}</h3>
-        {% if h.ports %}<div class="table-wrap"><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.reason') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
-        {% for p in h.ports %}{% set c = port_card(p.port) %}<tr>
+        {% set closed = h.ports | selectattr('state','equalto','closed') | list %}
+        {% if closed %}<p class="help">{{ t('job.closed_summary', n=closed|length) }}: {% for p in closed %}<span class="mono">{{ p.port }}</span>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+        {% set shown = h.ports | rejectattr('state','equalto','closed') | list %}
+        {% if shown %}<div class="table-wrap"><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.reason') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
+        {% for p in shown %}{% set c = port_card(p.port) %}<tr>
           <td>{{ m.port_chip(p.port, p.proto) }}</td><td><span class="badge {{ 'ok' if p.state == 'open' else 'sev-info' }}">{{ p.state }}</span></td>
           <td class="mono help">{{ p.reason }}</td><td>{{ p.name }}</td><td>{{ p.product }} {{ p.version }}{% if p.method == 'table' %} <span class="help" title="{{ t('svc.guess.help') }}">({{ t('svc.guess') }})</span>{% endif %}</td>
           <td class="learn-only">{% if c %}<a href="/learn/{{ c.id }}">{{ L(c.title) }}</a>{% endif %}</td></tr>

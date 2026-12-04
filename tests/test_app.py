@@ -70,3 +70,13 @@ def test_job_engine_timeout_cancel_and_cap(tmp_path):
     jid = runner.submit(None, "test", "t", "-", ["no-such-binary-xyz"])
     time.sleep(1)
     assert db.one("SELECT error FROM jobs WHERE id=?", jid)["error"] == "tool_not_installed"
+
+
+def test_plain_html_form_with_csrf_field(client):
+    """Browsers send the token as a form field; the middleware must not consume the body."""
+    tok = client.headers.pop("X-CSRF-Token")
+    try:
+        r = client.post("/projects", data={"csrf": tok, "name": "form-post"}, follow_redirects=False)
+        assert r.status_code == 303 and "/projects/" in r.headers["location"]
+    finally:
+        client.headers["X-CSRF-Token"] = tok
