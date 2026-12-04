@@ -1,0 +1,25 @@
+{# DNS resolution path. Concept drawing, not real data. #}
+<div class="viz-box">
+  <span class="edu-label">{{ t('edu_diagram') }}</span>
+  <svg class="viz" viewBox="0 0 520 250" role="img" aria-label="{{ t('viz.dns.title') }}" data-steps data-captions='{{ [t("viz.dns.s0"), t("viz.dns.s1"), t("viz.dns.s2"), t("viz.dns.s3"), t("viz.dns.s4"), t("viz.dns.s5")] | tojson }}'>
+    <defs><marker id="da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--primary)"/></marker>
+    <marker id="dg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker></defs>
+    <g data-step="0">
+      <rect x="10" y="95" width="100" height="56" rx="8" fill="var(--surface-3)" stroke="var(--primary)"/><text x="60" y="120" text-anchor="middle" style="font-size:12px;font-weight:600">{{ t('viz.client') }}</text><text x="60" y="138" text-anchor="middle" style="font-size:10px" class="muted">lab.local ?</text>
+      <rect x="170" y="95" width="110" height="56" rx="8" fill="var(--surface-3)" stroke="var(--border)"/><text x="225" y="120" text-anchor="middle" style="font-size:12px;font-weight:600">{{ t('viz.dns.resolver') }}</text><text x="225" y="138" text-anchor="middle" style="font-size:10px" class="muted">cache</text>
+      <rect x="380" y="15" width="130" height="44" rx="8" fill="var(--surface-3)" stroke="var(--border)"/><text x="445" y="42" text-anchor="middle" style="font-size:11px">Root ( . )</text>
+      <rect x="380" y="100" width="130" height="44" rx="8" fill="var(--surface-3)" stroke="var(--border)"/><text x="445" y="127" text-anchor="middle" style="font-size:11px">TLD ( .local / .com )</text>
+      <rect x="380" y="185" width="130" height="44" rx="8" fill="var(--surface-3)" stroke="var(--border)"/><text x="445" y="212" text-anchor="middle" style="font-size:11px">{{ t('viz.dns.auth') }}</text>
+    </g>
+    <g data-step="1"><line x1="112" y1="112" x2="166" y2="112" stroke="var(--primary)" stroke-width="2" marker-end="url(#da)"/><text x="139" y="104" text-anchor="middle" style="font:10px var(--mono)" class="muted">A?</text></g>
+    <g data-step="2"><line x1="282" y1="105" x2="378" y2="40" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#da)"/>
+      <line x1="282" y1="120" x2="378" y2="122" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#da)"/></g>
+    <g data-step="3"><line x1="282" y1="138" x2="378" y2="205" stroke="var(--primary)" stroke-width="2" marker-end="url(#da)"/>
+      <line x1="378" y1="218" x2="282" y2="148" stroke="var(--accent)" stroke-width="2" marker-end="url(#dg)"/><text x="300" y="200" style="font:10px var(--mono);fill:var(--accent)">A 192.168.56.10</text></g>
+    <g data-step="4"><line x1="166" y1="134" x2="112" y2="134" stroke="var(--accent)" stroke-width="2" marker-end="url(#dg)"/><text x="139" y="160" text-anchor="middle" style="font:10px var(--mono);fill:var(--accent)">TTL 300</text></g>
+    <g data-step="5"><rect x="10" y="175" width="160" height="62" rx="8" fill="var(--learn-bg)" stroke="var(--learn-border)"/>
+      <text x="90" y="198" text-anchor="middle" style="font-size:11px;font-weight:600">KSC</text><text x="90" y="214" text-anchor="middle" style="font-size:10px">{{ t('viz.dns.ksc1') }}</text><text x="90" y="228" text-anchor="middle" style="font-size:10px">{{ t('viz.dns.ksc2') }}</text></g>
+  </svg>
+  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  <div class="row"><button class="btn sm" type="button" data-step-prev aria-label="prev">←</button><button class="btn sm" type="button" data-step-play>{{ m.icon('play','sm') }} {{ t('viz.play') }}</button><button class="btn sm" type="button" data-step-next aria-label="next">→</button></div>
+</div>

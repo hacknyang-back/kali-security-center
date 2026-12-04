@@ -42,7 +42,7 @@
       <div class="table-wrap"><table><thead><tr><th>{{ t('job.time') }}</th><th>{{ t('finding.event') }}</th><th>{{ t('job.tool') }}</th><th>{{ t('audit.detail') }}</th></tr></thead><tbody>
       {% for e in events %}<tr><td style="white-space:nowrap">{{ fmt_ts(e.ts) }}</td><td><span class="badge {{ {'reverified':'ok','regressed':'st-failed','not_detected':'warn','created':'sev-low'}.get(e.kind, 'sev-info') }}">{{ t('ev.' ~ e.kind) }}</span></td>
         <td>{% if e.job_id %}<a href="/jobs/{{ e.job_id }}">#{{ e.job_id }}</a> {{ e.tool }}{% endif %}</td>
-        <td>{% if e.kind == 'status' %}{{ t('fs.' ~ e.detail.from) }} → <b>{{ t('fs.' ~ e.detail.to) }}</b> ({{ e.detail.by }}){% if e.detail.note %}: {{ e.detail.note }}{% endif %}{% else %}{{ e.detail }}{% endif %}</td></tr>{% endfor %}
+        <td>{% if e.kind == 'status' %}{{ t('fs.' ~ e.detail.from) }} → <b>{{ t('fs.' ~ e.detail.to) }}</b> ({{ e.detail.by }}){% if e.detail.note %}: {{ e.detail.note }}{% endif %}{% endif %}</td></tr>{% endfor %}
       </tbody></table></div>
     </section>
   </div>
@@ -59,7 +59,7 @@
       <p class="help">{{ t('finding.learn.verify') }}</p>
     {% endcall %}
     {% if jobs %}<section class="card" style="margin-top:1rem"><div class="card-head"><h3>{{ t('finding.jobs') }}</h3></div>
-      {% for j in jobs %}<p style="margin:.3rem 0"><a href="/jobs/{{ j.id }}">#{{ j.id }}</a> {{ m.status(j.status) }} <span class="help">{{ fmt_ts(j.created) }}</span></p><div class="cmd" style="margin-bottom:.5rem"><code>{{ j.display_cmd }}</code></div>{% endfor %}
+      {% for j in jobs[-5:] %}<p style="margin:.3rem 0"><a href="/jobs/{{ j.id }}">#{{ j.id }}</a> {{ m.status(j.status) }} <span class="help">{{ fmt_ts(j.created) }}</span></p><div class="cmd" style="margin-bottom:.5rem"><code>{{ j.display_cmd }}</code></div>{% endfor %}
     </section>{% endif %}
   </div>
 </div>

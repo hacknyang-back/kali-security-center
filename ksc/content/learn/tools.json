@@ -1,0 +1,973 @@
+[
+ {
+  "id": "tool-curl",
+  "type": "tool",
+  "tool": "curl",
+  "areas": [
+   "web"
+  ],
+  "nyang": "learn",
+  "title": {
+   "ko": "curl — HTTP 요청을 직접 보내고 응답을 그대로 보기",
+   "en": "curl — send HTTP requests and see raw responses"
+  },
+  "summary": {
+   "ko": "브라우저가 숨기는 응답 헤더·상태 코드·인증서 검증 결과를 그대로 보여 주는 가장 기본적인 웹 점검 도구입니다. KSC의 'HTTP 헤더·쿠키 점검'이 curl을 실행합니다.",
+   "en": "The most basic web check: shows headers, status codes and certificate verification that browsers hide. KSC's header & cookie check runs curl."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC가 실행하는 방식",
+     "en": "How KSC runs it"
+    },
+    "body": {
+     "ko": "요청 1회, 리다이렉트 미추적(-L 없음), 15초 제한, 본문 2MB 제한. 호스트명은 범위 검증 때 확인한 IP로 --resolve 고정합니다. -k로 인증서 오류가 있어도 헤더를 받되, 검증 결과는 ssl_verify_result로 따로 기록해 '인증서 검증 실패' 항목으로 남깁니다.",
+     "en": "One request, no redirects (no -L), 15 s limit, 2 MB body cap. The hostname is pinned with --resolve to the IP verified at scope check. -k fetches headers despite cert errors, but ssl_verify_result is recorded separately as a finding."
+    }
+   },
+   {
+    "h": {
+     "ko": "직접 해 보기",
+     "en": "Try it yourself"
+    },
+    "body": {
+     "ko": "-D - 는 응답 헤더를 화면에 출력하고, -o /dev/null은 본문을 버립니다. -w로 원하는 메타데이터만 볼 수 있습니다.",
+     "en": "-D - prints response headers, -o /dev/null discards the body, -w prints chosen metadata."
+    },
+    "cmd": [
+     "curl -sS -D - -o /dev/null https://lab.local/",
+     "curl -sS -o /dev/null -w '%{http_code} %{ssl_verify_result} %{redirect_url}\\n' https://lab.local/"
+    ]
+   }
+  ],
+  "related": [
+   "concept-http",
+   "vuln-missing-headers",
+   "vuln-cookie-flags",
+   "vuln-cert-invalid"
+  ],
+  "refs": [
+   "https://curl.se/docs/manpage.html"
+  ]
+ },
+ {
+  "id": "tool-sslscan",
+  "type": "tool",
+  "tool": "sslscan",
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "nyang": "guard",
+  "title": {
+   "ko": "sslscan · testssl.sh — TLS 설정 점검",
+   "en": "sslscan · testssl.sh — TLS configuration"
+  },
+  "summary": {
+   "ko": "서버가 어떤 TLS 버전과 암호 스위트를 수락하는지, 인증서가 어떤 상태인지 확인합니다. 공격이 아니라 '협상 시도'만 합니다.",
+   "en": "Shows which TLS versions and cipher suites a server accepts and the certificate state, by attempting handshakes only."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "결과 읽는 법",
+     "en": "Reading results"
+    },
+    "body": {
+     "ko": "SSLv2/v3, TLS 1.0/1.1이 enabled면 오래된 프로토콜 허용입니다. 암호 스위트 이름에 RC4, DES, 3DES, NULL, EXPORT가 있거나 비트 수가 112 미만이면 약한 암호입니다. Accepted 앞의 'Preferred'는 서버가 우선 선택하는 스위트입니다.",
+     "en": "SSLv2/v3 or TLS 1.0/1.1 enabled means old protocols. Suite names with RC4, DES, 3DES, NULL, EXPORT or under 112 bits are weak. 'Preferred' marks the server's first choice."
+    }
+   },
+   {
+    "h": {
+     "ko": "KSC 연동",
+     "en": "In KSC"
+    },
+    "body": {
+     "ko": "KSC는 https:// 대상에만 sslscan을 실행하고, 검증된 IP:포트로 직접 연결하면서 SNI에는 원래 호스트명을 보냅니다. XML 결과를 파싱해 tls-* 규칙으로 발견 사항을 만듭니다. testssl.sh는 설치 시 같은 화면에서 사용할 수 있도록 등록만 되어 있습니다(미설치).",
+     "en": "KSC runs sslscan only for https:// targets, connecting to the verified IP:port and sending the original hostname as SNI. XML output becomes tls-* findings. testssl.sh is registered for when it is installed (currently not)."
+    },
+    "cmd": [
+     "sslscan --no-colour lab.local:443",
+     "openssl s_client -connect lab.local:443 -tls1_2 </dev/null"
+    ]
+   }
+  ],
+  "related": [
+   "concept-tls",
+   "vuln-weak-tls",
+   "vuln-cert-invalid",
+   "tool-openssl"
+  ],
+  "refs": [
+   "https://github.com/rbsec/sslscan",
+   "https://testssl.sh/"
+  ]
+ },
+ {
+  "id": "tool-whatweb",
+  "type": "tool",
+  "tool": "whatweb",
+  "areas": [
+   "web"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "WhatWeb — 웹 기술 식별",
+   "en": "WhatWeb — web technology fingerprinting"
+  },
+  "summary": {
+   "ko": "응답 헤더, HTML, 쿠키 이름 등의 '흔적'으로 웹 서버·언어·프레임워크·CMS를 추정합니다.",
+   "en": "Infers server, language, framework and CMS from traces in headers, HTML and cookie names."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "공격성 수준",
+     "en": "Aggression levels"
+    },
+    "body": {
+     "ko": "-a 1(stealthy)은 요청 1회로 받은 응답만 분석합니다. -a 3 이상은 추가 경로를 요청해 더 정확하지만 대상에 흔적을 많이 남깁니다. KSC는 -a 1과 리다이렉트 미추적만 사용합니다.",
+     "en": "-a 1 (stealthy) analyses a single response. -a 3+ requests extra paths: more accurate, noisier. KSC uses -a 1 and never follows redirects."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석",
+     "en": "Interpreting"
+    },
+    "body": {
+     "ko": "식별 결과는 '정보'입니다. 버전이 보인다고 취약점이 확정되지 않습니다. 진단 범위의 기술 구성을 이해하고, 어떤 점검(Nuclei 프로필 등)을 할지 고르는 데 씁니다.",
+     "en": "Results are information, not vulnerabilities. Use them to understand the stack and choose further checks (e.g. a Nuclei profile)."
+    },
+    "cmd": [
+     "whatweb -a 1 --color=never http://lab.local/"
+    ]
+   }
+  ],
+  "related": [
+   "vuln-info-disclosure",
+   "vuln-outdated-version",
+   "tool-nuclei"
+  ],
+  "refs": [
+   "https://github.com/urbanadventurer/WhatWeb"
+  ]
+ },
+ {
+  "id": "tool-nuclei",
+  "type": "tool",
+  "tool": "nuclei",
+  "areas": [
+   "vulns",
+   "web"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "Nuclei — 템플릿 기반 취약점 점검",
+   "en": "Nuclei — template-based vulnerability scanning"
+  },
+  "summary": {
+   "ko": "커뮤니티가 작성한 YAML 템플릿(요청 + 응답 매처)으로 설정 오류·노출·알려진 CVE를 점검합니다. 템플릿을 읽으면 '무엇을 근거로 탐지했는지' 정확히 알 수 있습니다.",
+   "en": "Checks misconfigurations, exposures and known CVEs with community YAML templates (request + response matchers). Reading a template tells you exactly what the detection is based on."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "템플릿 하나 읽어 보기",
+     "en": "Read one template"
+    },
+    "body": {
+     "ko": "requests 부분은 보낼 요청, matchers 부분은 '이 문자열/상태 코드가 있으면 탐지'라는 조건입니다. 발견 사항의 template-id로 파일을 찾아 직접 열어 보세요.",
+     "en": "'requests' is what is sent; 'matchers' is the condition for a hit. Find the file by the finding's template-id and open it."
+    },
+    "cmd": [
+     "find ~/.local/nuclei-templates -name 'http-missing-security-headers.yaml' -exec sed -n 1,40p {} \\;",
+     "nuclei -tl -tags misconfig | head"
+    ]
+   },
+   {
+    "h": {
+     "ko": "KSC가 제외하는 것",
+     "en": "What KSC excludes"
+    },
+    "body": {
+     "ko": "intrusive, dos, fuzz, brute-force, default-login 태그 템플릿은 실행하지 않습니다. interactsh(외부 콜백 서버)를 끄고(-ni), 초당 20요청으로 제한하며(-rl 20), 원본 요청/응답 저장을 생략(-or)합니다. CVE·CVSS는 템플릿에 기재된 값만 표시합니다.",
+     "en": "Templates tagged intrusive, dos, fuzz, brute-force or default-login never run. interactsh callbacks are off (-ni), rate is limited to 20 req/s (-rl 20) and raw requests/responses are not stored (-or). CVE/CVSS come only from the template."
+    }
+   },
+   {
+    "h": {
+     "ko": "템플릿 업데이트",
+     "en": "Updating templates"
+    },
+    "body": {
+     "ko": "KSC는 실행 중 업데이트 확인을 끕니다(-duc, 오프라인 동작). 템플릿은 사용자가 직접 갱신합니다.",
+     "en": "KSC disables update checks during scans (-duc, offline). Update templates yourself."
+    },
+    "cmd": [
+     "nuclei -update-templates"
+    ]
+   }
+  ],
+  "related": [
+   "tool-nikto",
+   "vuln-missing-headers",
+   "vuln-outdated-version"
+  ],
+  "refs": [
+   "https://docs.projectdiscovery.io/tools/nuclei/overview",
+   "https://github.com/projectdiscovery/nuclei-templates"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "ko": "Nuclei 결과에 CVE 번호가 있으면 그 취약점은 확정인가요?",
+     "en": "If a Nuclei result has a CVE, is it confirmed?"
+    },
+    "choices": [
+     {
+      "ko": "예",
+      "en": "Yes"
+     },
+     {
+      "ko": "템플릿의 매처가 무엇을 확인했는지 봐야 합니다",
+      "en": "Depends on what the template's matcher actually checked"
+     }
+    ],
+    "answer": 1,
+    "explain": {
+     "ko": "버전 문자열만 비교하는 템플릿도 있고, 취약 동작을 직접 확인하는 템플릿도 있습니다. 근거(매칭된 내용)를 보고 판단합니다.",
+     "en": "Some templates only compare version strings; others verify the vulnerable behaviour. Judge from the matched evidence."
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-nikto",
+  "type": "tool",
+  "tool": "nikto",
+  "areas": [
+   "vulns",
+   "web"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "Nikto — 웹 서버 점검",
+   "en": "Nikto — web server scanner"
+  },
+  "summary": {
+   "ko": "알려진 위험한 파일·경로, 서버 설정 오류, 오래된 버전을 대량의 요청으로 확인하는 고전적인 웹 서버 스캐너입니다. 로그에 많은 흔적을 남깁니다.",
+   "en": "A classic scanner that sends many requests to find dangerous files, misconfigurations and outdated versions. It is very visible in logs."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "Tuning 범주",
+     "en": "Tuning categories"
+    },
+    "body": {
+     "ko": "KSC는 -Tuning 123be만 사용합니다: 1 흥미로운 파일, 2 설정 오류, 3 정보 노출, b 소프트웨어 식별, e 관리 콘솔. 4(XSS), 6(DoS), 8(명령 실행), 9(SQL 인젝션), 0(파일 업로드) 범주는 쓰지 않습니다. -maxtime으로 시간을 제한합니다.",
+     "en": "KSC uses only -Tuning 123be: 1 interesting files, 2 misconfig, 3 info disclosure, b software id, e admin consoles. Categories 4 (XSS), 6 (DoS), 8 (command exec), 9 (SQLi) and 0 (upload) are never used. -maxtime bounds runtime."
+    }
+   },
+   {
+    "h": {
+     "ko": "오탐이 많은 이유",
+     "en": "Why false positives are common"
+    },
+    "body": {
+     "ko": "Nikto의 많은 항목은 '이 경로가 200을 돌려줬다'는 사실만으로 판단합니다. 모든 경로에 200을 주는 서버(SPA, 커스텀 404)에서는 오탐이 쏟아집니다. KSC는 Nikto 고유 항목을 '확인 필요'로 두고, 헤더 관련 항목은 curl 결과와 병합합니다.",
+     "en": "Many Nikto checks rely only on 'this path returned 200'. Servers that answer 200 everywhere (SPAs, custom 404s) produce floods of false positives. KSC keeps Nikto-only items as 'needs review' and merges header items with curl's."
+    },
+    "cmd": [
+     "nikto -h http://lab.local/ -Tuning 123be -maxtime 5m"
+    ]
+   }
+  ],
+  "related": [
+   "tool-nuclei",
+   "vuln-dir-listing",
+   "vuln-outdated-version"
+  ],
+  "refs": [
+   "https://github.com/sullo/nikto/wiki"
+  ]
+ },
+ {
+  "id": "tool-openssl",
+  "type": "tool",
+  "tool": "openssl",
+  "areas": [
+   "crypto",
+   "web"
+  ],
+  "nyang": "learn",
+  "title": {
+   "ko": "openssl — 인증서와 TLS 연결 직접 확인",
+   "en": "openssl — inspect certificates and TLS connections"
+  },
+  "summary": {
+   "ko": "인증서 내용, 체인, 특정 TLS 버전 협상 여부를 손으로 확인할 때 쓰는 표준 도구입니다. 스캐너 결과를 교차 검증하는 데 좋습니다.",
+   "en": "The standard tool to inspect certificates, chains and whether a given TLS version negotiates — good for cross-checking scanner results."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "자주 쓰는 명령",
+     "en": "Common commands"
+    },
+    "body": {
+     "ko": "s_client는 TLS 연결을 열고 인증서 체인과 협상 결과를 보여 줍니다. x509는 인증서 파일을 해석합니다.",
+     "en": "s_client opens a TLS connection and shows the chain and negotiation; x509 decodes certificates."
+    },
+    "cmd": [
+     "openssl s_client -connect lab.local:443 -servername lab.local </dev/null",
+     "openssl s_client -connect lab.local:443 -servername lab.local </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName",
+     "openssl s_client -connect lab.local:443 -tls1_1 </dev/null"
+    ]
+   },
+   {
+    "h": {
+     "ko": "KSC 연동",
+     "en": "In KSC"
+    },
+    "body": {
+     "ko": "현재 KSC는 TLS 점검에 sslscan을 실행하고, openssl은 학습·교차 검증용 명령으로 제공합니다. 인증·암호 실습(Auth & Crypto)은 M3 후반에 추가됩니다.",
+     "en": "KSC currently runs sslscan for TLS checks; openssl commands are provided for learning and cross-checking. Auth & Crypto labs arrive later in M3."
+    }
+   }
+  ],
+  "related": [
+   "concept-tls",
+   "vuln-cert-invalid",
+   "vuln-weak-tls",
+   "tool-sslscan"
+  ],
+  "refs": [
+   "https://docs.openssl.org/master/man1/openssl-s_client/"
+  ]
+ },
+ {
+  "id": "tool-dig",
+  "type": "tool",
+  "tool": "dig",
+  "areas": [
+   "discovery"
+  ],
+  "nyang": "learn",
+  "title": {
+   "ko": "dig — DNS 질의",
+   "en": "dig — DNS queries"
+  },
+  "summary": {
+   "ko": "도메인 이름이 어떤 IP를 가리키는지, 어떤 레코드가 있는지 확인합니다. KSC가 호스트명을 범위 검증할 때 하는 일(이름 → IP 확인)을 직접 해 볼 수 있습니다.",
+   "en": "Shows which IPs a name points to and what records exist — the same name→IP step KSC performs when checking a hostname against scope."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "왜 KSC는 IP를 고정할까",
+     "en": "Why KSC pins IPs"
+    },
+    "body": {
+     "ko": "DNS 응답은 언제든 바뀔 수 있습니다. 범위 확인 시점과 실행 시점 사이에 이름이 다른 IP를 가리키면(DNS rebinding), 승인하지 않은 대상을 점검하게 됩니다. KSC는 실행 직전에 다시 확인하고, 확인된 IP를 도구에 직접 넘깁니다.",
+     "en": "DNS answers can change. If a name points elsewhere between scope check and execution (DNS rebinding), you would scan an unauthorized host. KSC re-resolves right before execution and passes the verified IP to the tool."
+    },
+    "cmd": [
+     "dig +short lab.local A",
+     "dig +short lab.local AAAA",
+     "dig lab.local ANY @192.168.56.1"
+    ]
+   }
+  ],
+  "related": [
+   "concept-dns",
+   "port-dns",
+   "tool-nmap"
+  ],
+  "refs": [
+   "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+  ]
+ },
+ {
+  "id": "tool-netdiscover",
+  "type": "tool",
+  "tool": "netdiscover",
+  "areas": [
+   "discovery"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "netdiscover — ARP로 같은 네트워크의 장비 찾기",
+   "en": "netdiscover — find hosts on the local network via ARP"
+  },
+  "summary": {
+   "ko": "같은 L2 네트워크에서 ARP 요청/응답으로 살아 있는 장비와 MAC 주소를 찾습니다. ICMP를 막은 장비도 ARP에는 응답합니다.",
+   "en": "Finds live hosts and MAC addresses on the same L2 segment with ARP. Hosts that block ICMP still answer ARP."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC에서의 상태",
+     "en": "Status in KSC"
+    },
+    "body": {
+     "ko": "netdiscover는 raw 소켓 권한(root 또는 cap_net_raw)이 필요하고, KSC 웹 프로세스는 root로 실행하지 않습니다. 대신 Nmap이 같은 서브넷에서 자동으로 ARP 탐색을 하므로(-sn), 네트워크 탐색 화면에서 같은 결과를 얻을 수 있습니다.",
+     "en": "netdiscover needs raw socket privileges (root or cap_net_raw) and the KSC web process never runs as root. Nmap performs ARP discovery automatically on the local subnet, so Network Discovery gives the same result."
+    },
+    "cmd": [
+     "sudo netdiscover -r 192.168.56.0/24 -P"
+    ]
+   }
+  ],
+  "related": [
+   "tool-nmap",
+   "concept-tcp-udp"
+  ],
+  "refs": [
+   "https://www.kali.org/tools/netdiscover/"
+  ]
+ },
+ {
+  "id": "tool-searchsploit",
+  "type": "tool",
+  "tool": "searchsploit",
+  "areas": [
+   "vulns"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "searchsploit — 공개 익스플로잇 DB 검색",
+   "en": "searchsploit — search the public exploit DB"
+  },
+  "summary": {
+   "ko": "Exploit-DB의 로컬 사본에서 제품·버전 키워드로 공개된 취약점 자료를 찾습니다. KSC에서는 '어떤 공개 정보가 있는가'를 확인하는 조사 용도로만 다룹니다.",
+   "en": "Searches a local copy of Exploit-DB by product/version keyword. In KSC it is a research aid: what public information exists."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "결과를 다루는 원칙",
+     "en": "How to treat results"
+    },
+    "body": {
+     "ko": "검색 결과는 버전 문자열 일치일 뿐입니다. 대상에 실제로 적용되는지(패치·설정)는 별도로 확인해야 하며, 익스플로잇 코드는 승인된 실습 환경 밖에서 실행하지 않습니다. KSC는 익스플로잇을 실행하지 않습니다.",
+     "en": "Hits are just version-string matches; applicability (patches, config) must be verified separately, and exploit code never runs outside an authorized lab. KSC never runs exploits."
+    },
+    "cmd": [
+     "searchsploit openssh 9.2",
+     "searchsploit -w apache 2.4"
+    ]
+   }
+  ],
+  "related": [
+   "vuln-outdated-version",
+   "tool-nmap"
+  ],
+  "refs": [
+   "https://www.exploit-db.com/searchsploit"
+  ]
+ },
+ {
+  "id": "tool-lynis",
+  "type": "tool",
+  "tool": "lynis",
+  "areas": [
+   "system"
+  ],
+  "nyang": "guard",
+  "title": {
+   "ko": "Lynis — Linux 보안 설정 점검",
+   "en": "Lynis — Linux hardening audit"
+  },
+  "summary": {
+   "ko": "로컬 시스템의 계정, 인증, 커널, 서비스, 파일 권한 설정을 점검하고 경고·제안과 Hardening Index를 보여 줍니다.",
+   "en": "Audits accounts, authentication, kernel, services and file permissions on the local system, with warnings, suggestions and a hardening index."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "권한과 결과 범위",
+     "en": "Privileges and coverage"
+    },
+    "body": {
+     "ko": "일반 사용자로도 실행되지만 일부 항목(다른 사용자 파일, 일부 설정)은 확인하지 못해 결과에 표시됩니다. root 실행은 더 많이 보지만 KSC 웹 프로세스는 root로 실행하지 않으므로, 필요하면 사용자가 터미널에서 직접 실행하고 보고서를 가져오는 방식(B등급 흐름)을 씁니다.",
+     "en": "It runs unprivileged, but some checks (other users' files, some settings) are skipped and marked. Root sees more, but KSC's web process never runs as root — run it yourself and import the report if needed."
+    },
+    "cmd": [
+     "lynis audit system --quick",
+     "sudo lynis audit system --quick   # 터미널에서 직접 / yourself in a terminal"
+    ]
+   },
+   {
+    "h": {
+     "ko": "KSC 연동",
+     "en": "In KSC"
+    },
+    "body": {
+     "ko": "현재 미설치(docs/USER_ACTIONS.md). 시스템 보안 화면은 M4에서 연동합니다.",
+     "en": "Not installed yet (docs/USER_ACTIONS.md). System Security integration is M4."
+    }
+   }
+  ],
+  "related": [
+   "vuln-outdated-version"
+  ],
+  "refs": [
+   "https://cisofy.com/documentation/lynis/"
+  ]
+ },
+ {
+  "id": "tool-tshark",
+  "type": "tool",
+  "tool": "tshark",
+  "areas": [
+   "traffic"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "tshark — 패킷 캡처 파일 분석",
+   "en": "tshark — packet capture analysis"
+  },
+  "summary": {
+   "ko": "Wireshark의 명령줄 버전입니다. PCAP 파일에서 프로토콜 통계, 대화 목록, 특정 필드를 추출합니다.",
+   "en": "Wireshark's command-line twin: protocol statistics, conversations and field extraction from PCAP files."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "분석 위주로 쓰는 이유",
+     "en": "Why analysis-first"
+    },
+    "body": {
+     "ko": "실시간 캡처는 capture 권한(wireshark 그룹 또는 root)이 필요하고, 다른 사람의 통신을 볼 수 있으므로 승인이 중요합니다. KSC는 승인된 환경에서 캡처한 PCAP 파일을 업로드해 분석하는 흐름(M4)을 우선 지원합니다.",
+     "en": "Live capture needs capture privileges (wireshark group or root) and sees other people's traffic, so authorization matters. KSC first supports analysing PCAPs captured in authorized environments (M4)."
+    },
+    "cmd": [
+     "tshark -r lab.pcap -q -z io,phs",
+     "tshark -r lab.pcap -q -z conv,tcp",
+     "tshark -r lab.pcap -Y 'http.request' -T fields -e ip.src -e http.host -e http.request.uri"
+    ]
+   }
+  ],
+  "related": [
+   "concept-plaintext",
+   "concept-tcp-udp",
+   "vuln-telnet"
+  ],
+  "refs": [
+   "https://www.wireshark.org/docs/man-pages/tshark.html"
+  ]
+ },
+ {
+  "id": "tool-trivy",
+  "type": "tool",
+  "tool": "trivy",
+  "areas": [
+   "container"
+  ],
+  "nyang": "guard",
+  "title": {
+   "ko": "Trivy · Checkov — 컨테이너·IaC 점검",
+   "en": "Trivy · Checkov — container and IaC scanning"
+  },
+  "summary": {
+   "ko": "Trivy는 컨테이너 이미지·파일시스템의 패키지 취약점과 설정 오류를, Checkov는 Terraform·Kubernetes 매니페스트 같은 코드형 인프라의 설정 오류를 찾습니다.",
+   "en": "Trivy finds package vulnerabilities and misconfigurations in images and filesystems; Checkov finds misconfigurations in IaC like Terraform and Kubernetes manifests."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "패키지 DB 기반이라는 점",
+     "en": "Package-database based"
+    },
+    "body": {
+     "ko": "Trivy는 이미지 안의 패키지 관리자 DB(dpkg, apk, rpm 등)에서 설치 버전을 읽어 취약점 DB와 비교합니다. 배너가 아니라 실제 설치 기록을 보므로 Nmap 버전 추정보다 신뢰도가 높습니다.",
+     "en": "Trivy reads installed versions from the image's package DB (dpkg, apk, rpm…) and compares them to a vulnerability DB — installed records, not banners, so more reliable than Nmap version guesses."
+    },
+    "cmd": [
+     "trivy image --scanners vuln,misconfig alpine:3.19",
+     "trivy fs --scanners vuln,secret,misconfig ./project",
+     "checkov -d ./terraform"
+    ]
+   },
+   {
+    "h": {
+     "ko": "KSC 연동",
+     "en": "In KSC"
+    },
+    "body": {
+     "ko": "현재 미설치(docs/USER_ACTIONS.md). 컨테이너·클라우드 화면은 M4에서 연동합니다.",
+     "en": "Not installed (docs/USER_ACTIONS.md). Container & Cloud integration is M4."
+    }
+   }
+  ],
+  "related": [
+   "vuln-outdated-version"
+  ],
+  "refs": [
+   "https://trivy.dev/latest/docs/",
+   "https://www.checkov.io/"
+  ]
+ },
+ {
+  "id": "tool-file",
+  "type": "tool",
+  "tool": "file",
+  "areas": [
+   "forensics"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "file — 파일의 진짜 형식 확인",
+   "en": "file — identify a file's real type"
+  },
+  "summary": {
+   "ko": "확장자가 아니라 파일 앞부분의 '매직 넘버'로 실제 형식을 판별합니다. invoice.pdf.exe 같은 위장 파일을 확인하는 첫 단계입니다.",
+   "en": "Identifies the real type from magic numbers, not the extension — the first step against disguised files like invoice.pdf.exe."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "매직 넘버",
+     "en": "Magic numbers"
+    },
+    "body": {
+     "ko": "PDF는 %PDF, PNG는 89 50 4E 47, ZIP(docx/xlsx 포함)은 50 4B 03 04, Windows 실행 파일은 4D 5A(MZ), ELF는 7F 45 4C 46로 시작합니다.",
+     "en": "PDF starts with %PDF, PNG with 89 50 4E 47, ZIP (incl. docx/xlsx) with 50 4B 03 04, Windows executables with 4D 5A (MZ), ELF with 7F 45 4C 46."
+    },
+    "cmd": [
+     "file sample.pdf",
+     "xxd -l 16 sample.pdf"
+    ]
+   }
+  ],
+  "related": [
+   "tool-sha256sum",
+   "tool-exiftool"
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man1/file.1.html"
+  ]
+ },
+ {
+  "id": "tool-exiftool",
+  "type": "tool",
+  "tool": "exiftool",
+  "areas": [
+   "forensics"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "exiftool — 메타데이터 확인",
+   "en": "exiftool — metadata inspection"
+  },
+  "summary": {
+   "ko": "사진의 촬영 시각·GPS·기기, 문서의 작성자·소프트웨어 같은 메타데이터를 읽습니다. 공개 전 문서에 남은 개인정보를 확인하는 데에도 씁니다.",
+   "en": "Reads metadata: photo time, GPS and device; document author and software. Also useful to check what personal data a document leaks before publishing."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "개인정보 주의",
+     "en": "Privacy note"
+    },
+    "body": {
+     "ko": "메타데이터에는 위치·이름 등 개인정보가 들어 있습니다. 분석 결과를 보고서에 넣을 때 필요한 항목만 기록합니다.",
+     "en": "Metadata contains personal data such as location and names. Put only what is needed into reports."
+    },
+    "cmd": [
+     "exiftool photo.jpg",
+     "exiftool -gps:all -createdate photo.jpg",
+     "exiftool -all= -o clean.jpg photo.jpg   # 메타데이터 제거 사본 / stripped copy"
+    ]
+   }
+  ],
+  "related": [
+   "tool-file",
+   "tool-sha256sum"
+  ],
+  "refs": [
+   "https://exiftool.org/"
+  ]
+ },
+ {
+  "id": "tool-sha256sum",
+  "type": "tool",
+  "tool": "sha256sum",
+  "areas": [
+   "forensics",
+   "crypto"
+  ],
+  "nyang": "learn",
+  "title": {
+   "ko": "sha256sum — 파일 무결성 확인",
+   "en": "sha256sum — file integrity"
+  },
+  "summary": {
+   "ko": "파일 내용이 1비트만 바뀌어도 완전히 다른 해시가 나옵니다. 다운로드 검증, 증거 보존(분석 전후 동일성), 악성코드 해시 조회에 씁니다.",
+   "en": "Change one bit and the hash changes completely. Used to verify downloads, preserve evidence (same before/after analysis) and look up malware hashes."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "증거 보존",
+     "en": "Evidence preservation"
+    },
+    "body": {
+     "ko": "포렌식에서는 수집 직후 해시를 기록하고, 분석은 사본으로 하며, 보고 시 해시가 같음을 보여 원본이 바뀌지 않았음을 증명합니다. KSC 배포 파일도 scripts/make_checksums.sh로 SHA-256 목록을 만듭니다.",
+     "en": "Forensics records the hash right after collection, analyses a copy, and shows the hash still matches when reporting. KSC's own release uses scripts/make_checksums.sh for a SHA-256 list."
+    },
+    "cmd": [
+     "sha256sum evidence.img > evidence.img.sha256",
+     "sha256sum -c evidence.img.sha256"
+    ]
+   }
+  ],
+  "related": [
+   "concept-hash",
+   "tool-file"
+  ],
+  "refs": [
+   "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html"
+  ]
+ },
+ {
+  "id": "tool-c-grade",
+  "type": "tool",
+  "tool": null,
+  "areas": [
+   "research"
+  ],
+  "nyang": "hack",
+  "title": {
+   "ko": "C등급 도구 — 왜 KSC는 실행하지 않나",
+   "en": "Grade C tools — why KSC does not run them"
+  },
+  "summary": {
+   "ko": "익스플로잇, 비밀번호 대입, 자격 증명 탈취, 중간자 공격, 무선 공격, 피싱, C2 도구는 KSC에서 원리 학습과 방어 관점만 다룹니다.",
+   "en": "Exploitation, password guessing, credential theft, MITM, wireless attacks, phishing and C2 tools are covered for principles and defence only."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "이유",
+     "en": "Why"
+    },
+    "body": {
+     "ko": "이 도구들은 대상 시스템의 상태를 바꾸거나(계정 잠금, 서비스 중단, 데이터 변경), 다른 사람의 자격 증명·통신을 다룹니다. 버튼 하나로 실행되면 승인 범위·시점·영향을 사람이 판단할 틈이 사라집니다. KSC의 목표는 '발견 → 이해 → 조치 → 재검증'이며, 공격 자동화는 그 목표에 필요하지 않습니다.",
+     "en": "These tools change target state (lockouts, outages, data changes) or handle other people's credentials and traffic. One-click execution removes the human judgement about scope, timing and impact. KSC's goal is discover → understand → fix → verify; automated attack is not needed for that."
+    }
+   },
+   {
+    "h": {
+     "ko": "방어 관점으로 배우기",
+     "en": "Learning from the defender's side"
+    },
+    "body": {
+     "ko": "각 도구가 남기는 흔적(로그, 네트워크 패턴), 막는 설정(계정 잠금 정책, SMB 서명, LLMNR 비활성화, WPA3, MFA)을 학습 카드와 체크리스트로 다룹니다. 실제 사용이 필요하면 서면 승인된 격리 실습 환경에서 터미널로 직접 수행하세요. C → A 등급 변경은 사용자 승인 없이는 하지 않습니다.",
+     "en": "Cards and checklists cover the traces each tool leaves (logs, network patterns) and the settings that stop it (lockout policy, SMB signing, disabling LLMNR, WPA3, MFA). If you need hands-on use, do it yourself in a terminal in a written-authorized, isolated lab. Grade C → A never changes without the user's approval."
+    }
+   }
+  ],
+  "related": [
+   "vuln-default-creds",
+   "concept-hash",
+   "vuln-smbv1"
+  ],
+  "refs": [
+   "https://attack.mitre.org/"
+  ]
+ },
+ {
+  "id": "tool-openvas",
+  "type": "tool",
+  "tool": "openvas",
+  "areas": [
+   "vulns"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "Greenbone / OpenVAS — 네트워크 취약점 스캐너",
+   "en": "Greenbone / OpenVAS — network vulnerability scanner"
+  },
+  "summary": {
+   "ko": "수만 개의 NVT(점검 스크립트)로 네트워크 서비스의 취약점을 점검하는 오픈소스 스캐너입니다. 별도 서비스(gvmd, ospd, DB)로 동작합니다.",
+   "en": "An open-source scanner running tens of thousands of NVTs against network services, as a separate service stack (gvmd, ospd, DB)."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC와의 관계 (B등급)",
+     "en": "Relationship to KSC (grade B)"
+    },
+    "body": {
+     "ko": "설치·피드 동기화에 root와 많은 자원이 필요해 KSC가 직접 실행하지 않습니다. Greenbone에서 진단한 결과를 XML로 내보내 KSC로 가져오는 흐름(M4)을 계획합니다. 가져온 결과도 '도구가 보고한 사실'과 'QoD(탐지 품질)'를 구분해 표시합니다.",
+     "en": "Install and feed sync need root and significant resources, so KSC does not run it. The plan (M4) is to import Greenbone XML exports, keeping 'reported by tool' separate from its QoD (quality of detection)."
+    }
+   }
+  ],
+  "related": [
+   "tool-nuclei",
+   "vuln-outdated-version"
+  ],
+  "refs": [
+   "https://greenbone.github.io/docs/latest/"
+  ]
+ },
+ {
+  "id": "tool-zap",
+  "type": "tool",
+  "tool": "zap",
+  "areas": [
+   "web"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "OWASP ZAP · Burp Suite — 웹 프록시",
+   "en": "OWASP ZAP · Burp Suite — web proxies"
+  },
+  "summary": {
+   "ko": "브라우저와 서버 사이에서 요청·응답을 가로채 보고 수정하는 프록시 도구입니다. 웹 애플리케이션 로직 점검의 표준 도구입니다.",
+   "en": "Intercepting proxies between browser and server to view and modify traffic — the standard for testing application logic."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC와의 관계 (B등급)",
+     "en": "Relationship to KSC (grade B)"
+    },
+    "body": {
+     "ko": "대화형 GUI 도구라 KSC가 대신 실행하지 않습니다. ZAP의 수동 스캔(passive) 결과를 보고서(XML/JSON)로 내보내 가져오는 흐름을 계획합니다. 능동 스캔(active scan)은 데이터를 변경할 수 있으니 승인된 테스트 환경에서만 사용합니다.",
+     "en": "Interactive GUI tools — KSC does not drive them. Importing ZAP passive-scan reports (XML/JSON) is planned. Active scans can modify data; use them only in authorized test environments."
+    }
+   }
+  ],
+  "related": [
+   "concept-http",
+   "vuln-missing-headers",
+   "vuln-sqli"
+  ],
+  "refs": [
+   "https://www.zaproxy.org/docs/",
+   "https://owasp.org/www-project-web-security-testing-guide/"
+  ]
+ },
+ {
+  "id": "tool-bloodhound",
+  "type": "tool",
+  "tool": "bloodhound",
+  "areas": [
+   "ad"
+  ],
+  "nyang": "guard",
+  "title": {
+   "ko": "BloodHound · PingCastle — Active Directory 위험 분석",
+   "en": "BloodHound · PingCastle — Active Directory risk analysis"
+  },
+  "summary": {
+   "ko": "AD의 사용자·그룹·권한 관계를 그래프로 그려 '누가 도메인 관리자까지 갈 수 있는가'를 보여 줍니다. PingCastle은 AD 설정 위험을 점수화합니다.",
+   "en": "BloodHound graphs AD users, groups and permissions to show who can reach Domain Admin; PingCastle scores AD configuration risk."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC와의 관계 (B등급)",
+     "en": "Relationship to KSC (grade B)"
+    },
+    "body": {
+     "ko": "AD 수집(SharpHound 등)은 도메인 자격 증명이 필요하고 조직 승인이 필수입니다. KSC는 수집을 실행하지 않고, 승인된 환경에서 만든 PingCastle 보고서/BloodHound JSON을 가져와 위험 경로를 이해하고 조치하는 흐름(M4)을 지원할 예정입니다.",
+     "en": "AD collection (SharpHound etc.) needs domain credentials and organisational approval. KSC will not collect; it plans to import PingCastle reports / BloodHound JSON made in authorized environments to understand and fix risky paths (M4)."
+    }
+   }
+  ],
+  "related": [
+   "vuln-smbv1",
+   "vuln-default-creds",
+   "port-ldap",
+   "port-kerberos"
+  ],
+  "refs": [
+   "https://bloodhound.specterops.io/",
+   "https://www.pingcastle.com/documentation/"
+  ]
+ },
+ {
+  "id": "tool-suricata",
+  "type": "tool",
+  "tool": "suricata",
+  "areas": [
+   "threat",
+   "traffic"
+  ],
+  "nyang": "guard",
+  "title": {
+   "ko": "Suricata · Zeek · Wazuh — 탐지와 로그",
+   "en": "Suricata · Zeek · Wazuh — detection and logs"
+  },
+  "summary": {
+   "ko": "Suricata는 규칙 기반 IDS/IPS, Zeek는 네트워크 행위 로그, Wazuh는 호스트 로그·무결성 감시입니다. 공격을 '찾는' 쪽의 도구입니다.",
+   "en": "Suricata is rule-based IDS/IPS, Zeek produces network behaviour logs, Wazuh does host logs and integrity monitoring — the tools that find attacks."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC와의 관계 (B등급)",
+     "en": "Relationship to KSC (grade B)"
+    },
+    "body": {
+     "ko": "상시 실행 서비스라 KSC가 띄우지 않습니다. Suricata eve.json, Zeek 로그를 가져와 경보를 요약하고, 진단 작업(예: KSC의 Nmap 스캔)이 탐지 로그에 어떻게 보이는지 비교해 보는 학습(M4)을 계획합니다.",
+     "en": "Always-on services; KSC does not start them. Planned (M4): import Suricata eve.json and Zeek logs, summarise alerts, and compare how KSC's own scans appear in detection logs."
+    },
+    "cmd": [
+     "jq -c 'select(.event_type==\"alert\") | {ts:.timestamp, src:.src_ip, sig:.alert.signature}' /var/log/suricata/eve.json | head"
+    ]
+   }
+  ],
+  "related": [
+   "tool-tshark",
+   "concept-tcp-udp"
+  ],
+  "refs": [
+   "https://docs.suricata.io/",
+   "https://docs.zeek.org/"
+  ]
+ },
+ {
+  "id": "tool-kismet",
+  "type": "tool",
+  "tool": "kismet",
+  "areas": [
+   "wireless"
+  ],
+  "nyang": "detect",
+  "title": {
+   "ko": "Kismet — 무선 네트워크 탐지",
+   "en": "Kismet — wireless network detection"
+  },
+  "summary": {
+   "ko": "주변 Wi-Fi·Bluetooth 장치를 수동으로 수신해 목록화합니다. 비인가 AP(rogue AP) 탐지에 씁니다.",
+   "en": "Passively listens for nearby Wi-Fi and Bluetooth devices — used to find rogue access points."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "KSC와의 관계 (B등급)",
+     "en": "Relationship to KSC (grade B)"
+    },
+    "body": {
+     "ko": "모니터 모드를 지원하는 무선 어댑터와 root 권한이 필요합니다. 현재 VM에는 무선 어댑터가 없습니다. Kismet 로그를 가져와 AP 목록과 암호화 방식(WPA2/WPA3/Open)을 확인하는 흐름(M4)을 계획합니다.",
+     "en": "Needs a monitor-mode adapter and root; this VM has no wireless adapter. Planned (M4): import Kismet logs to list APs and their encryption (WPA2/WPA3/Open)."
+    }
+   }
+  ],
+  "related": [
+   "concept-encryption"
+  ],
+  "refs": [
+   "https://www.kismetwireless.net/docs/"
+  ]
+ }
+]

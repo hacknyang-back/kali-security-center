@@ -3,7 +3,8 @@
 {% block content %}
 <div class="page-head">
   <div class="grow"><div class="crumb"><a href="/learn">{{ t('nav.learn') }}</a> {{ m.icon('chevron','sm') }} {{ t('ctype.' ~ c.type) }}</div>
-    <h1>{{ L(c.title) }}{{ m.tr_badge(c.title) }}</h1><p>{{ L(c.summary) }}</p></div>
+    <h1>{{ L(c.title) }}{{ m.tr_badge(c.title) }}</h1><p>{{ L(c.summary) }}</p>
+    {% if c.type == 'vuln' %}<div class="row" style="gap:.4rem">{{ m.sev(c.severity) }}<span class="help" style="margin:0">{{ t('card.typical_sev') }}</span>{% for w in c.cwe or [] %}<a class="chip" href="https://cwe.mitre.org/data/definitions/{{ w[4:] }}.html" target="_blank" rel="noopener noreferrer">{{ w }}</a>{% endfor %}</div>{% endif %}</div>
   <img src="/static/img/nyang-{{ c.nyang or 'learn' }}.svg" alt="" style="width:110px">
 </div>
 <div class="split">
@@ -22,6 +23,7 @@
     </section>
     {% endif %}
 
+    {% if c.impact %}<div class="alert warn" style="margin-bottom:1rem">{{ m.icon('alert') }}<span><b>{{ t('rem.impact') }}:</b> {{ L(c.impact) }}</span></div>{% endif %}
     {% for s in c.sections or [] %}
     <section class="card">
       <h2>{{ L(s.h) }}</h2>
@@ -51,6 +53,13 @@
       {% else %}<p class="help">{{ t('card.seen.none') }}</p>{% endif %}
     </section>
     {% endif %}
+    {% if c.type == 'vuln' %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('bug') }}<h3>{{ t('card.seen') }}</h3><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
+      {% if seen %}<ul style="padding-left:1.1rem;margin:0">{% for f in seen %}<li><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a> <span class="mono help">{{ f.target }}</span> {{ m.fstatus(f.status) }}</li>{% endfor %}</ul>
+      {% else %}<p class="help">{{ t('card.seen.none_vuln') }}</p>{% endif %}
+    </section>
+    {% endif %}
     {% if tl %}
     <section class="card"><div class="card-head">{{ m.icon('toolbox') }}<h3>{{ tl.name }}</h3>{{ m.grade(tl.grade) }}</div>
       <p class="help">{{ L(tl.purpose) }}</p>
@@ -66,7 +75,7 @@
     {% endif %}
     {% if c.refs %}
     <section class="card"><div class="card-head"><h3>{{ t('card.refs') }}</h3></div>
-      <ul style="padding-left:1.1rem;margin:0;font-size:.84rem">{% for r in c.refs %}<li><a href="{{ r }}" target="_blank" rel="noopener noreferrer">{{ r }}</a></li>{% endfor %}</ul>
+      <ul style="padding-left:1.1rem;margin:0;font-size:.84rem;overflow-wrap:anywhere">{% for r in c.refs %}<li><a href="{{ r }}" target="_blank" rel="noopener noreferrer">{{ r }}</a></li>{% endfor %}</ul>
       <p class="help" style="margin-top:.5rem">{{ t('card.refs.note') }}</p>
     </section>
     {% endif %}

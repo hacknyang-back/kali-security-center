@@ -1,0 +1,1022 @@
+[
+ {
+  "id": "vuln-missing-headers",
+  "type": "vuln",
+  "severity": "low",
+  "cwe": [
+   "CWE-693"
+  ],
+  "nyang": "guard",
+  "areas": [
+   "web"
+  ],
+  "title": {
+   "ko": "보안 헤더 누락 (HSTS·CSP·X-Frame-Options·nosniff)",
+   "en": "Missing security headers (HSTS, CSP, X-Frame-Options, nosniff)"
+  },
+  "summary": {
+   "ko": "브라우저에게 '이렇게 방어하라'고 지시하는 응답 헤더가 없어, 다른 취약점이 생겼을 때 피해를 줄여 줄 안전장치가 꺼져 있는 상태입니다.",
+   "en": "Response headers that tell the browser how to defend are absent, so the safety nets that limit damage from other bugs are off."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 웹 보안의 HTTP 헤더 점검(curl), Nikto, Nuclei(http-missing-security-headers)가 응답 헤더 목록에서 부재를 찾습니다.",
+    "en": "KSC's header check (curl), Nikto and Nuclei (http-missing-security-headers) look for the headers in the response."
+   },
+   "evidence": {
+    "ko": "근거는 실제 응답 헤더 원문(headers.txt)입니다. 헤더가 '없다'는 것은 응답 전체를 보면 직접 확인할 수 있는 사실이므로 신뢰도는 '직접 확인'입니다. 단, 경로마다 헤더가 다를 수 있어 점검한 URL을 함께 봅니다.",
+    "en": "The evidence is the raw response headers (headers.txt). Absence is directly verifiable from the full response, so confidence is 'direct'. Headers can differ per path, so note which URL was checked."
+   },
+   "understanding": {
+    "ko": "HSTS는 HTTPS 강제, CSP는 허용된 출처의 스크립트만 실행, X-Frame-Options/frame-ancestors는 다른 사이트의 iframe 삽입 차단, X-Content-Type-Options: nosniff는 MIME 추측 금지입니다. 헤더가 없으면 브라우저는 호환성을 위한 기본 동작(덜 안전)을 합니다.",
+    "en": "HSTS forces HTTPS, CSP runs only scripts from allowed origins, X-Frame-Options/frame-ancestors blocks framing, and nosniff stops MIME sniffing. Without them browsers fall back to permissive, compatibility-first defaults."
+   },
+   "risk": {
+    "ko": "헤더 부재 자체로 침해가 일어나지는 않습니다. 하지만 XSS가 있을 때 CSP가 없으면 피해가 커지고, HSTS가 없으면 첫 접속을 평문으로 가로채는 SSL stripping에 노출되며, 프레임 차단이 없으면 클릭재킹이 가능합니다.",
+    "en": "Absence alone is not a breach. But without CSP an XSS does more damage, without HSTS the first visit can be downgraded (SSL stripping), and without frame protection clickjacking is possible."
+   },
+   "remediation": {
+    "ko": "웹 서버나 애플리케이션 공통 응답에 헤더를 추가합니다. CSP는 바로 강제하면 기능이 깨질 수 있으니 Content-Security-Policy-Report-Only로 먼저 관찰한 뒤 적용합니다. HSTS는 모든 하위 경로가 HTTPS로 동작함을 확인한 뒤 짧은 max-age부터 시작합니다.",
+    "en": "Add the headers in the web server or app-wide middleware. Start CSP as Content-Security-Policy-Report-Only to observe breakage before enforcing. Enable HSTS only once everything works over HTTPS, starting with a short max-age."
+   },
+   "verification": {
+    "ko": "같은 URL로 KSC 헤더 점검을 다시 실행해 해당 항목이 '재검증 완료'가 되는지 확인합니다. 브라우저 개발자 도구 Network 탭에서도 응답 헤더를 볼 수 있습니다.",
+    "en": "Re-run KSC's header check on the same URL and confirm the item becomes 'Re-verified'. The browser dev tools Network tab shows the response headers too."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "curl -sS -D - -o /dev/null https://lab.local/"
+   ],
+   "remediation": [
+    "# nginx (server 블록 / server block)\nadd_header Strict-Transport-Security \"max-age=86400\" always;\nadd_header X-Content-Type-Options \"nosniff\" always;\nadd_header X-Frame-Options \"DENY\" always;\nadd_header Content-Security-Policy-Report-Only \"default-src 'self'\" always;",
+    "# Apache (mod_headers)\nHeader always set X-Content-Type-Options \"nosniff\"\nHeader always set X-Frame-Options \"DENY\""
+   ],
+   "verification": [
+    "curl -sS -D - -o /dev/null https://lab.local/ | grep -iE 'strict-transport|content-security|x-frame|x-content-type'"
+   ]
+  },
+  "impact": {
+   "ko": "CSP를 바로 강제하면 인라인 스크립트·외부 CDN을 쓰는 화면이 깨질 수 있습니다. HSTS는 브라우저가 max-age 동안 기억하므로 HTTPS 문제가 있으면 사이트에 접속할 수 없게 됩니다.",
+   "en": "Enforcing CSP immediately can break pages with inline scripts or CDNs. Browsers remember HSTS for max-age, so a later HTTPS problem makes the site unreachable."
+  },
+  "related": [
+   "concept-http",
+   "vuln-cookie-flags",
+   "vuln-plain-http",
+   "tool-curl"
+  ],
+  "refs": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy",
+   "https://cwe.mitre.org/data/definitions/693.html"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "ko": "CSP 헤더를 추가하면 XSS 취약점이 사라지나요?",
+     "en": "Does adding a CSP header remove an XSS vulnerability?"
+    },
+    "choices": [
+     {
+      "ko": "예, 완전히 사라집니다",
+      "en": "Yes, completely"
+     },
+     {
+      "ko": "아니요, 피해를 줄이는 추가 방어선입니다",
+      "en": "No, it is an extra layer that limits damage"
+     }
+    ],
+    "answer": 1,
+    "explain": {
+     "ko": "XSS의 원인(출력 인코딩 누락)은 코드에서 고쳐야 합니다. CSP는 주입된 스크립트가 실행되기 어렵게 만드는 심층 방어입니다.",
+     "en": "The root cause (missing output encoding) must be fixed in code. CSP is defence in depth that makes injected scripts harder to run."
+    }
+   }
+  ],
+  "owasp": "A05:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-cookie-flags",
+  "type": "vuln",
+  "severity": "low",
+  "cwe": [
+   "CWE-614",
+   "CWE-1004",
+   "CWE-1275"
+  ],
+  "nyang": "guard",
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "title": {
+   "ko": "쿠키 보안 속성 누락 (Secure·HttpOnly·SameSite)",
+   "en": "Missing cookie security flags (Secure, HttpOnly, SameSite)"
+  },
+  "summary": {
+   "ko": "세션 쿠키는 로그인 상태 그 자체입니다. 보안 속성이 없으면 평문 전송, 스크립트 탈취, 다른 사이트에서의 요청 위조에 노출됩니다.",
+   "en": "A session cookie is the login itself. Without flags it can travel in plaintext, be read by scripts, or be sent with cross-site requests."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 헤더 점검이 Set-Cookie 헤더의 속성을 하나씩 확인합니다.",
+    "en": "KSC's header check inspects each Set-Cookie attribute."
+   },
+   "evidence": {
+    "ko": "Set-Cookie 헤더 원문이 근거입니다. KSC는 쿠키 값을 앞 몇 글자만 남기고 가려서 저장합니다(세션 탈취 방지).",
+    "en": "The raw Set-Cookie header. KSC stores only the first few characters of the value so the evidence itself cannot be used to hijack a session."
+   },
+   "understanding": {
+    "ko": "Secure: HTTPS에서만 전송. HttpOnly: JavaScript(document.cookie)에서 읽을 수 없음. SameSite=Lax/Strict: 다른 사이트에서 시작된 요청에는 쿠키를 보내지 않음.",
+    "en": "Secure: sent only over HTTPS. HttpOnly: unreadable from JavaScript (document.cookie). SameSite=Lax/Strict: not sent on requests started by other sites."
+   },
+   "risk": {
+    "ko": "Secure가 없으면 평문 HTTP 요청 한 번에 세션이 노출될 수 있고, HttpOnly가 없으면 XSS로 세션을 훔칠 수 있으며, SameSite가 없으면 CSRF 위험이 커집니다. 실제 위험은 그 쿠키가 세션/인증 쿠키인지에 달려 있습니다.",
+    "en": "No Secure: one plaintext request can leak the session. No HttpOnly: XSS can steal it. No SameSite: higher CSRF risk. Actual risk depends on whether that cookie is a session/auth cookie."
+   },
+   "remediation": {
+    "ko": "세션을 만드는 프레임워크 설정에서 세 속성을 켭니다. 프레임워크 대부분이 설정 하나로 지원합니다.",
+    "en": "Turn the three flags on in the framework's session settings; most frameworks have a single setting for each."
+   },
+   "verification": {
+    "ko": "KSC 헤더 점검을 다시 실행합니다. 브라우저 개발자 도구 Application > Cookies에서도 속성을 확인할 수 있습니다.",
+    "en": "Re-run the KSC header check. Browser dev tools Application > Cookies also shows the flags."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# PHP php.ini\nsession.cookie_secure = 1\nsession.cookie_httponly = 1\nsession.cookie_samesite = \"Lax\"",
+    "# Django settings.py\nSESSION_COOKIE_SECURE = True\nSESSION_COOKIE_HTTPONLY = True\nSESSION_COOKIE_SAMESITE = \"Lax\"",
+    "# Express\napp.use(session({ cookie: { secure: true, httpOnly: true, sameSite: 'lax' } }))"
+   ],
+   "verification": [
+    "curl -sS -D - -o /dev/null https://lab.local/login | grep -i set-cookie"
+   ]
+  },
+  "impact": {
+   "ko": "Secure를 켜면 HTTP로만 접속하는 환경에서 로그인이 유지되지 않습니다. SameSite=Strict는 외부 링크로 들어올 때 로그인이 풀린 것처럼 보일 수 있어 보통 Lax를 씁니다.",
+   "en": "With Secure, logins do not persist on plain HTTP. SameSite=Strict makes users look logged-out when arriving from external links, so Lax is the usual choice."
+  },
+  "related": [
+   "vuln-missing-headers",
+   "vuln-plain-http",
+   "concept-http"
+  ],
+  "refs": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies",
+   "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+   "https://cwe.mitre.org/data/definitions/1004.html"
+  ],
+  "owasp": "A05:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-plain-http",
+  "type": "vuln",
+  "severity": "medium",
+  "cwe": [
+   "CWE-319"
+  ],
+  "nyang": "detect",
+  "areas": [
+   "web",
+   "traffic",
+   "crypto"
+  ],
+  "title": {
+   "ko": "평문 HTTP 서비스 (HTTPS 미적용)",
+   "en": "Plaintext HTTP service (no HTTPS)"
+  },
+  "summary": {
+   "ko": "HTTP로 오가는 내용은 같은 네트워크의 누구나 읽고 바꿀 수 있습니다. 로그인 화면이나 쿠키가 있으면 특히 위험합니다.",
+   "en": "Anything sent over HTTP can be read and modified by anyone on the path — especially dangerous for logins and cookies."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 헤더 점검이 http:// 응답이 HTTPS로 리다이렉트하지 않고 내용을 직접 제공하는지 확인합니다. Nmap에서 80/8080 등 HTTP 서비스로 먼저 보이기도 합니다.",
+    "en": "KSC's header check sees an http:// URL serving content instead of redirecting to HTTPS. Nmap often shows it first as an HTTP service on 80/8080."
+   },
+   "evidence": {
+    "ko": "평문으로 받은 200 응답과 Location 헤더 부재가 근거입니다.",
+    "en": "A 200 response received in plaintext without a Location redirect."
+   },
+   "understanding": {
+    "ko": "TLS가 없으면 기밀성(읽기), 무결성(변조), 서버 인증(진짜 서버인지) 세 가지가 모두 없습니다.",
+    "en": "Without TLS there is no confidentiality (reading), integrity (tampering) or server authentication (is it the real server)."
+   },
+   "risk": {
+    "ko": "같은 Wi-Fi·내부망의 공격자가 비밀번호와 세션 쿠키를 읽거나 응답에 악성 스크립트를 끼워 넣을 수 있습니다. 공개 정보만 제공하는 페이지라도 변조 위험은 남습니다.",
+    "en": "An attacker on the same Wi-Fi or LAN can read passwords and session cookies or inject scripts into responses. Even public pages can be tampered with."
+   },
+   "remediation": {
+    "ko": "TLS 인증서(내부망은 사설 CA, 외부는 공인 인증서)를 적용하고 HTTP 요청은 HTTPS로 301 리다이렉트합니다. 안정화 후 HSTS를 추가합니다.",
+    "en": "Deploy a TLS certificate (private CA internally, public CA externally) and 301-redirect HTTP to HTTPS. Add HSTS once stable."
+   },
+   "verification": {
+    "ko": "http:// URL로 KSC 헤더 점검을 다시 실행해 https://로의 리다이렉트가 보이는지 확인합니다. KSC는 리다이렉트를 따라가지 않으므로 HTTPS 쪽은 별도로 점검합니다.",
+    "en": "Re-run the header check on the http:// URL and look for a redirect to https://. KSC does not follow redirects, so check the HTTPS URL separately."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "curl -sS -D - -o /dev/null http://lab.local/"
+   ],
+   "remediation": [
+    "# nginx\nserver { listen 80; server_name lab.local; return 301 https://$host$request_uri; }"
+   ],
+   "verification": [
+    "curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\\n' http://lab.local/"
+   ]
+  },
+  "impact": {
+   "ko": "HTTPS 전환 시 혼합 콘텐츠(HTTP로 불러오는 이미지·스크립트)가 차단되어 화면 일부가 깨질 수 있습니다.",
+   "en": "After switching, mixed content (images/scripts loaded over HTTP) gets blocked and parts of pages may break."
+  },
+  "related": [
+   "concept-plaintext",
+   "concept-tls",
+   "vuln-cookie-flags",
+   "port-http"
+  ],
+  "refs": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+   "https://cwe.mitre.org/data/definitions/319.html"
+  ],
+  "owasp": "A02:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-dir-listing",
+  "type": "vuln",
+  "severity": "medium",
+  "cwe": [
+   "CWE-548"
+  ],
+  "nyang": "detect",
+  "areas": [
+   "web"
+  ],
+  "title": {
+   "ko": "디렉터리 리스팅 활성화",
+   "en": "Directory listing enabled"
+  },
+  "summary": {
+   "ko": "index 파일이 없는 폴더에 접근하면 웹 서버가 폴더 안 파일 목록을 그대로 보여 줍니다. 백업·설정 파일이 함께 노출되기 쉽습니다.",
+   "en": "Requesting a folder without an index file shows its file list, often exposing backups and config files."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 헤더 점검(GET)이 본문에서 'Index of /', 'Directory listing for' 같은 서버 자동 목록 패턴을 찾습니다. Nikto도 일부 경로를 확인합니다.",
+    "en": "KSC's GET check looks for auto-index patterns such as 'Index of /' or 'Directory listing for'; Nikto checks some paths too."
+   },
+   "evidence": {
+    "ko": "응답 본문에서 일치한 문자열과 URL이 근거입니다. 개발자가 일부러 만든 파일 목록 페이지일 수도 있으니 실제 화면을 확인합니다.",
+    "en": "The matched string and URL. It might be an intentional file-list page, so look at it."
+   },
+   "understanding": {
+    "ko": "Apache의 Options Indexes, nginx의 autoindex on, Python http.server 등은 index 파일이 없을 때 목록을 자동으로 만듭니다.",
+    "en": "Apache Options Indexes, nginx autoindex on and Python http.server generate listings when no index file exists."
+   },
+   "risk": {
+    "ko": "목록 자체보다 그 안의 파일이 문제입니다. .bak, .sql, .env, .git 같은 파일이 보이면 소스코드·DB·비밀번호 노출로 이어질 수 있습니다.",
+    "en": "The danger is what is listed: .bak, .sql, .env or .git files can leak source, databases or passwords."
+   },
+   "remediation": {
+    "ko": "서버 설정에서 자동 목록을 끄고, 웹 루트에 있으면 안 되는 파일(백업, 덤프, 설정)을 제거합니다.",
+    "en": "Disable auto-indexing and remove files that should not be in the web root (backups, dumps, config)."
+   },
+   "verification": {
+    "ko": "같은 URL로 GET 점검을 다시 실행해 403/404가 오거나 목록 패턴이 사라졌는지 확인합니다.",
+    "en": "Re-run the GET check on the same URL and expect a 403/404 or no listing pattern."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# Apache\n<Directory /var/www/html>\n    Options -Indexes\n</Directory>",
+    "# nginx\nautoindex off;"
+   ],
+   "verification": [
+    "curl -sS http://lab.local/uploads/ | grep -iE 'index of|directory listing' || echo 'no listing'"
+   ]
+  },
+  "impact": {
+   "ko": "파일 다운로드용으로 목록을 일부러 쓰고 있었다면 대체 페이지가 필요합니다.",
+   "en": "If the listing was used deliberately for downloads, provide a proper page instead."
+  },
+  "related": [
+   "vuln-info-disclosure",
+   "concept-http"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/548.html",
+   "https://owasp.org/www-project-web-security-testing-guide/"
+  ],
+  "owasp": "A05:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-weak-tls",
+  "type": "vuln",
+  "severity": "medium",
+  "cwe": [
+   "CWE-327"
+  ],
+  "nyang": "guard",
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "title": {
+   "ko": "오래된 TLS 프로토콜·약한 암호 스위트 허용",
+   "en": "Old TLS protocols or weak cipher suites accepted"
+  },
+  "summary": {
+   "ko": "SSLv3, TLS 1.0/1.1이나 RC4·3DES·NULL 같은 약한 암호를 허용하면, 오래된 클라이언트와의 호환을 위해 보안 수준이 낮아집니다.",
+   "en": "Accepting SSLv3, TLS 1.0/1.1 or ciphers like RC4, 3DES or NULL trades security for compatibility with old clients."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC의 TLS 설정 점검(sslscan)이 프로토콜 버전별로 연결을 시도하고 수락된 암호 스위트를 기록합니다.",
+    "en": "KSC's TLS check (sslscan) tries each protocol version and records accepted cipher suites."
+   },
+   "evidence": {
+    "ko": "sslscan XML의 프로토콜 enabled 값과 cipher 목록이 근거입니다. 서버가 실제로 협상에 응했다는 사실이므로 신뢰도가 높습니다.",
+    "en": "Protocol 'enabled' values and the cipher list from sslscan XML. The server actually completed the negotiation, so confidence is high."
+   },
+   "understanding": {
+    "ko": "TLS 1.0/1.1은 IETF RFC 8996으로 사용 중단되었습니다. 약한 암호는 키 길이가 짧거나(EXPORT, 56비트) 알고리즘 자체에 결함(RC4)이 있습니다. 현재 권장은 TLS 1.2(AEAD 스위트)와 TLS 1.3입니다.",
+    "en": "TLS 1.0/1.1 were deprecated by RFC 8996. Weak ciphers have short keys (EXPORT, 56-bit) or broken algorithms (RC4). Current guidance is TLS 1.2 with AEAD suites and TLS 1.3."
+   },
+   "risk": {
+    "ko": "공격자가 통신 경로에 있어야 하고 실제 악용 난이도는 높은 편이지만, 규정 준수(PCI DSS 등) 위반이 되고 다운그레이드 공격의 여지를 남깁니다.",
+    "en": "Exploitation needs an on-path attacker and is generally hard, but it fails compliance (e.g. PCI DSS) and leaves room for downgrade attacks."
+   },
+   "remediation": {
+    "ko": "서버 TLS 설정에서 TLS 1.2 이상만 허용하고 약한 스위트를 제거합니다. Mozilla SSL Configuration Generator의 Intermediate 프로필이 무난한 출발점입니다.",
+    "en": "Allow only TLS 1.2+ and drop weak suites. Mozilla's SSL Configuration Generator 'Intermediate' profile is a sensible starting point."
+   },
+   "verification": {
+    "ko": "KSC TLS 점검을 다시 실행해 TLS 1.0/1.1이 비활성(✗)으로 바뀌었는지 확인합니다.",
+    "en": "Re-run the KSC TLS check and confirm TLS 1.0/1.1 now show as disabled (✗)."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "sslscan --no-colour lab.local:443",
+    "openssl s_client -connect lab.local:443 -tls1_1 </dev/null"
+   ],
+   "remediation": [
+    "# nginx\nssl_protocols TLSv1.2 TLSv1.3;\nssl_prefer_server_ciphers off;",
+    "# Apache\nSSLProtocol -all +TLSv1.2 +TLSv1.3"
+   ],
+   "verification": [
+    "openssl s_client -connect lab.local:443 -tls1_1 </dev/null 2>&1 | grep -iE 'alert|no protocols|Cipher is'"
+   ]
+  },
+  "impact": {
+   "ko": "Windows 7 이전, 오래된 Java·임베디드 장비 등 TLS 1.2를 지원하지 않는 클라이언트는 접속할 수 없게 됩니다. 접속 로그로 영향을 먼저 확인합니다.",
+   "en": "Clients without TLS 1.2 (pre-Windows 7, old Java, embedded devices) will fail. Check access logs first."
+  },
+  "related": [
+   "concept-tls",
+   "concept-encryption",
+   "vuln-cert-invalid",
+   "tool-sslscan"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc8996",
+   "https://ssl-config.mozilla.org/",
+   "https://cwe.mitre.org/data/definitions/327.html"
+  ],
+  "owasp": "A02:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-cert-invalid",
+  "type": "vuln",
+  "severity": "medium",
+  "cwe": [
+   "CWE-295"
+  ],
+  "nyang": "detect",
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "title": {
+   "ko": "TLS 인증서 검증 실패 (자체 서명·만료·이름 불일치)",
+   "en": "TLS certificate validation failure (self-signed, expired, name mismatch)"
+  },
+  "summary": {
+   "ko": "인증서를 검증할 수 없으면 사용자는 진짜 서버인지 확인할 수 없고, 경고를 무시하는 습관이 생겨 중간자 공격을 알아차리지 못합니다.",
+   "en": "If the certificate cannot be validated users cannot tell the real server from an impostor, and learn to click through warnings that would reveal an attack."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 헤더 점검이 curl의 인증서 검증 결과(ssl_verify_result)를 기록하고, TLS 점검(sslscan)이 자체 서명·만료 여부를 확인합니다.",
+    "en": "KSC's header check records curl's ssl_verify_result; the TLS check (sslscan) flags self-signed and expired certificates."
+   },
+   "evidence": {
+    "ko": "ssl_verify_result 값(0이 아니면 실패; 18=자체 서명, 10=만료, 20=발급자 미확인 등)과 인증서 subject/issuer/유효 기간이 근거입니다.",
+    "en": "ssl_verify_result (non-zero is failure: 18 self-signed, 10 expired, 20 unknown issuer…) plus subject/issuer/validity dates."
+   },
+   "understanding": {
+    "ko": "브라우저는 인증서가 신뢰된 CA로 이어지는지, 기간 내인지, 접속한 호스트명과 일치하는지 확인합니다. 하나라도 실패하면 암호화는 되어도 '누구와' 통신하는지 보장되지 않습니다.",
+    "en": "Browsers check the chain to a trusted CA, the validity period and the hostname. If any fail, traffic is encrypted but you cannot know who you are talking to."
+   },
+   "risk": {
+    "ko": "내부 실습망의 자체 서명 인증서는 흔하고 위험이 낮을 수 있지만, 사용자 대상 서비스라면 중간자 공격을 경고로 구분할 수 없게 됩니다.",
+    "en": "Self-signed certs in a lab are common and lower risk, but on user-facing services an attack becomes indistinguishable from the usual warning."
+   },
+   "remediation": {
+    "ko": "외부 서비스는 공인 CA(예: Let's Encrypt), 내부 서비스는 조직 사설 CA로 발급하고 CA 인증서를 단말에 배포합니다. 만료 자동 갱신을 설정합니다.",
+    "en": "Use a public CA (e.g. Let's Encrypt) externally and an internal CA for internal services, distributing the CA cert to clients. Automate renewal."
+   },
+   "verification": {
+    "ko": "KSC 헤더 점검을 다시 실행해 인증서 검증이 '유효(0)'로 나오는지 확인합니다.",
+    "en": "Re-run the header check and confirm certificate verification shows 'Valid (0)'."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "openssl s_client -connect lab.local:443 -servername lab.local </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates"
+   ],
+   "verification": [
+    "curl -sS -o /dev/null -w '%{ssl_verify_result}\\n' https://lab.local/"
+   ]
+  },
+  "impact": {
+   "ko": "인증서 교체 시 인증서 고정(pinning)을 쓰는 앱은 업데이트가 필요할 수 있습니다.",
+   "en": "Apps that pin certificates may need an update when the certificate changes."
+  },
+  "related": [
+   "concept-tls",
+   "vuln-weak-tls",
+   "tool-openssl"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/295.html",
+   "https://letsencrypt.org/docs/"
+  ],
+  "owasp": "A02:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-outdated-version",
+  "type": "vuln",
+  "severity": "low",
+  "cwe": [
+   "CWE-1104"
+  ],
+  "nyang": "detect",
+  "areas": [
+   "web",
+   "system"
+  ],
+  "title": {
+   "ko": "오래된 소프트웨어 버전 (버전 배너 기반)",
+   "en": "Outdated software version (banner-based)"
+  },
+  "summary": {
+   "ko": "서버가 알려 준 버전 문자열이 오래되었다는 '의심'입니다. 버전만으로 취약점이 확정되지 않습니다 — 배포판은 버전 번호를 유지한 채 보안 패치를 적용(백포트)합니다.",
+   "en": "The advertised version string looks old — a suspicion, not a confirmed vulnerability. Distributions backport security fixes without changing the version."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "Nikto의 버전 비교, Nmap -sV 서비스 버전, WhatWeb 기술 식별에서 발견됩니다.",
+    "en": "Found by Nikto's version comparison, Nmap -sV and WhatWeb."
+   },
+   "evidence": {
+    "ko": "Server 헤더나 배너의 버전 문자열이 근거입니다. 이것은 '서버가 이렇게 말했다'는 사실일 뿐, 실제 설치된 패키지 상태는 아닙니다. 그래서 KSC는 상태를 '의심', 신뢰도를 '추정'으로 둡니다.",
+    "en": "The version string in a header or banner — a fact about what the server says, not the installed package state. KSC therefore keeps it 'suspected' / 'tentative'."
+   },
+   "understanding": {
+    "ko": "예: Debian의 OpenSSH 9.2p1-2+deb12u3은 버전은 9.2지만 이후 CVE 패치가 적용되어 있을 수 있습니다. 반대로 버전을 숨겨도 취약점은 그대로입니다.",
+    "en": "E.g. Debian's OpenSSH 9.2p1-2+deb12u3 says 9.2 but carries later CVE fixes. Hiding the version does not fix anything either."
+   },
+   "risk": {
+    "ko": "실제로 패치되지 않았다면 알려진 취약점에 노출됩니다. 판단은 대상 시스템의 패키지 관리자(dpkg/rpm)로 실제 설치 버전과 보안 업데이트 여부를 확인한 뒤에 합니다.",
+    "en": "If truly unpatched, known vulnerabilities apply. Decide only after checking the package manager (dpkg/rpm) on the target for installed version and security updates."
+   },
+   "remediation": {
+    "ko": "대상 시스템 관리자가 OS 보안 업데이트를 적용합니다. 지원이 끝난(EOL) 버전이면 업그레이드 계획을 세웁니다. 버전 노출 최소화(ServerTokens Prod 등)는 부가 조치입니다.",
+    "en": "The target's administrator applies OS security updates; plan upgrades for end-of-life versions. Hiding versions (ServerTokens Prod) is secondary."
+   },
+   "verification": {
+    "ko": "대상에서 패키지 버전을 확인하고, 같은 도구로 재진단합니다. 버전을 숨긴 경우 재진단에서 미탐지되더라도 패치 여부는 패키지 기록으로 확인해야 합니다.",
+    "en": "Check the package version on the target and re-scan. If you only hid the banner, a clean re-scan proves nothing — verify with package records."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "# 대상 시스템에서 / on the target\ndpkg -l openssh-server apache2 nginx 2>/dev/null | tail -n +6",
+    "apt list --upgradable 2>/dev/null | grep -i security"
+   ],
+   "remediation": [
+    "sudo apt update && sudo apt upgrade"
+   ]
+  },
+  "impact": {
+   "ko": "업데이트 후 서비스 재시작이 필요할 수 있습니다. 운영 시간 외에 적용합니다.",
+   "en": "Updates may require service restarts; schedule a maintenance window."
+  },
+  "related": [
+   "vuln-info-disclosure",
+   "tool-nmap"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/1104.html",
+   "https://www.debian.org/security/faq"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "ko": "Nmap이 'Apache 2.4.49'를 보고했습니다. 바로 해당 버전의 CVE를 '확인됨'으로 보고해도 될까요?",
+     "en": "Nmap reports 'Apache 2.4.49'. Can you report that version's CVEs as confirmed?"
+    },
+    "choices": [
+     {
+      "ko": "예, 버전이 일치하므로 확인된 것입니다",
+      "en": "Yes, the version matches"
+     },
+     {
+      "ko": "아니요, 실제 패치 상태나 취약 조건을 별도로 확인해야 합니다",
+      "en": "No, the patch state or vulnerable condition must be checked separately"
+     }
+    ],
+    "answer": 1,
+    "explain": {
+     "ko": "버전 배너는 간접 근거입니다. 백포트 패치, 비활성 모듈 등으로 실제로는 취약하지 않을 수 있습니다.",
+     "en": "A banner is indirect evidence: backported fixes or disabled modules may make it not vulnerable."
+    }
+   }
+  ],
+  "owasp": "A06:2021",
+  "kisa": [
+   "web",
+   "unix",
+   "windows"
+  ]
+ },
+ {
+  "id": "vuln-info-disclosure",
+  "type": "vuln",
+  "severity": "info",
+  "cwe": [
+   "CWE-200",
+   "CWE-497"
+  ],
+  "nyang": "detect",
+  "areas": [
+   "web"
+  ],
+  "title": {
+   "ko": "기술 정보 노출 (Server·X-Powered-By 헤더)",
+   "en": "Technology disclosure (Server, X-Powered-By headers)"
+  },
+  "summary": {
+   "ko": "응답 헤더가 서버 소프트웨어와 버전을 알려 줍니다. 그 자체로 위험은 낮지만 공격자의 정찰 시간을 줄여 줍니다.",
+   "en": "Headers reveal server software and versions. Low risk on its own, but it saves an attacker reconnaissance time."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC 헤더 점검이 Server 헤더의 버전 숫자와 X-Powered-By 헤더를 찾습니다. WhatWeb도 같은 정보를 보여 줍니다.",
+    "en": "KSC's header check flags version numbers in Server and any X-Powered-By header; WhatWeb shows the same."
+   },
+   "evidence": {
+    "ko": "해당 헤더 원문이 근거입니다.",
+    "en": "The raw header line."
+   },
+   "understanding": {
+    "ko": "버전 정보는 공격자가 어떤 공개 취약점을 시도할지 고르는 데 쓰입니다. 숨겨도 취약점이 사라지지는 않으므로 '심층 방어'의 한 겹입니다.",
+    "en": "Versions help an attacker pick which public exploits to try. Hiding them removes nothing — it is one layer of defence in depth."
+   },
+   "risk": {
+    "ko": "정보성(Info)입니다. 패치 관리가 우선입니다.",
+    "en": "Informational. Patch management comes first."
+   },
+   "remediation": {
+    "ko": "웹 서버의 버전 표시를 끄고, 프레임워크가 붙이는 X-Powered-By를 제거합니다.",
+    "en": "Turn off version tokens and remove the framework's X-Powered-By."
+   },
+   "verification": {
+    "ko": "KSC 헤더 점검을 다시 실행합니다.",
+    "en": "Re-run the KSC header check."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# nginx\nserver_tokens off;",
+    "# Apache\nServerTokens Prod\nServerSignature Off",
+    "# PHP php.ini\nexpose_php = Off"
+   ],
+   "verification": [
+    "curl -sS -D - -o /dev/null http://lab.local/ | grep -iE '^server:|^x-powered-by:'"
+   ]
+  },
+  "related": [
+   "vuln-outdated-version",
+   "vuln-missing-headers",
+   "tool-whatweb"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/497.html",
+   "https://owasp.org/www-project-web-security-testing-guide/"
+  ],
+  "owasp": "A05:2021",
+  "kisa": [
+   "web"
+  ]
+ },
+ {
+  "id": "vuln-telnet",
+  "type": "vuln",
+  "severity": "high",
+  "cwe": [
+   "CWE-319"
+  ],
+  "nyang": "hack",
+  "areas": [
+   "network",
+   "traffic"
+  ],
+  "title": {
+   "ko": "Telnet 서비스 사용 (평문 원격 접속)",
+   "en": "Telnet in use (plaintext remote access)"
+  },
+  "summary": {
+   "ko": "Telnet은 아이디·비밀번호·입력한 명령을 모두 평문으로 보냅니다. 원격 관리는 SSH로 대체해야 합니다.",
+   "en": "Telnet sends usernames, passwords and every command in plaintext. Replace it with SSH."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "Nmap이 23/tcp open telnet으로 보고합니다. 네트워크 장비(스위치·공유기)에서 자주 발견됩니다.",
+    "en": "Nmap reports 23/tcp open telnet — common on switches and routers."
+   },
+   "evidence": {
+    "ko": "Nmap의 포트 상태·reason(syn-ack)·서비스 식별 결과가 근거입니다. 포트가 열려 있다는 것은 사실, 로그인이 가능한지는 별도입니다.",
+    "en": "Nmap's port state, reason (syn-ack) and service detection. The open port is fact; whether login works is a separate question."
+   },
+   "understanding": {
+    "ko": "Telnet에는 암호화가 없습니다. 같은 네트워크에서 패킷을 캡처하면 로그인 정보를 그대로 읽을 수 있습니다(교육센터 '평문 통신' 참고).",
+    "en": "Telnet has no encryption; anyone capturing packets on the segment reads the login (see 'Plaintext traffic' in the Learning Center)."
+   },
+   "risk": {
+    "ko": "관리자 계정 정보가 노출되면 장비 전체가 장악됩니다. 공용·내부망 어디서든 높음으로 봅니다.",
+    "en": "Leaked admin credentials mean full device takeover. Treat as high on any network."
+   },
+   "remediation": {
+    "ko": "SSH를 활성화하고 Telnet을 끕니다. 즉시 끌 수 없다면 관리망 ACL로 접근 가능한 출발지를 제한하고 노출된 비밀번호를 바꿉니다.",
+    "en": "Enable SSH and disable Telnet. If that must wait, restrict sources with a management ACL and rotate exposed passwords."
+   },
+   "verification": {
+    "ko": "같은 대상에 Nmap을 다시 실행해 23/tcp가 closed/filtered인지, 스캔 비교에서 '사라진 포트'로 나오는지 확인합니다.",
+    "en": "Re-run Nmap and confirm 23/tcp is closed/filtered — scan comparison shows it as removed."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# Linux (inetd/xinetd 기반 / based)\nsudo systemctl disable --now inetd 2>/dev/null; sudo apt remove telnetd",
+    "# Cisco IOS 예시 / example\nline vty 0 4\n transport input ssh"
+   ],
+   "verification": [
+    "nmap -sT -p 23 --reason 192.168.56.10"
+   ]
+  },
+  "impact": {
+   "ko": "SSH를 지원하지 않는 오래된 장비는 교체가 필요할 수 있습니다. 원격 접속이 끊길 수 있으니 콘솔 접근을 확보한 뒤 작업합니다.",
+   "en": "Old devices without SSH may need replacing. Keep console access while changing remote access."
+  },
+  "related": [
+   "port-telnet",
+   "port-ssh",
+   "concept-plaintext"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/319.html"
+  ],
+  "kisa": [
+   "unix",
+   "network"
+  ]
+ },
+ {
+  "id": "vuln-smbv1",
+  "type": "vuln",
+  "severity": "high",
+  "cwe": [
+   "CWE-327"
+  ],
+  "nyang": "hack",
+  "areas": [
+   "network",
+   "system",
+   "ad"
+  ],
+  "title": {
+   "ko": "SMBv1 프로토콜 활성화",
+   "en": "SMBv1 protocol enabled"
+  },
+  "summary": {
+   "ko": "SMBv1은 30년 된 파일 공유 프로토콜로, 2017년 WannaCry가 악용한 MS17-010(CVE-2017-0144) 등 심각한 취약점의 배경입니다. 현대 Windows는 기본으로 꺼져 있습니다.",
+   "en": "SMBv1 is a 30-year-old file-sharing protocol behind serious flaws such as MS17-010 (CVE-2017-0144) used by WannaCry in 2017. Modern Windows disables it by default."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "Nmap 445/tcp 발견 후 NSE 기본 스크립트(-sC)의 smb-protocols / smb-security-mode 결과에서 SMBv1(NT LM 0.12) 지원 여부가 보입니다.",
+    "en": "After Nmap finds 445/tcp, default NSE scripts (-sC) such as smb-protocols show whether SMBv1 (NT LM 0.12) is offered."
+   },
+   "evidence": {
+    "ko": "NSE 스크립트 출력의 dialect 목록이 근거입니다. SMBv1 '지원'은 확인된 사실이지만, MS17-010 패치 여부는 별개 문제입니다.",
+    "en": "The dialect list in NSE output. SMBv1 support is a fact; whether MS17-010 is patched is a separate question."
+   },
+   "understanding": {
+    "ko": "SMBv1은 암호화·무결성 보호가 약하고 구현 결함이 많아 Microsoft가 사용 중단을 권고했습니다. SMBv2/3은 서명·암호화를 지원합니다.",
+    "en": "SMBv1 has weak integrity protection and a long history of implementation bugs; Microsoft recommends removing it. SMBv2/3 support signing and encryption."
+   },
+   "risk": {
+    "ko": "패치되지 않은 시스템이라면 네트워크를 통한 원격 코드 실행과 웜 확산 위험이 있습니다. 패치되었더라도 다운그레이드·중간자 위험이 남습니다.",
+    "en": "Unpatched systems face remote code execution and worm spread; even patched, downgrade and relay risks remain."
+   },
+   "remediation": {
+    "ko": "Windows: SMB1Protocol 기능 제거. Samba: server min protocol = SMB2. 이후 보안 업데이트 적용 여부도 확인합니다.",
+    "en": "Windows: remove the SMB1Protocol feature. Samba: server min protocol = SMB2. Confirm security updates are installed too."
+   },
+   "verification": {
+    "ko": "Nmap을 -sC 옵션으로 다시 실행해 dialect 목록에서 NT LM 0.12가 사라졌는지 확인합니다.",
+    "en": "Re-run Nmap with -sC and confirm NT LM 0.12 is gone from the dialects."
+   }
+  },
+  "cmds": {
+   "evidence": [
+    "nmap -sT -p 445 --script smb-protocols 192.168.56.10"
+   ],
+   "remediation": [
+    "# Windows PowerShell (관리자 / admin)\nDisable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol",
+    "# Samba smb.conf [global]\nserver min protocol = SMB2"
+   ],
+   "verification": [
+    "nmap -sT -p 445 --script smb-protocols 192.168.56.10"
+   ]
+  },
+  "impact": {
+   "ko": "Windows XP/2003, 오래된 NAS·복합기는 SMBv2를 지원하지 않아 공유 폴더 접근이 끊길 수 있습니다.",
+   "en": "Windows XP/2003 and old NAS/printers without SMBv2 will lose share access."
+  },
+  "related": [
+   "port-smb",
+   "port-netbios",
+   "port-msrpc"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+   "https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010"
+  ],
+  "kisa": [
+   "windows"
+  ]
+ },
+ {
+  "id": "vuln-db-exposed",
+  "type": "vuln",
+  "severity": "high",
+  "cwe": [
+   "CWE-306"
+  ],
+  "nyang": "hack",
+  "areas": [
+   "network"
+  ],
+  "title": {
+   "ko": "데이터베이스 포트 외부 노출 (MySQL·PostgreSQL·Redis·MongoDB 등)",
+   "en": "Database port exposed (MySQL, PostgreSQL, Redis, MongoDB…)"
+  },
+  "summary": {
+   "ko": "DB는 애플리케이션 서버만 접근하면 됩니다. 네트워크 전체에 열려 있으면 비밀번호 추측이나 인증 없는 접근(Redis·MongoDB 기본 설정)의 대상이 됩니다.",
+   "en": "Only the app server needs the database. Exposed to the network it invites password guessing or unauthenticated access (Redis/MongoDB defaults)."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "Nmap이 3306(MySQL), 5432(PostgreSQL), 6379(Redis), 27017(MongoDB), 1433(MSSQL) 등을 open으로 보고합니다.",
+    "en": "Nmap shows 3306 (MySQL), 5432 (PostgreSQL), 6379 (Redis), 27017 (MongoDB), 1433 (MSSQL)… as open."
+   },
+   "evidence": {
+    "ko": "포트 상태와 서비스 식별이 근거입니다. 'KSC가 접근할 수 있었다'는 사실이므로, 실제 위험은 이 포트가 어느 망에서까지 보이는지(스캔 위치)에 달려 있습니다.",
+    "en": "Port state and service detection — proof that KSC could reach it. Real risk depends on which networks can see it (where you scanned from)."
+   },
+   "understanding": {
+    "ko": "DB는 기본적으로 127.0.0.1에서만 듣도록 설정하는 경우가 많지만, 컨테이너·클라우드 설정에서 0.0.0.0으로 바뀌는 일이 흔합니다.",
+    "en": "Databases often default to 127.0.0.1, but containers and cloud setups commonly change it to 0.0.0.0."
+   },
+   "risk": {
+    "ko": "인증이 없는 Redis/MongoDB는 데이터 유출·삭제(랜섬 노트)로 이어진 사례가 많습니다. 인증이 있어도 비밀번호 추측과 DB 엔진 취약점에 노출됩니다.",
+    "en": "Unauthenticated Redis/MongoDB instances have been widely wiped and ransomed; with auth, they still face password guessing and engine bugs."
+   },
+   "remediation": {
+    "ko": "bind 주소를 내부 인터페이스로 제한하고, 방화벽에서 애플리케이션 서버 IP만 허용합니다. 인증을 반드시 켭니다.",
+    "en": "Bind to an internal interface, allow only app server IPs in the firewall, and always enable authentication."
+   },
+   "verification": {
+    "ko": "DB 서버가 아닌 위치에서 Nmap을 다시 실행해 포트가 filtered/closed인지 확인합니다. 스캔 비교로 전후를 기록합니다.",
+    "en": "Re-run Nmap from a non-app host and expect filtered/closed; use scan comparison to record before/after."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# MySQL/MariaDB my.cnf [mysqld]\nbind-address = 127.0.0.1",
+    "# PostgreSQL postgresql.conf\nlisten_addresses = 'localhost'",
+    "# Redis redis.conf\nbind 127.0.0.1 -::1\nprotected-mode yes\nrequirepass <강한 비밀번호 / strong password>",
+    "# ufw: 앱 서버만 허용 / allow app server only\nsudo ufw allow from 10.0.0.5 to any port 5432 proto tcp"
+   ],
+   "verification": [
+    "nmap -sT -p 3306,5432,6379,27017,1433 --reason 192.168.56.10"
+   ]
+  },
+  "impact": {
+   "ko": "다른 서버에서 직접 DB에 붙던 배치·백업 작업이 끊길 수 있습니다. 접속 출처를 먼저 조사합니다.",
+   "en": "Batch or backup jobs connecting from other hosts may break; inventory clients first."
+  },
+  "related": [
+   "port-mysql",
+   "port-postgresql",
+   "port-redis",
+   "port-mongodb",
+   "port-mssql",
+   "vuln-default-creds"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/306.html",
+   "https://redis.io/docs/latest/operate/oss_and_stack/management/security/"
+  ],
+  "kisa": [
+   "dbms"
+  ]
+ },
+ {
+  "id": "vuln-default-creds",
+  "type": "vuln",
+  "severity": "high",
+  "cwe": [
+   "CWE-1392"
+  ],
+  "nyang": "hack",
+  "areas": [
+   "auth",
+   "network"
+  ],
+  "title": {
+   "ko": "기본 계정·비밀번호 사용",
+   "en": "Default credentials in use"
+  },
+  "summary": {
+   "ko": "제조사 기본 비밀번호(admin/admin 등)는 설명서에 공개되어 있습니다. 바꾸지 않은 장비는 누구나 관리자가 될 수 있습니다.",
+   "en": "Vendor default passwords (admin/admin…) are published in manuals. Unchanged, anyone can become administrator."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC는 비밀번호 대입이나 기본 계정 로그인 시도를 하지 않습니다(Nuclei default-login 태그 제외). 이 항목은 관리자가 자산 목록·설정 점검으로 확인하는 교육 항목입니다.",
+    "en": "KSC never attempts logins or default-credential checks (Nuclei's default-login tag is excluded). This is a lesson for administrators to verify through inventory and config review."
+   },
+   "evidence": {
+    "ko": "대상 시스템 관리자의 확인(설정 화면, 계정 목록, 최초 설치 후 변경 이력)이 근거입니다.",
+    "en": "Confirmation by the system's administrator: settings, account lists, change history since install."
+   },
+   "understanding": {
+    "ko": "IoT·네트워크 장비·DB·관리 콘솔(Tomcat Manager, Jenkins 등)은 설치 직후 기본 계정이 있는 경우가 많습니다.",
+    "en": "IoT, network gear, databases and admin consoles (Tomcat Manager, Jenkins…) often ship with default accounts."
+   },
+   "risk": {
+    "ko": "인증 우회와 같습니다. 관리 기능에 접근하면 설정 변경, 코드 실행, 다른 시스템으로의 확산이 가능합니다.",
+    "en": "Equivalent to no authentication: admin access allows config changes, code execution and lateral movement."
+   },
+   "remediation": {
+    "ko": "설치 직후 기본 비밀번호를 바꾸고, 쓰지 않는 기본 계정은 비활성화합니다. 관리 인터페이스는 관리망에서만 접근하게 합니다.",
+    "en": "Change defaults at install time, disable unused default accounts, and expose admin interfaces only on a management network."
+   },
+   "verification": {
+    "ko": "자산별 체크리스트로 변경 여부를 기록합니다. 비밀번호 대입 도구는 서면 승인과 계정 잠금 정책 확인 없이 사용하지 않습니다.",
+    "en": "Track changes per asset in a checklist. Never use password-guessing tools without written approval and lockout-policy checks."
+   }
+  },
+  "related": [
+   "vuln-db-exposed",
+   "concept-hash"
+  ],
+  "refs": [
+   "https://cwe.mitre.org/data/definitions/1392.html",
+   "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+  ],
+  "owasp": "A07:2021",
+  "kisa": [
+   "unix",
+   "windows",
+   "network",
+   "dbms"
+  ]
+ },
+ {
+  "id": "vuln-sqli",
+  "type": "vuln",
+  "severity": "critical",
+  "cwe": [
+   "CWE-89"
+  ],
+  "nyang": "hack",
+  "areas": [
+   "web"
+  ],
+  "title": {
+   "ko": "SQL 인젝션",
+   "en": "SQL injection"
+  },
+  "summary": {
+   "ko": "사용자 입력이 SQL 문장의 일부로 해석되어, 공격자가 DB 조회 내용을 바꿀 수 있는 취약점입니다. 원인과 해결은 코드에 있습니다.",
+   "en": "User input is interpreted as part of a SQL statement, letting an attacker change the query. Cause and fix are in the code."
+  },
+  "steps": {
+   "discovery": {
+    "ko": "KSC는 인젝션 페이로드를 보내지 않습니다(Nuclei fuzz·intrusive 제외, Nikto 인젝션 범주 미사용). 소스코드 리뷰와 승인된 범위의 별도 테스트(DAST)에서 발견됩니다.",
+    "en": "KSC sends no injection payloads (Nuclei fuzz/intrusive excluded, Nikto injection categories unused). It is found by code review and separately authorized testing (DAST)."
+   },
+   "evidence": {
+    "ko": "문자열 연결로 쿼리를 만드는 코드 위치, 또는 승인된 테스트에서의 재현 결과가 근거입니다.",
+    "en": "Code that builds queries by string concatenation, or a reproduction in an authorized test."
+   },
+   "understanding": {
+    "ko": "\"SELECT * FROM users WHERE id=\" + id 처럼 입력을 문자열로 붙이면 id에 들어간 따옴표·SQL 구문이 그대로 실행됩니다. 매개변수화 쿼리는 입력을 항상 '값'으로만 다룹니다.",
+    "en": "Concatenating input (\"... WHERE id=\" + id) lets quotes and SQL inside it execute. Parameterized queries always treat input as a value."
+   },
+   "risk": {
+    "ko": "데이터 유출·변조·삭제, 경우에 따라 인증 우회와 서버 명령 실행까지 이어질 수 있습니다.",
+    "en": "Data theft, modification or deletion, and sometimes auth bypass or command execution."
+   },
+   "remediation": {
+    "ko": "모든 쿼리를 매개변수화(prepared statement)하거나 ORM의 안전한 API를 씁니다. DB 계정은 최소 권한으로 둡니다. 입력 검증은 보조 수단입니다.",
+    "en": "Parameterize every query (prepared statements) or use the ORM's safe API, and give the DB account least privilege. Input validation is secondary."
+   },
+   "verification": {
+    "ko": "코드 리뷰로 수정 지점을 확인하고, 단위 테스트에 따옴표가 포함된 입력을 추가합니다.",
+    "en": "Confirm fixes in code review and add unit tests with quote-containing input."
+   }
+  },
+  "cmds": {
+   "remediation": [
+    "# Python (sqlite3/psycopg)\ncur.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))",
+    "// Java JDBC\nPreparedStatement ps = conn.prepareStatement(\"SELECT * FROM users WHERE id = ?\");\nps.setInt(1, userId);"
+   ]
+  },
+  "related": [
+   "concept-http"
+  ],
+  "refs": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "https://cwe.mitre.org/data/definitions/89.html",
+   "https://owasp.org/Top10/"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "ko": "SQL 인젝션의 가장 확실한 해결책은?",
+     "en": "The most reliable fix for SQL injection?"
+    },
+    "choices": [
+     {
+      "ko": "WAF로 SELECT, UNION 같은 단어 차단",
+      "en": "Block words like SELECT and UNION with a WAF"
+     },
+     {
+      "ko": "매개변수화 쿼리 사용",
+      "en": "Parameterized queries"
+     },
+     {
+      "ko": "에러 메시지 숨기기",
+      "en": "Hide error messages"
+     }
+    ],
+    "answer": 1,
+    "explain": {
+     "ko": "WAF와 에러 숨김은 우회될 수 있는 보조 수단입니다. 매개변수화 쿼리는 입력이 SQL 구문이 될 여지를 구조적으로 없앱니다.",
+     "en": "WAFs and hidden errors can be bypassed. Parameterization structurally prevents input from becoming SQL syntax."
+    }
+   }
+  ],
+  "owasp": "A03:2021",
+  "kisa": [
+   "web"
+  ]
+ }
+]

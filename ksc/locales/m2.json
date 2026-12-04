@@ -123,5 +123,7 @@
 ,
 "job.findings": ["이 작업의 발견 사항", "Findings from this job"],
 "job.no_findings": ["이 작업에서 보고된 발견 사항이 없습니다.", "This job reported no findings."],
-"job.learn.nonnmap": ["오른쪽 '실행 인자'가 실제로 실행된 값입니다. 출력 원문(output.txt)과 도구 결과 파일이 작업 폴더에 남아 있어 언제든 직접 확인할 수 있습니다.", "The argv on the right is exactly what ran. Raw output (output.txt) and the tool's result files stay in the job folder for you to check yourself."]
+"job.learn.nonnmap": ["오른쪽 '실행 인자'가 실제로 실행된 값입니다. 출력 원문(output.txt)과 도구 결과 파일이 작업 폴더에 남아 있어 언제든 직접 확인할 수 있습니다.", "The argv on the right is exactly what ran. Raw output (output.txt) and the tool's result files stay in the job folder for you to check yourself."],
+"card.typical_sev": ["일반적 위험도 — 실제 위험은 환경에 따라 다름", "typical severity — real risk depends on context"],
+"card.seen.none_vuln": ["현재 프로젝트에서 이 유형의 발견 사항이 없습니다.", "No findings of this type in the current project."]
 }

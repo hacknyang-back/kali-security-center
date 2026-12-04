@@ -7,7 +7,7 @@ Version: see `VERSION` · Updated: 2026-12-05
 | M0 기반 | ✅ 완료·검증 (VERIFICATION.md) |
 | M1 핵심 진단 흐름 | ✅ 완료·검증 (Nmap 실행→XML 파싱→자산·서비스→대시보드) |
 | M2 취약점·웹·보고 | ✅ 완료·검증 (curl/sslscan/WhatWeb/Nikto/Nuclei 실행→정규화→조치→재검증→보고서) |
-| M3 교육 | 🟡 일부 선행 (포트 카드 25, 개념 8, Nmap 도구 카드, TCP 시각화) |
+| M3 교육 | ✅ 완료·검증 (카드 71: 취약점 13·포트 25·개념 11·도구 22, 시각화 5, KB, 인증·암호 실습) |
 | M4 확장 영역 | ⏳ "준비 중(M4)" 화면만 |
 
 ## 구현됨 (실제 동작)
@@ -24,14 +24,23 @@ Version: see `VERSION` · Updated: 2026-12-05
 - Vulnerability Assessment(/vulns): Nuclei(침투적·DoS·퍼징·무차별 대입 태그 제외, interactsh 끔), Nikto(Tuning 123be)
 - Remediation(/remediation): 상태 보드, 유형별 체크리스트, 재진단 전후 비교 · Finding 상세(근거/9.2 분석/이력/상태 변경)
 - Reports(/reports): DB 데이터만으로 HTML(인쇄→PDF)/Markdown/JSON/CSV, 사실·분석 구분
+- 취약점 카드 13종(9.2 구조 6단계, CWE·OWASP 2021·KISA 대상 범주, 변경 영향) → Finding·보고서 '분석' 자동 연결, 카드에 '이 프로젝트에서 발견된 위치'
+- 도구 카드 22종(A등급 전부 + B/C 대표, C등급 미실행 사유), 시각화 5종(TCP, HTTP, DNS, TLS 핸드셰이크, 해시 vs 암호화)
+- Knowledge Base(/kb): CVE·CWE·CVSS·OWASP·KISA 설명(출처·판·갱신일), 도구 보고 CVE/CWE만 표시, KISA 항목 번호 미표기
+- Auth & Crypto(/crypto): 해시·Salt(scrypt), 파일 SHA-256 + file 매직 넘버, openssl x509 인증서 해석 — 로컬 계산, 저장 안 함
 
 ## 준비 중 (이유)
-- M3 KB, 취약점 9.2 카드 10+, 시각화 4종 추가, 해킹냥이 캐릭터 확장
 - M4 System(Lynis 미설치 — USER_ACTIONS), Traffic, AD, Container(Trivy/Checkov 미설치), Forensics, Threat, Wireless
 - Netdiscover 연동: ARP는 raw 권한 필요, nmap 같은 서브넷 ARP 탐색으로 대체 중
 
 ## 다음 작업
-1. M3: vuln-* 9.2 카드 10+ (findings가 참조하는 kb_id 전부: missing-headers, cookie-flags, plain-http, dir-listing, weak-tls, cert-invalid, outdated-version, info-disclosure, telnet, smbv1, db-exposed, default-creds, sqli) — 카드가 생기면 Finding/보고서 '분석' 섹션이 자동으로 채워짐
-2. M3: A등급 도구 카드(tool-nuclei/nikto/whatweb/sslscan/curl …), 시각화 4종(DNS, TLS, 해시vs암호화, 방화벽/IDS), Knowledge Base 페이지, Auth & Crypto(로컬 해시 실습)
-3. M4: 각 확장 영역 최소 1개 실제 연동/가져오기
+1. M4 확장 영역별 최소 1개 실제 연동/가져오기 + 교육 콘텐츠:
+   - Forensics: 업로드 파일 file/exiftool/sha256sum (도구 설치됨, 가장 먼저)
+   - Traffic: PCAP 업로드 → tshark 프로토콜 계층·대화 통계 (설치됨)
+   - Threat: Suricata eve.json 가져오기 (파서만)
+   - AD: PingCastle XML / BloodHound JSON 가져오기 (파서만)
+   - System: Lynis(미설치 → USER_ACTIONS), 설치 전엔 로컬 읽기 전용 점검 안내
+   - Container: Trivy/Checkov(미설치) JSON 결과 가져오기
+   - Wireless: Kismet 로그 가져오기(어댑터 없음)
+2. 1.0.0: M4 완료 후 VERSION 갱신, 체크섬, 최종 보고(REQUIREMENTS §20)
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분(3,266 템플릿, -rl 20)

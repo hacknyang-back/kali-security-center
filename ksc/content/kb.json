@@ -1,0 +1,29 @@
+{
+ "updated": "2026-12-05",
+ "standards": [
+  {"id": "cve", "name": "CVE", "org": "MITRE / CVE Program", "version": "-", "url": "https://www.cve.org/",
+   "ko": "공개된 특정 제품 취약점에 붙는 고유 번호(CVE-연도-번호)입니다. '어떤 제품의 어떤 결함인가'를 가리키는 이름표일 뿐, 위험도 점수는 아닙니다. 설정 문제(헤더 누락, 평문 서비스 등)는 대부분 CVE가 없으며 KSC는 CVE 없이도 발견 사항으로 관리합니다.",
+   "en": "A unique ID (CVE-year-number) for a publicly known flaw in a specific product. It names the flaw; it is not a risk score. Most misconfigurations (missing headers, plaintext services) have no CVE — KSC tracks them as findings anyway."},
+  {"id": "cwe", "name": "CWE", "org": "MITRE", "version": "-", "url": "https://cwe.mitre.org/",
+   "ko": "취약점의 '유형' 분류입니다. 예: CWE-89 SQL 인젝션, CWE-319 민감 정보 평문 전송. 여러 CVE가 같은 CWE에 속합니다. KSC 학습 카드는 유형(CWE) 단위로 작성됩니다.",
+   "en": "A taxonomy of weakness types, e.g. CWE-89 SQL injection, CWE-319 cleartext transmission. Many CVEs share one CWE. KSC lessons are organised by weakness type."},
+  {"id": "cvss", "name": "CVSS", "org": "FIRST", "version": "v3.1 / v4.0", "url": "https://www.first.org/cvss/",
+   "ko": "취약점의 기술적 심각도를 0.0~10.0으로 표현하는 공개 표준입니다. 기본 지표는 공격 경로(네트워크/인접/로컬/물리), 공격 복잡도, 필요 권한, 사용자 상호작용, 그리고 기밀성·무결성·가용성 영향입니다. 등급: 없음 0.0, 낮음 0.1–3.9, 중간 4.0–6.9, 높음 7.0–8.9, 심각 9.0–10.0.",
+   "en": "An open standard expressing technical severity from 0.0 to 10.0. Base metrics: attack vector (network/adjacent/local/physical), complexity, privileges required, user interaction, and confidentiality/integrity/availability impact. Ratings: None 0.0, Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0."},
+  {"id": "owasp", "name": "OWASP Top 10", "org": "OWASP Foundation", "version": "2021", "url": "https://owasp.org/Top10/",
+   "ko": "웹 애플리케이션에서 가장 중요한 위험 범주 10가지를 정리한 인식 제고 문서입니다. 점검 체크리스트가 아니라 '무엇을 우선 고민할지'의 지도입니다. KSC는 2021판 범주로 매핑하며, 최신 판은 공식 사이트에서 확인하세요.",
+   "en": "An awareness document listing the ten most critical web application risk categories — a map of priorities, not a checklist. KSC maps to the 2021 edition; check the official site for newer editions."},
+  {"id": "kisa", "name": "KISA 주요정보통신기반시설 취약점 분석·평가 기준", "org": "한국인터넷진흥원(KISA)", "version": "기술적 취약점 분석·평가 방법 상세가이드", "url": "https://www.kisa.or.kr/",
+   "ko": "국내 기반시설의 기술적 취약점 점검 기준으로, 대상별(Unix 서버, Windows 서버, 웹 서비스, 보안·네트워크 장비, DBMS, PC 등) 점검 항목과 판단 기준을 제시합니다. KSC는 원문을 복제하지 않고 학습 카드를 대상 범주로만 연결합니다. 항목 번호는 사용하는 기준 문서의 판(연도)에서 직접 확인하세요 — KSC는 확인하지 못한 항목 번호를 표기하지 않습니다.",
+   "en": "Korea's technical vulnerability assessment criteria for critical infrastructure, with check items per target (Unix, Windows, web services, security/network devices, DBMS, PCs…). KSC does not copy the text; lessons are linked by target category only. Look up item numbers in the edition you use — KSC never prints item numbers it could not verify."}
+ ],
+ "owasp2021": [
+  ["A01:2021", "Broken Access Control", "접근 통제 실패"], ["A02:2021", "Cryptographic Failures", "암호화 실패"], ["A03:2021", "Injection", "인젝션"],
+  ["A04:2021", "Insecure Design", "안전하지 않은 설계"], ["A05:2021", "Security Misconfiguration", "보안 설정 오류"],
+  ["A06:2021", "Vulnerable and Outdated Components", "취약하고 오래된 구성요소"], ["A07:2021", "Identification and Authentication Failures", "식별 및 인증 실패"],
+  ["A08:2021", "Software and Data Integrity Failures", "소프트웨어 및 데이터 무결성 실패"], ["A09:2021", "Security Logging and Monitoring Failures", "보안 로깅 및 모니터링 실패"],
+  ["A10:2021", "Server-Side Request Forgery (SSRF)", "서버 측 요청 위조"]
+ ],
+ "kisa_cats": {"unix": ["Unix 서버", "Unix servers"], "windows": ["Windows 서버", "Windows servers"], "web": ["웹 서비스", "Web services"],
+               "network": ["네트워크 장비", "Network devices"], "dbms": ["DBMS", "DBMS"]}
+}

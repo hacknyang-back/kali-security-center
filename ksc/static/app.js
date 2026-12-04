@@ -121,3 +121,22 @@ $$('[data-steps]').forEach(v => {
   show(0);
 });
 $('[data-print]')?.addEventListener('click', () => print());
+
+// Auth & Crypto labs: results are computed locally by the KSC server and never stored
+$$('form[data-crypto]').forEach(form => form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const kind = form.dataset.crypto, out = $('[data-out]', form), errEl = $('[data-err]', form);
+  let r;
+  if (kind === 'file') {
+    const fd = new FormData(form);
+    r = await (await fetch('/api/crypto/file', { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json();
+  } else {
+    r = await api(`/api/crypto/${kind}`, kind === 'hash' ? { text: form.elements.text.value } : { pem: form.elements.pem.value });
+  }
+  if (errEl) errEl.hidden = !r.error;
+  if (r.error) { if (errEl) errEl.querySelector('span').textContent = r.message; out.hidden = true; return; }
+  for (const el of $$('[data-k]', form)) el.textContent = r[el.dataset.k] ?? '';
+  const tb = $('[data-scrypt]', form);
+  if (tb) tb.innerHTML = r.scrypt.map(x => `<tr><td>${esc(x.salt)}</td><td style="overflow-wrap:anywhere">${esc(x.hash)}</td></tr>`).join('');
+  out.hidden = false;
+}));

@@ -1,12 +1,15 @@
 """KSC web application (FastAPI + Jinja2, server-rendered)."""
+import hashlib
 import json
 import os
+import shlex
+import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -29,11 +32,11 @@ NAV = [
     ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", None),
                 ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", "M4"),
                 ("/ad", "nav.ad", "sitemap", "M4"), ("/traffic", "nav.traffic", "activity", "M4"),
-                ("/crypto", "nav.crypto", "key", "M3"), ("/wireless", "nav.wireless", "wifi", "M4"),
+                ("/crypto", "nav.crypto", "key", None), ("/wireless", "nav.wireless", "wifi", "M4"),
                 ("/threat", "nav.threat", "alert", "M4"), ("/container", "nav.container", "box", "M4"),
                 ("/forensics", "nav.forensics", "search", "M4")]),
     ("respond", [("/remediation", "nav.remediation", "wrench", None), ("/reports", "nav.reports", "file", None)]),
-    ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", "M3"),
+    ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", None),
                    ("/tools", "nav.tools", "toolbox", None)]),
     ("system", [("/jobs", "nav.jobs", "history", None), ("/settings", "nav.settings", "settings", None),
                 ("/about", "nav.about", "info", None)]),
@@ -674,6 +677,71 @@ def learn(req: Request, type: str = "", q: str = ""):
                 counts={k: len(content.by_type(k)) for k in ("concept", "port", "tool", "vuln")})
 
 
+@app.get("/kb", response_class=HTMLResponse)
+def kb(req: Request, q: str = ""):
+    p = current_project(req)
+    vulns = [c for c in content.cards().values() if c["type"] == "vuln"]
+    if q:
+        ql = q.lower()
+        vulns = [c for c in vulns if ql in json.dumps([c["title"], c.get("cwe"), c.get("owasp"), c["summary"]], ensure_ascii=False).lower()]
+    tool_ids = db.q("""SELECT id, cve, cwe, cvss, severity, source_tool, target, title, rule_id, status FROM findings
+                       WHERE project_id=? AND is_sample=0 AND (IFNULL(cve,'')!='' OR IFNULL(cwe,'')!='') ORDER BY cvss DESC""", p["id"]) if p else []
+    counts = {r["kb_id"]: r["n"] for r in db.q("SELECT kb_id, COUNT(*) n FROM findings WHERE project_id=? AND kb_id!='' AND is_sample=0 GROUP BY kb_id", p["id"])} if p else {}
+    return page(req, "kb.html", kb=content.kb(), vulns=vulns, tool_ids=tool_ids, counts=counts, q=q)
+
+
+# ---------- auth & crypto labs (local only; nothing stored) ----------
+@app.get("/crypto", response_class=HTMLResponse)
+def crypto(req: Request):
+    cards = [c for c in content.cards().values() if "crypto" in c.get("areas", []) or "auth" in c.get("areas", [])]
+    return page(req, "crypto.html", cards=sorted(cards, key=lambda c: (c["type"] != "concept", c["id"])))
+
+
+def _local_tool(argv, data: bytes) -> str:
+    """Run a fixed local tool on stdin (no shell, short timeout); returns stdout or an error marker."""
+    try:
+        r = subprocess.run(argv, input=data, capture_output=True, timeout=5, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})
+        return (r.stdout or r.stderr).decode("utf-8", "replace").strip()
+    except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        return f"[{type(e).__name__}]"
+
+
+@app.post("/api/crypto/hash")
+async def crypto_hash(req: Request):
+    text = str((await req.json()).get("text", ""))[:1000]
+    b = text.encode()
+    salt1, salt2 = os.urandom(8), os.urandom(8)
+    scr = lambda salt: hashlib.scrypt(b, salt=salt, n=2**14, r=8, p=1, dklen=32).hex()
+    return {"md5": hashlib.md5(b).hexdigest(), "sha1": hashlib.sha1(b).hexdigest(), "sha256": hashlib.sha256(b).hexdigest(),
+            "sha256_tool": _local_tool(["sha256sum"], b).split()[0],  # real coreutils result, to compare with hashlib
+            "cmd": f"printf %s {shlex.quote(text)} | sha256sum",
+            "scrypt": [{"salt": s.hex(), "hash": scr(s)} for s in (salt1, salt2)]}
+
+
+@app.post("/api/crypto/file")
+async def crypto_file(req: Request, f: UploadFile):
+    h, size, head = hashlib.sha256(), 0, b""
+    while chunk := await f.read(1 << 20):
+        size += len(chunk)
+        if size > 100 << 20:
+            return err(req, "file.too_large")
+        head = head or chunk[:65536]
+        h.update(chunk)
+    name = os.path.basename(f.filename or "file")
+    return {"name": name, "size": size, "sha256": h.hexdigest(), "magic": _local_tool(["file", "-b", "-"], head),
+            "mime": _local_tool(["file", "-b", "--mime-type", "-"], head), "first": head[:16].hex(" "),
+            "cmd": f"sha256sum {shlex.quote(name)} && file {shlex.quote(name)}"}
+
+
+@app.post("/api/crypto/cert")
+async def crypto_cert(req: Request):
+    pem = str((await req.json()).get("pem", ""))[:20000]
+    if "-----BEGIN CERTIFICATE-----" not in pem:
+        return err(req, "cert.not_pem")
+    argv = ["openssl", "x509", "-noout", "-subject", "-issuer", "-dates", "-serial", "-fingerprint", "-sha256", "-ext", "subjectAltName,basicConstraints,keyUsage"]
+    return {"out": _local_tool(argv, pem.encode()), "cmd": shlex.join(argv) + " < cert.pem"}
+
+
 @app.get("/learn/{cid}", response_class=HTMLResponse)
 def learn_card(req: Request, cid: str):
     c = content.get(cid)
@@ -685,6 +753,8 @@ def learn_card(req: Request, cid: str):
         seen = db.q("""SELECT a.id, a.ip, s.port, s.proto, s.product, s.version FROM services s JOIN assets a ON a.id=s.asset_id
                        WHERE a.project_id=? AND s.state='open' AND s.port IN (%s)""" % ",".join("?" * len(c["ports"])),
                     p["id"], *c["ports"])
+    if c["type"] == "vuln" and p:
+        seen = db.q("SELECT * FROM findings WHERE project_id=? AND kb_id=? AND is_sample=0 ORDER BY last_seen DESC", p["id"], cid)
     tl = tools.get(c["tool"]) if c.get("tool") else None
     return page(req, "card.html", c=c, seen=seen, tl=tl)
 

@@ -1,0 +1,306 @@
+{
+"viz.client": [
+"클라이언트",
+"Client"
+],
+"viz.dns.title": [
+"DNS 이름 해석 과정",
+"How DNS resolution works"
+],
+"viz.dns.resolver": [
+"재귀 리졸버",
+"Recursive resolver"
+],
+"viz.dns.auth": [
+"권한 DNS 서버",
+"Authoritative server"
+],
+"viz.dns.ksc1": [
+"범위 확인 때 해석한 IP를",
+"Resolves at scope check,"
+],
+"viz.dns.ksc2": [
+"실행 직전 다시 확인",
+"re-checks before running"
+],
+"viz.dns.s0": [
+"클라이언트는 lab.local의 IP를 모릅니다. 보통 회사·공유기의 재귀 리졸버에게 묻습니다.",
+"The client does not know lab.local's IP and asks a recursive resolver (company or router)."
+],
+"viz.dns.s1": [
+"① 클라이언트 → 리졸버: 'lab.local의 A 레코드(IPv4)는?' 기본적으로 UDP 53번, 평문입니다.",
+"① Client → resolver: 'A record (IPv4) for lab.local?' Usually UDP 53, in plaintext."
+],
+"viz.dns.s2": [
+"② 캐시에 없으면 리졸버가 루트 → TLD 서버 순으로 '누가 이 도메인을 담당하나'를 따라갑니다.",
+"② On a cache miss the resolver walks root → TLD to find who is authoritative."
+],
+"viz.dns.s3": [
+"③ 권한 DNS 서버가 실제 답(A 192.168.56.10)을 줍니다.",
+"③ The authoritative server gives the answer (A 192.168.56.10)."
+],
+"viz.dns.s4": [
+"④ 리졸버가 답을 TTL(초) 동안 캐시하고 클라이언트에 전달합니다. TTL이 지나면 답이 바뀔 수 있습니다.",
+"④ The resolver caches it for the TTL (seconds) and replies. After the TTL the answer may change."
+],
+"viz.dns.s5": [
+"⑤ 그래서 KSC는 범위 확인 때 얻은 IP를 기록하고, 실행 직전 다시 해석해 승인된 IP인지 확인한 뒤 그 IP를 도구에 직접 넘깁니다.",
+"⑤ That is why KSC records the IP at scope check, re-resolves right before execution, and passes the verified IP to the tool."
+],
+"viz.tls.title": [
+"TLS 1.3 핸드셰이크 (단순화)",
+"TLS 1.3 handshake (simplified)"
+],
+"viz.tls.check": [
+"클라이언트: 신뢰 CA · 유효 기간 · 호스트명 확인",
+"Client checks: trusted CA · validity · hostname"
+],
+"viz.tls.data": [
+"이후 HTTP 데이터는 모두 암호화",
+"All HTTP data is now encrypted"
+],
+"viz.tls.s0": [
+"클라이언트(브라우저·curl)와 HTTPS 서버가 있습니다. 중괄호 { } 안의 메시지는 암호화되어 전송됩니다.",
+"A client (browser, curl) and an HTTPS server. Messages in braces { } are encrypted."
+],
+"viz.tls.s1": [
+"① ClientHello: 지원하는 TLS 버전·암호 스위트, 접속할 호스트명(SNI), 키 교환 값을 보냅니다. SNI는 평문이라 네트워크에서 보입니다.",
+"① ClientHello: supported versions and suites, the hostname (SNI) and a key share. SNI is plaintext and visible on the network."
+],
+"viz.tls.s2": [
+"② ServerHello: 서버가 버전과 스위트를 '선택'합니다. 서버가 TLS 1.0을 허용하면 오래된 클라이언트와 여기서 1.0으로 합의됩니다 — sslscan이 확인하는 부분입니다.",
+"② ServerHello: the server picks version and suite. If it allows TLS 1.0, old clients agree on 1.0 here — this is what sslscan probes."
+],
+"viz.tls.s3": [
+"③ 서버가 인증서를 보냅니다. 클라이언트는 신뢰된 CA 체인, 유효 기간, 호스트명 일치를 확인합니다. 실패하면 브라우저 경고 — curl의 ssl_verify_result가 이 결과입니다.",
+"③ The server sends its certificate. The client checks the CA chain, validity and hostname. Failure = browser warning; curl's ssl_verify_result reports this."
+],
+"viz.tls.s4": [
+"④ 클라이언트도 Finished를 보내 양쪽이 같은 키를 갖고 핸드셰이크가 변조되지 않았음을 확인합니다.",
+"④ The client sends Finished; both sides confirm they share keys and the handshake was not tampered with."
+],
+"viz.tls.s5": [
+"⑤ 이제 HTTP 요청·응답(쿠키, 비밀번호 포함)은 암호화됩니다. 네트워크에서는 IP, 포트, SNI, 크기, 시간 정도만 보입니다.",
+"⑤ HTTP requests and responses (cookies, passwords) are now encrypted. On the wire only IPs, ports, SNI, sizes and timing are visible."
+],
+"viz.hash.title": [
+"해시와 암호화의 차이",
+"Hashing vs encryption"
+],
+"viz.hash.h": [
+"해시 (단방향)",
+"Hash (one-way)"
+],
+"viz.hash.e": [
+"암호화 (양방향, 키 필요)",
+"Encryption (two-way, needs a key)"
+],
+"viz.hash.noreverse": [
+"해시값에서 원문을 계산해 낼 수 없음",
+"cannot compute the input from the hash"
+],
+"viz.hash.verify": [
+"검증 = 입력을 다시 해시해 같은 값인지 비교",
+"verify = hash the input again and compare"
+],
+"viz.hash.key": [
+"키가 있으면 복호화로 원문을 되돌릴 수 있습니다",
+"With the key, decryption restores the original"
+],
+"viz.hash.s0": [
+"같은 '보호'처럼 보이지만 목적이 다릅니다. 위는 해시, 아래는 암호화입니다.",
+"Both look like 'protection' but serve different purposes. Top: hashing; bottom: encryption."
+],
+"viz.hash.s1": [
+"① 해시는 입력을 고정 길이 값으로 바꿉니다. 같은 입력은 항상 같은 값, 1비트만 달라도 완전히 다른 값이 나오며, 거꾸로 계산할 수 없습니다.",
+"① A hash maps input to a fixed-length value: same input, same value; one bit changes everything; it cannot be reversed."
+],
+"viz.hash.s2": [
+"② 그래서 비밀번호는 해시로 저장하고, 로그인 때 입력값을 다시 해시해 비교합니다. 단, 'password1' 같은 흔한 비밀번호는 미리 계산된 표로 찾을 수 있어 솔트와 느린 해시(scrypt, bcrypt, Argon2)를 씁니다. KSC도 scrypt를 씁니다.",
+"② So passwords are stored hashed and login re-hashes the input to compare. Common passwords like 'password1' are in precomputed tables, hence salts and slow hashes (scrypt, bcrypt, Argon2). KSC itself uses scrypt."
+],
+"viz.hash.s3": [
+"③ 암호화는 키로 데이터를 읽을 수 없게 바꿉니다. 목적은 '나중에 다시 읽는 것'입니다.",
+"③ Encryption makes data unreadable with a key — the goal is to read it again later."
+],
+"viz.hash.s4": [
+"④ 키가 있으면 원문을 그대로 되돌립니다. 그래서 비밀번호를 '암호화'해서 저장하면 키가 유출되는 순간 모든 비밀번호가 노출됩니다.",
+"④ With the key the original comes back — which is why 'encrypting' stored passwords exposes all of them when the key leaks."
+],
+"kb.desc": [
+"취약점 유형(CWE)별 학습 카드와 CVE·CWE·CVSS·OWASP·KISA 기준 설명. 모든 데이터는 로컬에 있고, CVE·점수는 도구 결과에 포함된 값만 표시합니다.",
+"Lessons by weakness type (CWE) plus CVE/CWE/CVSS/OWASP/KISA explained. Everything is local; CVEs and scores are shown only when a tool reported them."
+],
+"kb.updated": [
+"콘텐츠 갱신일",
+"Content updated"
+],
+"kb.offline": [
+"오프라인 동작",
+"works offline"
+],
+"kb.entries": [
+"취약점·설정 항목",
+"Vulnerability & misconfiguration entries"
+],
+"kb.search": [
+"제목, CWE, OWASP 검색",
+"Search title, CWE, OWASP"
+],
+"kb.kisa_cat": [
+"KISA 대상 범주",
+"KISA target category"
+],
+"kb.typical": [
+"일반적 위험도",
+"Typical severity"
+],
+"kb.in_project": [
+"현재 프로젝트",
+"This project"
+],
+"kb.none": [
+"일치하는 항목이 없습니다.",
+"No matching entries."
+],
+"kb.cve_note": [
+"이 표의 항목은 대부분 CVE가 없는 설정 문제입니다. CVE가 없다고 위험이 없는 것은 아닙니다.",
+"Most entries here are misconfigurations without CVEs. No CVE does not mean no risk."
+],
+"kb.tool_ids": [
+"이 프로젝트에서 도구가 보고한 CVE·CWE",
+"CVEs/CWEs reported by tools in this project"
+],
+"kb.tool_ids.note": [
+"값은 Nuclei 템플릿 등 도구 결과에 기재된 그대로입니다. KSC는 CVE나 점수를 생성·보정하지 않습니다. 외부 DB(NVD) 동기화는 사용하지 않습니다.",
+"Values are exactly as given in tool output (e.g. Nuclei templates). KSC never generates or adjusts CVEs or scores, and does not sync external DBs (NVD)."
+],
+"kb.tool_ids.none": [
+"아직 CVE/CWE가 포함된 도구 결과가 없습니다.",
+"No tool results with CVE/CWE yet."
+],
+"kb.standards": [
+"기준과 출처",
+"Standards and sources"
+],
+"kb.learn.title": [
+"CVE, CWE, CVSS는 서로 다른 질문에 답합니다",
+"CVE, CWE and CVSS answer different questions"
+],
+"kb.learn.body": [
+"하나의 발견 사항을 세 가지 관점으로 봅니다.",
+"Three lenses on one finding."
+],
+"kb.learn.p1": [
+"CVE: 정확히 '어떤 제품의 어떤 결함'인가?",
+"CVE: exactly which product flaw?"
+],
+"kb.learn.p2": [
+"CWE: 어떤 '종류'의 실수인가? (원인과 조치 방법이 같은 묶음)",
+"CWE: what kind of mistake? (same cause, same fix)"
+],
+"kb.learn.p3": [
+"CVSS: 기술적으로 얼마나 심각한가?",
+"CVSS: how severe, technically?"
+],
+"kb.learn.cvss": [
+"CVSS 점수 ≠ 우리 조직의 위험. 자산 중요도, 노출 범위, 보완 통제, 실제 악용 여부를 함께 판단하세요.",
+"CVSS ≠ your risk. Weigh asset value, exposure, compensating controls and real-world exploitation."
+],
+"crypto.desc": [
+"해시·Salt·인증서·파일 무결성을 직접 계산해 보며 인증과 암호의 원리를 배웁니다. 결과는 KSC 서버가 로컬에서 계산하며 저장하지 않습니다.",
+"Learn authentication and cryptography by computing hashes, salts, certificates and file integrity yourself. Everything is computed locally by the KSC server and nothing is stored."
+],
+"crypto.local_only": [
+"실습에는 실제 비밀번호를 입력하지 마세요. KSC는 인증 정보를 수집하거나 다른 시스템에 시도하는 기능을 제공하지 않습니다.",
+"Do not type real passwords here. KSC never collects credentials or tries them against other systems."
+],
+"crypto.hash.title": [
+"해시와 Salt 실습",
+"Hash & salt lab"
+],
+"crypto.hash.desc": [
+"같은 입력은 항상 같은 해시, Salt가 다르면 같은 비밀번호도 다른 값이 되는 것을 확인합니다.",
+"See that the same input always gives the same hash, and that different salts make the same password look different."
+],
+"crypto.hash.input": [
+"입력 문자열",
+"Input text"
+],
+"crypto.compute": [
+"계산",
+"Compute"
+],
+"crypto.same_cmd": [
+"같은 결과를 내는 명령어",
+"Equivalent command"
+],
+"crypto.salt.title": [
+"같은 입력, 서로 다른 Salt (scrypt)",
+"Same input, different salts (scrypt)"
+],
+"crypto.salt.help": [
+"Salt 없는 SHA-256은 같은 비밀번호면 모든 사용자에게 같은 값이라, 한 번 계산한 표로 한꺼번에 찾을 수 있습니다. Salt를 섞고 scrypt처럼 일부러 느린 함수를 쓰면 사용자마다 따로, 느리게 계산해야 합니다. KSC 관리자 비밀번호도 이 방식(scrypt)으로 저장됩니다.",
+"Unsalted SHA-256 gives every user with the same password the same value, so one precomputed table finds them all. A salt plus a deliberately slow function like scrypt forces separate, slow work per user. KSC stores its admin password this way (scrypt)."
+],
+"crypto.file.title": [
+"파일 무결성·형식 확인",
+"File integrity & type"
+],
+"crypto.file.desc": [
+"파일의 SHA-256과 매직 넘버 기반 실제 형식(file 명령)을 확인합니다. 최대 100MB, 저장하지 않습니다.",
+"Compute a file's SHA-256 and its real type from magic numbers (the file command). Up to 100 MB, not stored."
+],
+"crypto.file.input": [
+"파일 선택",
+"Choose a file"
+],
+"crypto.file.name": [
+"파일명",
+"Name"
+],
+"crypto.file.size": [
+"크기(바이트)",
+"Size (bytes)"
+],
+"crypto.file.first": [
+"첫 16바이트",
+"First 16 bytes"
+],
+"crypto.file.help": [
+"확장자는 이름일 뿐입니다. 첫 바이트(매직 넘버)가 실제 형식을 알려 줍니다. 해시는 배포 파일 검증과 증거 보존에 씁니다 — 1비트만 달라져도 전혀 다른 값이 됩니다.",
+"An extension is just a name; the first bytes (magic number) reveal the real format. Hashes verify downloads and preserve evidence — one changed bit yields a completely different value."
+],
+"crypto.cert.title": [
+"인증서 해석 (openssl)",
+"Certificate decoding (openssl)"
+],
+"crypto.cert.desc": [
+"PEM 인증서를 붙여 넣으면 openssl x509로 주체, 발급자, 유효 기간, 지문, SAN을 보여 줍니다.",
+"Paste a PEM certificate to see subject, issuer, validity, fingerprint and SAN via openssl x509."
+],
+"crypto.cert.decode": [
+"해석",
+"Decode"
+],
+"crypto.cert.help": [
+"브라우저는 발급자 체인이 신뢰된 CA로 이어지는지, 지금이 notBefore~notAfter 사이인지, 접속한 이름이 SAN에 있는지 확인합니다. 자체 서명이면 subject와 issuer가 같습니다.",
+"Browsers check the issuer chain reaches a trusted CA, that now is between notBefore and notAfter, and that the hostname is in the SAN. Self-signed certs have identical subject and issuer."
+],
+"crypto.learn.title": [
+"인증과 암호, 무엇부터?",
+"Auth & crypto: where to start"
+],
+"crypto.cards": [
+"관련 학습 카드",
+"Related lessons"
+],
+"err.file.too_large": [
+"파일이 너무 큽니다(최대 100MB).",
+"File too large (max 100 MB)."
+],
+"err.cert.not_pem": [
+"PEM 형식 인증서(-----BEGIN CERTIFICATE-----)를 붙여 넣으세요.",
+"Paste a PEM certificate (-----BEGIN CERTIFICATE-----)."
+]
+}

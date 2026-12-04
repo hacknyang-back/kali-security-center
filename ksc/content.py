@@ -25,3 +25,8 @@ def port_card(port: int) -> dict | None:
 
 def get(cid: str) -> dict | None:
     return cards().get(cid)
+
+
+@cache
+def kb() -> dict:
+    return json.loads((LEARN.parent / "kb.json").read_text("utf-8"))

@@ -94,3 +94,15 @@ def test_report_is_db_only(project):
     assert "rep.fact" in md
     assert len(list(csv.reader(io.StringIO(reports.to_csv(d))))) == len(d["findings"]) + 1
     assert json.loads(reports.to_json(d))["project"]["id"] == project
+
+
+def test_learning_content_links_resolve():
+    """Every kb_id a rule can produce, every tool's learn card and every 'related' link must exist."""
+    from ksc import content, tools
+    ids = set(content.cards())
+    need = {kb for _, kb, _ in findings.RULES.values() if kb} | {"vuln-outdated-version", "vuln-dir-listing"}
+    need |= {t["learn"] for t in tools.registry() if t.get("learn")}
+    need |= {r for c in content.cards().values() for r in c.get("related", [])}
+    assert need <= ids, sorted(need - ids)
+    vulns = [c for c in content.cards().values() if c["type"] == "vuln"]
+    assert len(vulns) >= 10 and all(set(c["steps"]) == {"discovery", "evidence", "understanding", "risk", "remediation", "verification"} for c in vulns)

@@ -1,5 +1,6 @@
 import os
 import time
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -28,7 +29,7 @@ def test_csrf_required(client):
 
 def test_pages_render(client):
     for p in ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/nmap", "/learn", "/learn/port-ssh",
-              "/learn/tool-nmap", "/settings", "/about", "/vulns", "/web", "/remediation", "/reports", "/account/password"]:
+              "/learn/tool-nmap", "/settings", "/about", "/vulns", "/web", "/remediation", "/reports", "/kb", "/crypto", "/learn/vuln-sqli", "/learn/tool-c-grade", "/learn/concept-pubkey", "/account/password"]:
         for lang in ("ko", "en"):
             client.cookies.set("lang", lang)
             r = client.get(p)
@@ -80,3 +81,16 @@ def test_plain_html_form_with_csrf_field(client):
         assert r.status_code == 303 and "/projects/" in r.headers["location"]
     finally:
         client.headers["X-CSRF-Token"] = tok
+
+
+def test_crypto_labs(client):
+    import hashlib
+    r = client.post("/api/crypto/hash", json={"text": "password1"}).json()
+    assert r["sha256"] == r["sha256_tool"] == hashlib.sha256(b"password1").hexdigest()  # hashlib == real sha256sum
+    assert r["scrypt"][0]["hash"] != r["scrypt"][1]["hash"]  # different salts, different results
+    r = client.post("/api/crypto/file", files={"f": ("x.pdf", b"%PDF-1.4\n%test\n")}).json()
+    assert r["sha256"] == hashlib.sha256(b"%PDF-1.4\n%test\n").hexdigest() and "PDF" in r["magic"]
+    assert client.post("/api/crypto/cert", json={"pem": "hello"}).status_code == 400
+    pem = (Path(__file__).parent / "fixtures" / "cert.pem").read_text()
+    out = client.post("/api/crypto/cert", json={"pem": pem}).json()["out"]
+    assert "subject=" in out and "notAfter=" in out
