@@ -1,0 +1,573 @@
+"""KSC web application (FastAPI + Jinja2, server-rendered)."""
+import json
+import os
+import time
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from . import VERSION, auth, content, db, i18n, nmap, runner, scope, tools
+
+BASE = Path(__file__).parent
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+tpl = Jinja2Templates(directory=BASE / "templates")
+tpl.env.filters["fromjson"] = json.loads
+runner.PARSERS["nmap"] = nmap.parse_job
+
+SEVERITIES = ["critical", "high", "medium", "low", "info"]
+# (path, key, icon, milestone-if-not-ready). Unready areas stay visible as "coming (Mx)".
+NAV = [
+    ("overview", [("/", "nav.dashboard", "gauge", None), ("/projects", "nav.projects", "folder", None),
+                  ("/assets", "nav.assets", "server", None)]),
+    ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", "M2"),
+                ("/web", "nav.web", "globe", "M2"), ("/system", "nav.system", "terminal", "M4"),
+                ("/ad", "nav.ad", "sitemap", "M4"), ("/traffic", "nav.traffic", "activity", "M4"),
+                ("/crypto", "nav.crypto", "key", "M3"), ("/wireless", "nav.wireless", "wifi", "M4"),
+                ("/threat", "nav.threat", "alert", "M4"), ("/container", "nav.container", "box", "M4"),
+                ("/forensics", "nav.forensics", "search", "M4")]),
+    ("respond", [("/remediation", "nav.remediation", "wrench", "M2"), ("/reports", "nav.reports", "file", "M2")]),
+    ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", "M3"),
+                   ("/tools", "nav.tools", "toolbox", None)]),
+    ("system", [("/jobs", "nav.jobs", "history", None), ("/settings", "nav.settings", "settings", None),
+                ("/about", "nav.about", "info", None)]),
+]
+PLACEHOLDERS = {p: (k, i, m) for _, items in NAV for p, k, i, m in items if m}
+PUBLIC = ("/login", "/static/", "/favicon.ico")
+
+
+# ---------- helpers ----------
+def prefs(req: Request):
+    lang = req.cookies.get("lang", "ko")
+    return {"lang": lang if lang in ("ko", "en") else "ko",
+            "theme": "light" if req.cookies.get("theme") == "light" else "dark",
+            "mode": "pro" if req.cookies.get("mode") == "pro" else "learn"}
+
+
+def current_project(req: Request):
+    pid = req.cookies.get("project")
+    p = db.one("SELECT * FROM projects WHERE id=?", int(pid)) if pid and pid.isdigit() else None
+    return p or db.one("SELECT * FROM projects ORDER BY id DESC LIMIT 1")
+
+
+def fmt_ts(ts):
+    return datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S") if ts else "-"
+
+
+def fmt_dur(a, b):
+    if not a:
+        return "-"
+    s = int((b or time.time()) - a)
+    return f"{s // 60}m {s % 60}s" if s >= 60 else f"{s}s"
+
+
+def page(req: Request, name: str, **ctx):
+    p = prefs(req)
+    lang = p["lang"]
+    ctx.update(p, request=req, sess=req.state.sess, version=VERSION, nav=NAV,
+               t=lambda k, **kw: i18n.t(lang, k, **kw), L=lambda o: i18n.L(o, lang),
+               untranslated=lambda o: i18n.missing(o, lang),
+               project=current_project(req), projects=db.q("SELECT id,name FROM projects ORDER BY id DESC"),
+               path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, severities=SEVERITIES,
+               port_card=content.port_card, card=content.get)
+    return tpl.TemplateResponse(req, name, ctx)
+
+
+def err(req, key, code=400):
+    lang = prefs(req)["lang"]
+    return JSONResponse({"error": key, "message": i18n.t(lang, "err." + key)}, status_code=code)
+
+
+def back(req: Request, default="/", **params):
+    ref = req.headers.get("referer", default)
+    u = urlsplit(ref)
+    target = u.path or default
+    if params:
+        target += "?" + "&".join(f"{k}={v}" for k, v in params.items())
+    return RedirectResponse(target, status_code=303)
+
+
+# ---------- auth & CSRF middleware ----------
+@app.middleware("http")
+async def guard(req: Request, call_next):
+    req.state.sess = None
+    path = req.url.path
+    if path.startswith(PUBLIC):
+        if req.method == "POST" and not _same_origin(req):
+            return Response("forbidden origin", status_code=403)
+        return await call_next(req)
+    sess = auth.session(req.cookies.get("ksc_session"))
+    if not sess:
+        if path.startswith("/api/"):
+            return JSONResponse({"error": "auth"}, status_code=401)
+        return RedirectResponse("/login", status_code=303)
+    req.state.sess = sess
+    if req.method not in ("GET", "HEAD"):
+        token = req.headers.get("x-csrf-token")
+        if token is None and req.headers.get("content-type", "").startswith(("application/x-www-form-urlencoded", "multipart/")):
+            token = (await req.form()).get("csrf")
+        if not _same_origin(req) or token != sess["csrf"]:
+            return Response("CSRF check failed", status_code=403)
+    if sess["must_change"] and path not in ("/account/password", "/logout") and req.method == "GET":
+        return RedirectResponse("/account/password", status_code=303)
+    resp = await call_next(req)
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "same-origin"
+    resp.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"
+    return resp
+
+
+def _same_origin(req: Request) -> bool:
+    origin = req.headers.get("origin") or req.headers.get("referer")
+    if not origin:
+        return True  # non-browser clients; CSRF token still required for state changes
+    return urlsplit(origin).netloc == req.headers.get("host")
+
+
+# ---------- login ----------
+@app.get("/login", response_class=HTMLResponse)
+def login_page(req: Request, e: str = ""):
+    p = prefs(req)
+    return tpl.TemplateResponse(req, "login.html", {**p, "version": VERSION, "error": e,
+                                                    "t": lambda k, **kw: i18n.t(p["lang"], k, **kw)})
+
+
+@app.post("/login")
+def login(req: Request, username: str = Form(...), password: str = Form(...)):
+    ip = req.client.host if req.client else "?"
+    if auth.rate_limited(ip):
+        return RedirectResponse("/login?e=rate", status_code=303)
+    token = auth.login(username, password, ip)
+    if not token:
+        return RedirectResponse("/login?e=bad", status_code=303)
+    r = RedirectResponse("/", status_code=303)
+    r.set_cookie("ksc_session", token, httponly=True, samesite="strict", max_age=auth.SESSION_TTL)
+    return r
+
+
+@app.post("/logout")
+def logout(req: Request):
+    auth.logout(req.state.sess["token"])
+    r = RedirectResponse("/login", status_code=303)
+    r.delete_cookie("ksc_session")
+    return r
+
+
+@app.get("/account/password", response_class=HTMLResponse)
+def pw_page(req: Request, e: str = "", ok: str = ""):
+    return page(req, "password.html", error=e, ok=ok)
+
+
+@app.post("/account/password")
+def pw_change(req: Request, current: str = Form(...), new: str = Form(...), confirm: str = Form(...)):
+    u = db.one("SELECT * FROM users WHERE id=?", req.state.sess["user_id"])
+    if not auth.verify_pw(current, u["pw_hash"]):
+        return RedirectResponse("/account/password?e=current", status_code=303)
+    if new != confirm:
+        return RedirectResponse("/account/password?e=mismatch", status_code=303)
+    if len(new) < 10 or new == current:
+        return RedirectResponse("/account/password?e=weak", status_code=303)
+    auth.change_password(u["id"], new)
+    db.audit(u["username"], "password_changed")
+    return RedirectResponse("/account/password?ok=1", status_code=303)
+
+
+# ---------- dashboard ----------
+def stats(pid):
+    if not pid:
+        return None
+    s = {"assets": db.one("SELECT COUNT(*) n FROM assets WHERE project_id=? AND is_sample=0", pid)["n"],
+         "services": db.one("""SELECT COUNT(*) n FROM services s JOIN assets a ON a.id=s.asset_id
+                               WHERE a.project_id=? AND s.state='open' AND a.is_sample=0""", pid)["n"],
+         "findings": db.one("SELECT COUNT(*) n FROM findings WHERE project_id=? AND is_sample=0 AND status!='false_positive'", pid)["n"],
+         "jobs_running": db.one("SELECT COUNT(*) n FROM jobs WHERE project_id=? AND status IN ('queued','running')", pid)["n"],
+         "jobs_total": db.one("SELECT COUNT(*) n FROM jobs WHERE project_id=?", pid)["n"],
+         "scope": db.one("SELECT COUNT(*) n FROM scope WHERE project_id=? AND exclude=0", pid)["n"]}
+    sev = {r["severity"]: r["n"] for r in db.q("""SELECT severity, COUNT(*) n FROM findings WHERE project_id=?
+               AND is_sample=0 AND status!='false_positive' GROUP BY severity""", pid)}
+    s["sev"] = [(k, sev.get(k, 0)) for k in SEVERITIES]
+    st = {r["status"]: r["n"] for r in db.q("SELECT status, COUNT(*) n FROM findings WHERE project_id=? AND is_sample=0 GROUP BY status", pid)}
+    s["remed"] = st
+    return s
+
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard(req: Request):
+    p = current_project(req)
+    pid = p["id"] if p else None
+    assets = db.q("""SELECT a.*, (SELECT COUNT(*) FROM services s WHERE s.asset_id=a.id AND s.state='open') open_ports,
+                     (SELECT COUNT(*) FROM findings f WHERE f.asset_id=a.id AND f.status NOT IN ('false_positive','resolved','reverified')) findings
+                     FROM assets a WHERE a.project_id=? AND a.is_sample=0 ORDER BY a.ip""", pid) if pid else []
+    for a in assets:
+        a["ports"] = db.q("SELECT port, proto, name FROM services WHERE asset_id=? AND state='open' ORDER BY port", a["id"])
+    top_ports = db.q("""SELECT s.port, s.proto, MAX(s.name) name, COUNT(*) n FROM services s JOIN assets a ON a.id=s.asset_id
+                        WHERE a.project_id=? AND s.state='open' AND a.is_sample=0 GROUP BY s.port, s.proto ORDER BY n DESC, s.port LIMIT 8""", pid) if pid else []
+    jobs = db.q("SELECT * FROM jobs WHERE project_id=? ORDER BY id DESC LIMIT 6", pid) if pid else []
+    findings = db.q("""SELECT * FROM findings WHERE project_id=? AND is_sample=0 AND status!='false_positive'
+                       ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, last_seen DESC LIMIT 6""", pid) if pid else []
+    det = tools.detect()
+    reg = tools.registry()
+    toolsum = {g: (sum(1 for t in reg if t["grade"] == g and det[t["id"]]["installed"]), sum(1 for t in reg if t["grade"] == g)) for g in "ABC"}
+    return page(req, "dashboard.html", s=stats(pid), assets=assets, top_ports=top_ports, jobs=jobs,
+                findings=findings, toolsum=toolsum, topo=topology(assets))
+
+
+def topology(assets):
+    """Scanner-centric layout: KSC in the middle, discovered hosts on rings grouped by /24."""
+    import ipaddress
+    import math
+    nodes, n = [], len(assets)
+    for i, a in enumerate(sorted(assets, key=lambda a: ipaddress.ip_address(a["ip"]))):
+        ring = 0 if n <= 12 else i % 2
+        ang = 2 * math.pi * i / max(n, 1) - math.pi / 2
+        r = 120 if ring == 0 else 75
+        nodes.append({**a, "x": round(400 + r * 2.4 * math.cos(ang)), "y": round(160 + r * math.sin(ang))})
+    return nodes
+
+
+# ---------- projects & scope ----------
+@app.get("/projects", response_class=HTMLResponse)
+def projects(req: Request):
+    rows = db.q("""SELECT p.*, (SELECT COUNT(*) FROM scope s WHERE s.project_id=p.id AND s.exclude=0) scope_n,
+                   (SELECT COUNT(*) FROM assets a WHERE a.project_id=p.id) assets_n,
+                   (SELECT COUNT(*) FROM jobs j WHERE j.project_id=p.id) jobs_n,
+                   (SELECT COUNT(*) FROM findings f WHERE f.project_id=p.id AND f.status!='false_positive') findings_n
+                   FROM projects p ORDER BY p.id DESC""")
+    return page(req, "projects.html", rows=rows)
+
+
+@app.post("/projects")
+def project_create(req: Request, name: str = Form(...), purpose: str = Form(""), description: str = Form("")):
+    name = name.strip()[:100]
+    if not name:
+        return RedirectResponse("/projects", status_code=303)
+    pid = db.run("INSERT INTO projects(name,purpose,description,created) VALUES(?,?,?,?)",
+                 name, purpose[:300], description[:2000], time.time())
+    db.audit(req.state.sess["username"], "project_create", name)
+    r = RedirectResponse(f"/projects/{pid}", status_code=303)
+    r.set_cookie("project", str(pid), samesite="strict")
+    return r
+
+
+@app.get("/projects/{pid}", response_class=HTMLResponse)
+def project_detail(req: Request, pid: int, e: str = "", v: str = ""):
+    p = db.one("SELECT * FROM projects WHERE id=?", pid)
+    if not p:
+        return RedirectResponse("/projects", status_code=303)
+    sc = db.q("SELECT * FROM scope WHERE project_id=? ORDER BY exclude, id", pid)
+    for s in sc:
+        s["pinned"] = json.loads(s["pinned"] or "[]")
+    jobs = db.q("SELECT * FROM jobs WHERE project_id=? ORDER BY id DESC LIMIT 10", pid)
+    r = page(req, "project.html", p=p, scope=sc, jobs=jobs, s=stats(pid), error=e, errval=v)
+    r.set_cookie("project", str(pid), samesite="strict")
+    return r
+
+
+@app.post("/projects/{pid}/edit")
+def project_edit(req: Request, pid: int, name: str = Form(...), purpose: str = Form(""),
+                 description: str = Form(""), status: str = Form("active")):
+    status = status if status in ("active", "completed", "archived") else "active"
+    db.run("UPDATE projects SET name=?, purpose=?, description=?, status=? WHERE id=?",
+           name.strip()[:100] or "project", purpose[:300], description[:2000], status, pid)
+    return RedirectResponse(f"/projects/{pid}", status_code=303)
+
+
+@app.post("/projects/{pid}/delete")
+def project_delete(req: Request, pid: int, confirm: str = Form("")):
+    p = db.one("SELECT * FROM projects WHERE id=?", pid)
+    if p and confirm == p["name"]:
+        db.run("DELETE FROM projects WHERE id=?", pid)
+        db.audit(req.state.sess["username"], "project_delete", p["name"])
+        r = RedirectResponse("/projects", status_code=303)
+        r.delete_cookie("project")
+        return r
+    return RedirectResponse(f"/projects/{pid}?e=confirm", status_code=303)
+
+
+@app.post("/projects/{pid}/scope")
+def scope_add(req: Request, pid: int, value: str = Form(...), exclude: str = Form(""),
+              public_ack: str = Form(""), note: str = Form("")):
+    try:
+        scope.add_entry(pid, value, exclude=bool(exclude), public_ack=bool(public_ack), note=note)
+        db.audit(req.state.sess["username"], "scope_add", f"project={pid} {'exclude ' if exclude else ''}{value[:100]}")
+    except scope.ScopeError as e:
+        from urllib.parse import quote
+        return RedirectResponse(f"/projects/{pid}?e={e}&v={quote(value[:100])}#scope", status_code=303)
+    return RedirectResponse(f"/projects/{pid}#scope", status_code=303)
+
+
+@app.post("/projects/{pid}/scope/{sid}/delete")
+def scope_del(req: Request, pid: int, sid: int):
+    s = db.one("SELECT value FROM scope WHERE id=? AND project_id=?", sid, pid)
+    if s:
+        db.run("DELETE FROM scope WHERE id=?", sid)
+        db.audit(req.state.sess["username"], "scope_delete", f"project={pid} {s['value']}")
+    return RedirectResponse(f"/projects/{pid}#scope", status_code=303)
+
+
+@app.post("/api/scope/check")
+async def scope_check(req: Request):
+    body = await req.json()
+    p = current_project(req)
+    if not p:
+        return err(req, "no_project")
+    try:
+        t = scope.check(p["id"], str(body.get("target", "")), want=body.get("want", "host"))
+        return {"ok": True, "value": t.value, "ips": t.ips, "excludes": t.excludes}
+    except scope.ScopeError as e:
+        return err(req, f"scope.{e}")
+
+
+# ---------- assets ----------
+@app.get("/assets", response_class=HTMLResponse)
+def assets(req: Request, q: str = "", sort: str = "ip"):
+    p = current_project(req)
+    order = {"ip": "a.ip", "last": "a.last_seen DESC", "ports": "open_ports DESC", "risk": "findings DESC"}.get(sort, "a.ip")
+    rows = db.q(f"""SELECT a.*, (SELECT COUNT(*) FROM services s WHERE s.asset_id=a.id AND s.state='open') open_ports,
+                   (SELECT COUNT(*) FROM findings f WHERE f.asset_id=a.id AND f.status NOT IN ('false_positive','resolved','reverified')) findings,
+                   (SELECT GROUP_CONCAT(port, ', ') FROM (SELECT port FROM services s WHERE s.asset_id=a.id AND s.state='open' ORDER BY port)) portlist
+                   FROM assets a WHERE a.project_id=? AND (a.ip LIKE ? OR IFNULL(a.hostname,'') LIKE ? OR IFNULL(a.os,'') LIKE ?)
+                   ORDER BY {order}""", p["id"] if p else 0, f"%{q}%", f"%{q}%", f"%{q}%")
+    return page(req, "assets.html", rows=rows, q=q, sort=sort)
+
+
+@app.get("/assets/{aid}", response_class=HTMLResponse)
+def asset_detail(req: Request, aid: int):
+    a = db.one("SELECT * FROM assets WHERE id=?", aid)
+    if not a:
+        return RedirectResponse("/assets", status_code=303)
+    svcs = db.q("SELECT * FROM services WHERE asset_id=? ORDER BY proto, port", aid)
+    findings = db.q("SELECT * FROM findings WHERE asset_id=? ORDER BY last_seen DESC", aid)
+    jobs = db.q("SELECT * FROM jobs WHERE project_id=? AND (target=? OR target LIKE '%/%') ORDER BY id DESC LIMIT 10",
+                a["project_id"], a["ip"])
+    return page(req, "asset.html", a=a, svcs=svcs, findings=findings, jobs=jobs)
+
+
+# ---------- network discovery ----------
+@app.get("/discovery", response_class=HTMLResponse)
+def discovery(req: Request, target: str = ""):
+    p = current_project(req)
+    sc = db.q("SELECT * FROM scope WHERE project_id=? ORDER BY exclude, id", p["id"]) if p else []
+    jobs = db.q("SELECT * FROM jobs WHERE project_id=? AND tool='nmap' ORDER BY id DESC LIMIT 10", p["id"]) if p else []
+    return page(req, "discovery.html", scope=sc, jobs=jobs, target=target, raw=tools.nmap_raw_capable(),
+                installed=tools.installed("nmap"), nmap_tool=tools.get("nmap"), defaults=nmap.DEFAULTS)
+
+
+def _nmap_prepare(req, body):
+    p = current_project(req)
+    if not p:
+        raise scope.ScopeError("no_project")
+    t = scope.check(p["id"], str(body.get("target", "")))
+    argv, ex, opts = nmap.build(t, body.get("options") or {})
+    return p, t, argv, ex, opts
+
+
+@app.post("/api/nmap/preview")
+async def nmap_preview(req: Request):
+    body = await req.json()
+    lang = prefs(req)["lang"]
+    try:
+        p, t, argv, ex, opts = _nmap_prepare(req, body)
+    except scope.ScopeError as e:
+        return err(req, f"scope.{e}")
+    except nmap.OptionError as e:
+        return err(req, f"opt.{e}")
+    return {"argv": argv, "display": runner.display(argv), "target": t.value, "ips": t.ips,
+            "explain": [{"token": tok, "text": i18n.t(lang, "ex." + k)} for tok, k in ex]}
+
+
+@app.post("/api/nmap/run")
+async def nmap_run(req: Request):
+    body = await req.json()
+    try:
+        p, t, argv, ex, opts = _nmap_prepare(req, body)
+    except scope.ScopeError as e:
+        return err(req, f"scope.{e}")
+    except nmap.OptionError as e:
+        return err(req, f"opt.{e}")
+    if not tools.installed("nmap"):
+        return err(req, "tool_missing")
+    raw_input = str(body["target"])
+    # re-check scope (and re-resolve DNS) at exec time; the tool still only receives the verified value
+    def pre():
+        if scope.check(p["id"], raw_input).value != t.value:
+            raise scope.ScopeError("changed")
+    jid = runner.submit(p["id"], "nmap", "discovery", raw_input, argv, options=opts, pre=pre,
+                        helper="nmap (cap_net_raw)" if opts["scan"] == "sS" or opts["O"] else "")
+    db.audit(req.state.sess["username"], "job_submit", f"#{jid} nmap {t.value}")
+    return {"job": jid}
+
+
+# ---------- jobs / audit ----------
+@app.get("/jobs", response_class=HTMLResponse)
+def jobs(req: Request, status: str = "", tool: str = "", all: str = ""):
+    p = current_project(req)
+    sql, args = "SELECT j.*, p.name project_name FROM jobs j LEFT JOIN projects p ON p.id=j.project_id WHERE 1=1", []
+    if not all and p:
+        sql += " AND j.project_id=?"
+        args.append(p["id"])
+    if status:
+        sql += " AND j.status=?"
+        args.append(status)
+    if tool:
+        sql += " AND j.tool=?"
+        args.append(tool)
+    rows = db.q(sql + " ORDER BY j.id DESC LIMIT 300", *args)
+    audit = db.q("SELECT * FROM audit ORDER BY id DESC LIMIT 50")
+    return page(req, "jobs.html", rows=rows, status=status, tool=tool, all=all, audit=audit)
+
+
+@app.get("/jobs/{jid}", response_class=HTMLResponse)
+def job_detail(req: Request, jid: int, compare: int = 0):
+    j = db.one("SELECT j.*, p.name project_name FROM jobs j LEFT JOIN projects p ON p.id=j.project_id WHERE j.id=?", jid)
+    if not j:
+        return RedirectResponse("/jobs", status_code=303)
+    j["summary"] = json.loads(j["summary"]) if j["summary"] else None
+    j["argv"] = json.loads(j["argv"])
+    j["options"] = json.loads(j["options"] or "{}")
+    hosts, diff, others = [], None, []
+    if j["tool"] == "nmap" and j["out_dir"] and (Path(j["out_dir"]) / "nmap.xml").exists():
+        try:
+            hosts = nmap.parse_xml(Path(j["out_dir"]) / "nmap.xml")
+        except Exception:
+            hosts = []
+        others = db.q("SELECT id, target, finished FROM jobs WHERE project_id=? AND tool='nmap' AND status='success' AND id!=? ORDER BY id DESC LIMIT 20",
+                      j["project_id"], jid)
+        if compare:
+            o = db.one("SELECT summary FROM jobs WHERE id=? AND project_id=?", compare, j["project_id"])
+            if o and o["summary"]:
+                older, newer = (json.loads(o["summary"]), j["summary"]) if compare < jid else (j["summary"], json.loads(o["summary"]))
+                diff = nmap.diff(older, newer)
+    return page(req, "job.html", j=j, hosts=hosts, diff=diff, others=others, compare=compare,
+                nmap_tool=tools.get("nmap"))
+
+
+@app.get("/api/jobs/{jid}")
+def job_api(jid: int, offset: int = 0):
+    j = db.one("SELECT id,status,exit_code,started,finished,error,summary FROM jobs WHERE id=?", jid)
+    if not j:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    out, nxt = runner.tail(jid, max(0, offset))
+    j["summary"] = json.loads(j["summary"]) if j["summary"] else None
+    return {**j, "output": out, "offset": nxt, "elapsed": fmt_dur(j["started"], j["finished"])}
+
+
+@app.post("/api/jobs/{jid}/cancel")
+def job_cancel(req: Request, jid: int):
+    ok = runner.cancel(jid)
+    if ok:
+        db.audit(req.state.sess["username"], "job_cancel", f"#{jid}")
+    return {"ok": ok}
+
+
+# ---------- tools ----------
+@app.get("/tools", response_class=HTMLResponse)
+def tool_center(req: Request, q: str = "", grade: str = "", cat: str = "", inst: str = ""):
+    det = tools.detect()
+    rows = []
+    lang = prefs(req)["lang"]
+    for t in tools.registry():
+        t.update(det.get(t["id"], {}))
+        hay = (t["name"] + " " + i18n.L(t["purpose"], lang) + " " + t["cat"]).lower()
+        if q and q.lower() not in hay or grade and t["grade"] != grade or cat and t["cat"] != cat:
+            continue
+        if inst == "1" and not t["installed"] or inst == "0" and t["installed"]:
+            continue
+        t["install_cmd"] = tools.install_cmd(t)
+        rows.append(t)
+    cats = sorted({t["cat"] for t in tools.registry()})
+    return page(req, "tools.html", rows=rows, q=q, grade=grade, cat=cat, inst=inst, cats=cats)
+
+
+@app.post("/tools/redetect")
+def tools_redetect(req: Request):
+    tools.detect(force=True)
+    return back(req, "/tools")
+
+
+@app.get("/tools/{tid}", response_class=HTMLResponse)
+def tool_detail(req: Request, tid: str):
+    t = tools.get(tid)
+    if not t:
+        return RedirectResponse("/tools", status_code=303)
+    t["install_cmd"] = tools.install_cmd(t)
+    runs = db.q("SELECT * FROM jobs WHERE tool=? ORDER BY id DESC LIMIT 10", tid)
+    return page(req, "tool.html", tl=t, runs=runs, raw=tools.nmap_raw_capable() if tid == "nmap" else None)
+
+
+# ---------- learning ----------
+@app.get("/learn", response_class=HTMLResponse)
+def learn(req: Request, type: str = "", q: str = ""):
+    lang = prefs(req)["lang"]
+    cs = list(content.cards().values())
+    if type:
+        cs = [c for c in cs if c["type"] == type]
+    if q:
+        ql = q.lower()
+        cs = [c for c in cs if ql in json.dumps(c, ensure_ascii=False).lower()]
+    return page(req, "learn.html", cs=cs, type=type, q=q,
+                counts={k: len(content.by_type(k)) for k in ("concept", "port", "tool", "vuln")})
+
+
+@app.get("/learn/{cid}", response_class=HTMLResponse)
+def learn_card(req: Request, cid: str):
+    c = content.get(cid)
+    if not c:
+        return RedirectResponse("/learn", status_code=303)
+    p = current_project(req)
+    seen = []
+    if c["type"] == "port" and p:
+        seen = db.q("""SELECT a.id, a.ip, s.port, s.proto, s.product, s.version FROM services s JOIN assets a ON a.id=s.asset_id
+                       WHERE a.project_id=? AND s.state='open' AND s.port IN (%s)""" % ",".join("?" * len(c["ports"])),
+                    p["id"], *c["ports"])
+    tl = tools.get(c["tool"]) if c.get("tool") else None
+    return page(req, "card.html", c=c, seen=seen, tl=tl)
+
+
+# ---------- settings / about ----------
+@app.get("/settings", response_class=HTMLResponse)
+def settings_page(req: Request, ok: str = ""):
+    return page(req, "settings.html", lim=runner.limits(), data_dir=str(db.DATA_DIR), ok=ok,
+                bind=os.environ.get("KSC_BIND", "127.0.0.1"), port=os.environ.get("KSC_PORT", ""),
+                raw=tools.nmap_raw_capable(), uid=os.getuid())
+
+
+@app.post("/settings")
+def settings_save(req: Request, max_concurrent: int = Form(2), timeout_min: int = Form(30), max_output_mb: int = Form(50)):
+    db.set_setting("max_concurrent", max(1, min(max_concurrent, 8)))
+    db.set_setting("timeout_min", max(1, min(timeout_min, 240)))
+    db.set_setting("max_output_mb", max(1, min(max_output_mb, 500)))
+    db.audit(req.state.sess["username"], "settings", f"{max_concurrent}/{timeout_min}/{max_output_mb}")
+    return RedirectResponse("/settings?ok=1", status_code=303)
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about(req: Request):
+    return page(req, "about.html")
+
+
+@app.get("/api/version")
+def version():
+    return {"name": "Kali Security Center", "version": VERSION}
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return Response((BASE / "static/img/logo.svg").read_bytes(), media_type="image/svg+xml")
+
+
+# ---------- not-yet-built areas: visible, honest placeholders ----------
+@app.get("/{area}", response_class=HTMLResponse)
+def placeholder(req: Request, area: str):
+    key = "/" + area
+    if key not in PLACEHOLDERS:
+        return HTMLResponse("Not found", status_code=404)
+    k, icon, m = PLACEHOLDERS[key]
+    related = [c for c in content.cards().values() if area in c.get("areas", [])]
+    return page(req, "placeholder.html", area=area, key=k, icon=icon, milestone=m, related=related)

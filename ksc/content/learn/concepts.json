@@ -1,0 +1,84 @@
+[
+ {"id":"concept-tcp-udp","type":"concept","areas":["discovery","traffic"],"viz":"tcp","nyang":"learn",
+  "title":{"ko":"TCP와 UDP","en":"TCP and UDP"},
+  "summary":{"ko":"전송 계층의 두 프로토콜. 연결을 맺는 TCP와 연결 없이 보내는 UDP의 차이가 포트 스캔 결과 해석의 출발점입니다.","en":"The two transport protocols. Connection-oriented TCP versus connectionless UDP is where reading port scans begins."},
+  "sections":[
+   {"h":{"ko":"TCP: 연결 지향","en":"TCP: connection-oriented"},"body":{"ko":"3-way handshake(SYN → SYN/ACK → ACK)로 연결을 맺고, 순서 번호와 재전송으로 신뢰성을 보장합니다. SSH, HTTP, SMB 등 대부분의 서비스가 TCP를 씁니다.","en":"Opens a connection with the 3-way handshake (SYN → SYN/ACK → ACK) and guarantees delivery with sequence numbers and retransmission. SSH, HTTP, SMB and most services use TCP."}},
+   {"h":{"ko":"UDP: 비연결","en":"UDP: connectionless"},"body":{"ko":"연결 없이 데이터그램을 보냅니다. 빠르지만 도착을 보장하지 않습니다. DNS, SNMP, NTP가 대표적입니다. 열린 UDP 포트는 응답하지 않는 경우가 많아 스캔 결과가 open|filtered로 나오며, TCP보다 느리고 판단이 어렵습니다.","en":"Sends datagrams without a connection: fast but unreliable. DNS, SNMP and NTP are typical. Open UDP ports often stay silent, so scans report open|filtered and are slower and less certain than TCP."}},
+   {"h":{"ko":"포트 번호","en":"Port numbers"},"body":{"ko":"0~65535 범위이며 1023 이하는 잘 알려진 포트(well-known)입니다. 포트 번호는 관례일 뿐이므로 22번에서 SSH가 아닌 서비스가 동작할 수도 있습니다. 그래서 -sV로 실제 서비스를 확인합니다.","en":"Range 0-65535; ports up to 1023 are well-known. Port numbers are only convention — something other than SSH can run on 22 — which is why -sV checks the real service."}}],
+  "quiz":[{"q":{"ko":"Nmap -sT 스캔에서 SYN/ACK 응답을 받은 포트의 상태는?","en":"In an Nmap -sT scan, a port that replies SYN/ACK is…"},"choices":[{"ko":"open","en":"open"},{"ko":"closed","en":"closed"},{"ko":"filtered","en":"filtered"}],"answer":0,"explain":{"ko":"SYN/ACK는 듣고 있는 애플리케이션이 연결을 수락한다는 뜻입니다. closed는 RST, filtered는 무응답 또는 ICMP 오류입니다.","en":"SYN/ACK means a listening application accepts the connection. closed is RST; filtered is silence or an ICMP error."}},
+          {"q":{"ko":"UDP 스캔 결과가 open|filtered로 자주 나오는 이유는?","en":"Why do UDP scans often say open|filtered?"},"choices":[{"ko":"UDP는 암호화되어 있어서","en":"UDP is encrypted"},{"ko":"열린 UDP 포트도 응답하지 않는 경우가 많아서","en":"Open UDP ports often send no reply"},{"ko":"Nmap이 UDP를 지원하지 않아서","en":"Nmap does not support UDP"}],"answer":1,"explain":{"ko":"응답이 없으면 포트가 열려 있어 조용한 것인지, 방화벽이 막은 것인지 구분할 수 없습니다.","en":"Silence cannot tell an open-but-quiet port from a firewalled one."}}],
+  "related":["tool-nmap","concept-open-port","port-dns","port-snmp"],"refs":["https://www.rfc-editor.org/rfc/rfc9293","https://nmap.org/book/man-port-scanning-basics.html"]},
+
+ {"id":"concept-open-port","type":"concept","areas":["discovery","vulns"],"nyang":"detect",
+  "title":{"ko":"열린 포트는 취약점일까?","en":"Is an open port a vulnerability?"},
+  "summary":{"ko":"열린 포트는 노출 사실(attack surface)이지 그 자체로 취약점이 아닙니다. 필요성, 접근 범위, 버전·설정을 근거로 위험을 판단합니다.","en":"An open port is exposure (attack surface), not a vulnerability. Risk is judged from need, reachability, version and configuration."},
+  "sections":[
+   {"h":{"ko":"사실, 추정, 판단을 구분하기","en":"Separate fact, inference and judgement"},"body":{"ko":"사실: 445/tcp가 open (SYN/ACK 응답).\n추정: Samba 4.x로 보임 (배너 기반).\n판단: 외부망에서 접근 가능하고 SMB 서명이 꺼져 있다면 위험 — 이 판단에는 추가 근거가 필요합니다.","en":"Fact: 445/tcp is open (SYN/ACK reply).\nInference: looks like Samba 4.x (banner).\nJudgement: risky if reachable from outside with signing disabled — that judgement needs more evidence."}},
+   {"h":{"ko":"위험을 판단하는 질문","en":"Questions that decide risk"},"body":{"ko":"1) 이 서비스가 업무에 필요한가?\n2) 누가 접근할 수 있는가? (인터넷, 사내, 관리망)\n3) 인증이 있는가, 얼마나 강한가?\n4) 버전·설정에 알려진 문제가 있는가? (버전만으로 확정 금지)\n5) 통신이 암호화되는가?","en":"1) Is the service needed?\n2) Who can reach it? (internet, internal, management)\n3) Is there authentication, how strong?\n4) Known issues in version/config? (never confirm by version alone)\n5) Is traffic encrypted?"}},
+   {"h":{"ko":"버전 정보의 함정","en":"The version-string trap"},"body":{"ko":"Linux 배포판은 보안 패치를 백포트하므로 버전 번호가 오래돼 보여도 이미 패치된 경우가 많습니다(예: Debian의 OpenSSH 패키지). 그래서 KSC는 버전만 일치하는 결과를 '의심' 또는 '확인 필요'로 두고 확정하지 않습니다.","en":"Distributions backport fixes, so an old-looking version may already be patched (e.g. Debian's OpenSSH packages). KSC therefore keeps version-only matches as 'suspected' or 'needs review', never confirmed."}}],
+  "quiz":[{"q":{"ko":"OpenSSH 배너 버전이 오래된 것으로 보입니다. 가장 적절한 처리는?","en":"An OpenSSH banner looks old. What is the right call?"},"choices":[{"ko":"즉시 Critical 취약점으로 확정","en":"Confirm as critical immediately"},{"ko":"'확인 필요'로 두고 패키지 버전·백포트 여부를 확인","en":"Mark 'needs review' and check the package version and backports"},{"ko":"무시","en":"Ignore it"}],"answer":1,"explain":{"ko":"배포판 백포트 때문에 배너만으로는 패치 여부를 알 수 없습니다. 패키지 버전과 보안 공지를 함께 봅니다.","en":"Backports make the banner unreliable; check the package version and security advisories."}}],
+  "related":["concept-tcp-udp","tool-nmap"],"refs":["https://nmap.org/book/vscan.html"]},
+
+ {"id":"concept-plaintext","type":"concept","areas":["traffic","crypto"],"nyang":"detect",
+  "title":{"ko":"평문 통신과 암호화 통신","en":"Plaintext vs encrypted traffic"},
+  "summary":{"ko":"Telnet·FTP·HTTP처럼 평문 프로토콜은 같은 네트워크의 누구나 패킷을 캡처해 내용을 읽을 수 있습니다.","en":"With plaintext protocols like Telnet, FTP and HTTP, anyone capturing packets on the network can read the content."},
+  "sections":[
+   {"h":{"ko":"무엇이 보이나","en":"What can be seen"},"body":{"ko":"평문: 아이디, 비밀번호, 명령, 파일 내용, 쿠키가 그대로 보입니다.\n암호화(TLS/SSH): 출발지·목적지 IP와 포트, 패킷 크기와 시간, (TLS의 경우) SNI 호스트명 정도만 보입니다.","en":"Plaintext: usernames, passwords, commands, files and cookies are all visible.\nEncrypted (TLS/SSH): only source/destination IPs and ports, sizes, timing and (for TLS) the SNI hostname."}},
+   {"h":{"ko":"직접 확인하기","en":"See it yourself"},"body":{"ko":"승인된 실습망에서 캡처한 PCAP을 tshark로 열면 평문 프로토콜의 내용이 그대로 출력되는 것을 확인할 수 있습니다. (KSC 패킷 분석은 M4)","en":"Open a PCAP captured in your authorized lab with tshark and plaintext protocol content prints as-is. (KSC packet analysis: M4)"},"cmd":["tshark -r lab.pcap -Y telnet -T fields -e telnet.data"]}],
+  "related":["port-telnet","port-ftp","port-http","concept-tls"],"refs":["https://www.wireshark.org/docs/"]},
+
+ {"id":"concept-hash","type":"concept","areas":["crypto","forensics"],"nyang":"guard",
+  "title":{"ko":"해시와 Salt","en":"Hashes and salt"},
+  "summary":{"ko":"해시는 되돌릴 수 없는 고정 길이 요약값입니다. 무결성 확인과 비밀번호 저장에 쓰이며, 비밀번호에는 Salt와 느린 해시가 필요합니다.","en":"A hash is a one-way fixed-length digest used for integrity checks and password storage; passwords need salt and slow hashes."},
+  "sections":[
+   {"h":{"ko":"해시의 성질","en":"Properties"},"body":{"ko":"같은 입력은 항상 같은 출력, 1비트만 달라도 완전히 다른 출력, 출력으로 입력을 복원할 수 없음. 파일의 SHA-256을 비교하면 내용이 바뀌었는지 알 수 있습니다.","en":"Same input → same output; one changed bit → totally different output; the input cannot be recovered. Comparing SHA-256 values reveals whether a file changed."},"cmd":["echo -n hello | sha256sum","echo -n hellp | sha256sum"]},
+   {"h":{"ko":"해시 ≠ 암호화","en":"Hashing ≠ encryption"},"body":{"ko":"암호화는 키가 있으면 원문으로 되돌릴 수 있고(양방향), 해시는 되돌릴 수 없습니다(단방향). 그래서 비밀번호는 암호화가 아니라 해시로 저장합니다.","en":"Encryption is reversible with a key (two-way); hashing is not (one-way). That is why passwords are hashed, not encrypted."}},
+   {"h":{"ko":"Salt와 느린 해시","en":"Salt and slow hashes"},"body":{"ko":"Salt는 비밀번호마다 붙이는 무작위 값으로, 같은 비밀번호도 다른 해시가 되게 해 미리 계산한 표를 무력화합니다. SHA-256처럼 빠른 해시는 GPU로 초당 수십억 번 대입할 수 있으므로 비밀번호에는 scrypt, bcrypt, Argon2 같은 느린 해시를 씁니다. KSC 로그인도 scrypt를 사용합니다.","en":"A salt is random data per password so equal passwords hash differently, defeating precomputed tables. Fast hashes like SHA-256 allow billions of GPU guesses per second, so passwords use slow hashes such as scrypt, bcrypt or Argon2. KSC's own login uses scrypt."}}],
+  "quiz":[{"q":{"ko":"비밀번호 저장에 SHA-256 단독 사용이 부적절한 가장 큰 이유는?","en":"Main reason plain SHA-256 is wrong for passwords?"},"choices":[{"ko":"너무 느려서","en":"Too slow"},{"ko":"너무 빨라서 대입 공격에 유리하고 Salt가 없으면 같은 비밀번호가 같은 값이 되어서","en":"Too fast for brute force, and without salt equal passwords give equal hashes"},{"ko":"복호화가 가능해서","en":"It can be decrypted"}],"answer":1,"explain":{"ko":"해시는 복호화할 수 없지만, 빠른 해시는 추측 대입이 쉽습니다. Salt와 의도적으로 느린 함수가 필요합니다.","en":"Hashes cannot be decrypted, but fast ones make guessing cheap. Use salt and deliberately slow functions."}}],
+  "related":["concept-encryption","tool-sha256sum"],"refs":["https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"]},
+
+ {"id":"concept-encryption","type":"concept","areas":["crypto"],"nyang":"guard",
+  "title":{"ko":"대칭키와 공개키 암호","en":"Symmetric and public-key cryptography"},
+  "summary":{"ko":"대칭키는 같은 키로 암·복호화해 빠르고, 공개키는 키 쌍으로 안전한 키 교환과 서명을 가능하게 합니다. TLS·SSH는 둘을 함께 씁니다.","en":"Symmetric crypto uses one key and is fast; public-key crypto uses a key pair for key exchange and signatures. TLS and SSH combine both."},
+  "sections":[
+   {"h":{"ko":"대칭키 (AES, ChaCha20)","en":"Symmetric (AES, ChaCha20)"},"body":{"ko":"하나의 비밀키로 암호화와 복호화를 합니다. 빠르지만 키를 상대에게 안전하게 전달하는 문제가 있습니다.","en":"One secret key encrypts and decrypts. Fast, but the key must reach the other side safely."}},
+   {"h":{"ko":"공개키 (RSA, ECDSA, Ed25519)","en":"Public key (RSA, ECDSA, Ed25519)"},"body":{"ko":"공개키로 암호화한 것은 개인키로만 풀 수 있고, 개인키로 서명한 것은 공개키로 검증합니다. 개인키는 절대 공유하지 않습니다. SSH 키 로그인은 개인키로 서명해 신원을 증명하는 방식입니다.","en":"What the public key encrypts only the private key decrypts; what the private key signs the public key verifies. Never share the private key. SSH key login proves identity by signing with it."},"cmd":["ssh-keygen -t ed25519 -f ./lab_key -N ''","ssh-keygen -lf ./lab_key.pub"]},
+   {"h":{"ko":"실제 프로토콜에서","en":"In real protocols"},"body":{"ko":"TLS와 SSH는 공개키 방식으로 상대를 인증하고 세션 키를 합의한 뒤, 실제 데이터는 대칭키로 암호화합니다.","en":"TLS and SSH authenticate and agree a session key with public-key crypto, then encrypt data with symmetric crypto."}}],
+  "related":["concept-hash","concept-tls","port-ssh"],"refs":["https://www.openssh.com/manual.html"]},
+
+ {"id":"concept-dns","type":"concept","areas":["discovery"],"nyang":"learn",
+  "title":{"ko":"DNS 이름 해석","en":"How DNS resolution works"},
+  "summary":{"ko":"이름을 IP로 바꾸는 과정. 스캔 대상이 호스트명이라면 해석 결과가 바뀔 수 있다는 점이 보안상 중요합니다.","en":"Turning names into IPs. If a scan target is a hostname, the answer can change — which matters for security."},
+  "sections":[
+   {"h":{"ko":"해석 순서","en":"Resolution order"},"body":{"ko":"클라이언트 → 로컬 캐시·/etc/hosts → 재귀 리졸버 → 루트 서버 → TLD(.com) 서버 → 권한 있는 네임서버 → 응답이 캐시되어 TTL 동안 재사용.","en":"Client → local cache and /etc/hosts → recursive resolver → root → TLD (.com) → authoritative server → answer cached for its TTL."},"cmd":["dig +short example.com","dig +trace example.com"]},
+   {"h":{"ko":"KSC가 호스트명을 다루는 방식","en":"How KSC treats hostnames"},"body":{"ko":"DNS 응답은 언제든 바뀔 수 있으므로(DNS 재바인딩), KSC는 실행 직전에 다시 해석하고 모든 IP가 승인 범위 안인지 확인한 뒤, 도구에는 검증된 IP를 넘깁니다.","en":"DNS answers can change at any time (DNS rebinding), so KSC re-resolves right before execution, checks every IP against the scope and hands the tool the verified IP."}}],
+  "related":["port-dns","concept-tcp-udp"],"refs":["https://www.rfc-editor.org/rfc/rfc1034"]},
+
+ {"id":"concept-http","type":"concept","areas":["web"],"nyang":"learn",
+  "title":{"ko":"HTTP 요청과 응답","en":"HTTP requests and responses"},
+  "summary":{"ko":"웹은 요청(메서드, 경로, 헤더, 본문)과 응답(상태 코드, 헤더, 본문)의 반복입니다. 보안 설정의 상당 부분이 응답 헤더에 있습니다.","en":"The web is requests (method, path, headers, body) and responses (status, headers, body). Much of web security lives in response headers."},
+  "sections":[
+   {"h":{"ko":"구조","en":"Structure"},"body":{"ko":"요청: GET /login HTTP/1.1, Host, Cookie, User-Agent...\n응답: HTTP/1.1 200 OK, Content-Type, Set-Cookie, 보안 헤더(Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options...)","en":"Request: GET /login HTTP/1.1, Host, Cookie, User-Agent...\nResponse: HTTP/1.1 200 OK, Content-Type, Set-Cookie, security headers (Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options...)"},"cmd":["curl -sS -D - -o /dev/null http://127.0.0.1:8000/login"]},
+   {"h":{"ko":"상태 코드","en":"Status codes"},"body":{"ko":"2xx 성공, 3xx 리다이렉트(Location 헤더), 4xx 클라이언트 오류(401 인증 필요, 403 금지, 404 없음), 5xx 서버 오류. 5xx 오류 페이지에 스택 트레이스가 보이면 정보 노출입니다.","en":"2xx success, 3xx redirect (Location header), 4xx client error (401 auth, 403 forbidden, 404 missing), 5xx server error. Stack traces on 5xx pages are information disclosure."}}],
+  "related":["port-http","port-https","concept-tls"],"refs":["https://developer.mozilla.org/docs/Web/HTTP/Overview"]},
+
+ {"id":"concept-tls","type":"concept","areas":["web","crypto"],"nyang":"guard",
+  "title":{"ko":"TLS와 인증서","en":"TLS and certificates"},
+  "summary":{"ko":"TLS는 서버 인증서로 신원을 확인하고 암호화 채널을 만듭니다. 인증서 체인, 유효기간, 허용 버전이 점검 포인트입니다.","en":"TLS verifies the server through its certificate and builds an encrypted channel. Check the chain, validity period and allowed versions."},
+  "sections":[
+   {"h":{"ko":"핸드셰이크 요약","en":"Handshake in short"},"body":{"ko":"ClientHello(지원 버전·암호 스위트·SNI) → ServerHello + 인증서 → 키 교환 → 이후 대칭키로 암호화 통신. 클라이언트는 인증서가 신뢰할 수 있는 CA 체인에 연결되고, 호스트명이 일치하며, 유효기간 안인지 확인합니다.","en":"ClientHello (versions, cipher suites, SNI) → ServerHello + certificate → key exchange → symmetric encrypted traffic. The client checks the chain to a trusted CA, hostname match and validity dates."},"cmd":["openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -subject -issuer -dates"]},
+   {"h":{"ko":"흔한 설정 문제","en":"Common problems"},"body":{"ko":"TLS 1.0/1.1 허용, 약한 암호 스위트(RC4, 3DES), 만료되었거나 자체 서명된 인증서, 호스트명 불일치, HSTS 미적용.","en":"TLS 1.0/1.1 allowed, weak ciphers (RC4, 3DES), expired or self-signed certificates, hostname mismatch, no HSTS."}}],
+  "related":["port-https","concept-encryption","tool-sslscan"],"refs":["https://ssl-config.mozilla.org/"]},
+
+ {"id":"tool-nmap","type":"tool","tool":"nmap","areas":["discovery"],"viz":"tcp","nyang":"hack",
+  "title":{"ko":"Nmap 사용법과 결과 해석","en":"Using Nmap and reading its output"},
+  "summary":{"ko":"Nmap은 호스트 탐색 → 포트 스캔 → 서비스·버전 식별 → OS 추정 → NSE 스크립트 순서로 동작합니다. KSC는 이 중 비파괴 옵션만 허용합니다.","en":"Nmap runs host discovery → port scan → service/version detection → OS guess → NSE scripts. KSC allows only the non-destructive options."},
+  "sections":[
+   {"h":{"ko":"동작 순서","en":"How a scan proceeds"},"body":{"ko":"1) 호스트 탐색: ping, ARP(같은 서브넷) 등으로 살아있는 호스트 확인 (-Pn이면 생략)\n2) 포트 스캔: -sT/-sS로 포트 상태 판단\n3) 서비스 식별(-sV): 열린 포트에 프로브를 보내 응답을 nmap-service-probes와 대조\n4) OS 탐지(-O): TCP/IP 스택 특성 비교\n5) NSE(-sC): Lua 스크립트로 추가 정보 수집","en":"1) Host discovery: ping, ARP on the same subnet... (skipped with -Pn)\n2) Port scan: -sT/-sS decide port states\n3) Service detection (-sV): probes matched against nmap-service-probes\n4) OS detection (-O): TCP/IP stack traits\n5) NSE (-sC): Lua scripts gather more detail"}},
+   {"h":{"ko":"KSC가 제한하는 것과 이유","en":"What KSC restricts and why"},"body":{"ko":"타이밍은 -T3 이하(대상 부하 방지), NSE는 default 범주만(-sC; intrusive·exploit·dos 범주 미허용), 작업당 최대 /22 대역, 옵션은 허용 목록에서만 선택합니다. sudo nmap을 sudoers에 등록하지 않는 이유는 Nmap 스크립트로 root 셸을 얻을 수 있기 때문입니다.","en":"Timing -T3 or slower (protect targets), NSE default category only (-sC; no intrusive/exploit/dos), at most a /22 per job, options from an allow-list. KSC never puts 'sudo nmap' in sudoers because Nmap scripts can spawn a root shell."}},
+   {"h":{"ko":"XML 결과 직접 다루기","en":"Working with the XML yourself"},"body":{"ko":"KSC는 -oX 결과를 Python 표준 XML 파서로 읽어 host/address, ports/port/state, service 요소를 자산·서비스 테이블에 저장합니다. 같은 결과를 xmllint나 xsltproc으로 직접 확인할 수 있습니다.","en":"KSC reads the -oX output with Python's standard XML parser and stores host/address, ports/port/state and service elements as assets and services. Check the same file with xmllint or xsltproc."},"cmd":["xsltproc /usr/share/nmap/nmap.xsl scan.xml -o scan.html"]}],
+  "quiz":[{"q":{"ko":"권한 없이 실행할 수 있는 스캔 방식은?","en":"Which scan type works without privileges?"},"choices":[{"ko":"-sS","en":"-sS"},{"ko":"-sT","en":"-sT"},{"ko":"-O","en":"-O"}],"answer":1,"explain":{"ko":"-sT는 운영체제의 connect() 시스템 콜을 사용하므로 raw socket 권한이 필요 없습니다.","en":"-sT uses the OS connect() system call, so no raw-socket privilege is needed."}},
+          {"q":{"ko":"서비스 이름 옆 method=table은 무엇을 뜻하나?","en":"What does method=table next to a service mean?"},"choices":[{"ko":"프로브 응답으로 확인된 서비스","en":"Confirmed by probe reply"},{"ko":"포트 번호만으로 추정한 서비스","en":"Guessed from the port number only"},{"ko":"취약한 서비스","en":"A vulnerable service"}],"answer":1,"explain":{"ko":"-sV 없이 스캔하거나 프로브가 실패하면 nmap-services 표에서 포트 번호로 이름만 붙입니다.","en":"Without -sV or when probes fail, Nmap labels the port from the nmap-services table."}}],
+  "related":["concept-tcp-udp","concept-open-port","concept-dns"],"refs":["https://nmap.org/book/man.html","https://nmap.org/nsedoc/categories/default.html"]}
+]

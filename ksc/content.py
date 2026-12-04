@@ -1,0 +1,27 @@
+"""Local learning content (JSON files in content/learn). Add a card = add a JSON object, no code change."""
+import json
+from functools import cache
+from pathlib import Path
+
+LEARN = Path(__file__).parent / "content" / "learn"
+
+
+@cache
+def cards() -> dict:
+    out = {}
+    for f in sorted(LEARN.glob("*.json")):
+        for c in json.loads(f.read_text()):
+            out[c["id"]] = c
+    return out
+
+
+def by_type(kind: str) -> list[dict]:
+    return [c for c in cards().values() if c["type"] == kind]
+
+
+def port_card(port: int) -> dict | None:
+    return next((c for c in by_type("port") if port in c.get("ports", [])), None)
+
+
+def get(cid: str) -> dict | None:
+    return cards().get(cid)

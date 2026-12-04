@@ -1,0 +1,75 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ L(c.title) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><div class="crumb"><a href="/learn">{{ t('nav.learn') }}</a> {{ m.icon('chevron','sm') }} {{ t('ctype.' ~ c.type) }}</div>
+    <h1>{{ L(c.title) }}{{ m.tr_badge(c.title) }}</h1><p>{{ L(c.summary) }}</p></div>
+  <img src="/static/img/nyang-{{ c.nyang or 'learn' }}.svg" alt="" style="width:110px">
+</div>
+<div class="split">
+  <div>
+    {% if c.viz %}<section class="card">{% include '_viz_' ~ c.viz ~ '.html' %}</section>{% endif %}
+
+    {% if c.steps %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('steps92.title') }}</h2></div>
+      <div class="steps92">
+        {% for k in ['discovery','evidence','understanding','risk','remediation','verification'] if c.steps[k] %}
+        <section><h3><small>{{ loop.index }} · {{ k | upper }}</small> {{ t('steps92.' ~ k) }}</h3><p>{{ L(c.steps[k]) }}</p>
+          {% if c.cmds and c.cmds[k] %}{% for x in c.cmds[k] %}{{ m.cmd(x) }}{% endfor %}{% endif %}</section>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% for s in c.sections or [] %}
+    <section class="card">
+      <h2>{{ L(s.h) }}</h2>
+      <p style="white-space:pre-line">{{ L(s.body) }}</p>
+      {% for x in s.cmd or [] %}{{ m.cmd(x) }}{% endfor %}
+    </section>
+    {% endfor %}
+
+    {% if c.quiz %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('cap') }}<h2>{{ t('quiz') }}</h2></div>
+      {% for qz in c.quiz %}
+      <div class="quiz" data-answer="{{ qz.answer }}">
+        <b>Q{{ loop.index }}. {{ L(qz.q) }}</b>
+        {% for ch in qz.choices %}<button type="button" class="choice">{{ L(ch) }}</button>{% endfor %}
+        <p class="explain-ans">{{ L(qz.explain) }}</p>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+  <div>
+    {% if c.type == 'port' %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('server') }}<h3>{{ t('card.seen') }}</h3><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
+      {% if seen %}<ul style="padding-left:1.1rem;margin:0">{% for s in seen %}<li><a class="mono" href="/assets/{{ s.id }}">{{ s.ip }}</a> {{ s.port }}/{{ s.proto }} <span class="help">{{ s.product }} {{ s.version }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="help">{{ t('card.seen.none') }}</p>{% endif %}
+    </section>
+    {% endif %}
+    {% if tl %}
+    <section class="card"><div class="card-head">{{ m.icon('toolbox') }}<h3>{{ tl.name }}</h3>{{ m.grade(tl.grade) }}</div>
+      <p class="help">{{ L(tl.purpose) }}</p>
+      <dl class="kv"><dt>{{ t('tools.status') }}</dt><dd>{{ t('tools.installed') if tl.installed else t('tools.not_installed') }} <span class="mono help">{{ tl.version }}</span></dd></dl>
+      {% if tl.options %}<span class="label-tag">{{ t('tool.options') }}</span><ul class="explain">{% for o in tl.options %}<li><code>{{ o.flag }}</code><span>{{ L(o) }}</span></li>{% endfor %}</ul>{% endif %}
+      <div class="row" style="margin-top:.8rem"><a class="btn sm" href="/tools/{{ tl.id }}">{{ t('nav.tools') }} →</a>{% if tl.page and tl.grade == 'A' %}<a class="btn sm primary" href="{{ tl.page }}">{{ t('tool.open_page') }}</a>{% endif %}</div>
+    </section>
+    {% endif %}
+    {% if c.related %}
+    <section class="card"><div class="card-head"><h3>{{ t('card.related') }}</h3></div>
+      <ul style="padding-left:1.1rem;margin:0">{% for r in c.related %}{% set rc = card(r) %}{% if rc %}<li><a href="/learn/{{ r }}">{{ L(rc.title) }}</a></li>{% endif %}{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if c.refs %}
+    <section class="card"><div class="card-head"><h3>{{ t('card.refs') }}</h3></div>
+      <ul style="padding-left:1.1rem;margin:0;font-size:.84rem">{% for r in c.refs %}<li><a href="{{ r }}" target="_blank" rel="noopener noreferrer">{{ r }}</a></li>{% endfor %}</ul>
+      <p class="help" style="margin-top:.5rem">{{ t('card.refs.note') }}</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

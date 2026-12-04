@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.settings') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><h1>{{ t('nav.settings') }}</h1></div></div>
+{% if ok %}<div class="alert ok">{{ m.icon('check') }}<span>{{ t('saved') }}</span></div>{% endif %}
+<div class="split">
+  <div>
+    <section class="card">
+      <div class="card-head">{{ m.icon('settings') }}<h2>{{ t('set.display') }}</h2></div>
+      <dl class="kv">
+        <dt>{{ t('language') }}</dt><dd><div class="seg"><button data-pref="lang" data-value="ko" aria-pressed="{{ 'true' if lang == 'ko' else 'false' }}">한국어</button><button data-pref="lang" data-value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">English</button></div></dd>
+        <dt>{{ t('theme') }}</dt><dd><div class="seg"><button data-pref="theme" data-value="dark" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">Dark</button><button data-pref="theme" data-value="light" aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">Light</button></div></dd>
+        <dt>{{ t('mode') }}</dt><dd><div class="seg"><button data-pref="mode" data-value="learn" aria-pressed="{{ 'true' if mode == 'learn' else 'false' }}">{{ t('mode.learn') }}</button><button data-pref="mode" data-value="pro" aria-pressed="{{ 'true' if mode == 'pro' else 'false' }}">{{ t('mode.pro') }}</button></div><div class="help">{{ t('learning_mode_desc') }}</div></dd>
+      </dl>
+    </section>
+    <form class="card" method="post" action="/settings">
+      <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+      <div class="card-head">{{ m.icon('shield') }}<h2>{{ t('set.limits') }}</h2></div>
+      <div class="grid g3">
+        <div class="field"><label for="mc">{{ t('set.max_concurrent') }}</label><input id="mc" type="number" name="max_concurrent" min="1" max="8" value="{{ lim.max_concurrent }}"></div>
+        <div class="field"><label for="to">{{ t('set.timeout') }}</label><input id="to" type="number" name="timeout_min" min="1" max="240" value="{{ lim.timeout_min }}"></div>
+        <div class="field"><label for="mo">{{ t('set.max_output') }}</label><input id="mo" type="number" name="max_output_mb" min="1" max="500" value="{{ lim.max_output_mb }}"></div>
+      </div>
+      <p class="help">{{ t('set.limits.help') }}</p>
+      <button class="btn primary">{{ t('save') }}</button>
+    </form>
+    <section class="card">
+      <div class="card-head">{{ m.icon('server') }}<h2>{{ t('set.runtime') }}</h2></div>
+      <dl class="kv">
+        <dt>{{ t('set.bind') }}</dt><dd class="mono">{{ bind }}:{{ port }} {% if bind == '0.0.0.0' %}<span class="badge st-failed">{{ t('set.lan_exposed') }}</span>{% else %}<span class="badge ok">{{ t('set.local_only') }}</span>{% endif %}</dd>
+        <dt>{{ t('set.uid') }}</dt><dd class="mono">uid={{ uid }} {% if uid == 0 %}<span class="badge st-failed">root</span>{% else %}<span class="badge ok">{{ t('set.non_root') }}</span>{% endif %}</dd>
+        <dt>{{ t('set.data_dir') }}</dt><dd class="mono">{{ data_dir }}</dd>
+        <dt>nmap raw socket</dt><dd>{{ t('yes') if raw else t('no') }}</dd>
+        <dt>{{ t('account') }}</dt><dd>{{ sess.username }} · <a href="/account/password">{{ t('pw.title') }}</a></dd>
+      </dl>
+      <p class="help">{{ t('set.bind.help') }}</p>
+      {{ m.cmd('KSC_BIND=0.0.0.0 ./run.sh') }}
+    </section>
+  </div>
+  {% call m.learn_panel(t('set.learn.title'), 'guard') %}<p>{{ t('set.learn.body') }}</p><ul>{% for k in ['1','2','3'] %}<li>{{ t('set.learn.p' ~ k) }}</li>{% endfor %}</ul>{% endcall %}
+</div>
+{% endblock %}

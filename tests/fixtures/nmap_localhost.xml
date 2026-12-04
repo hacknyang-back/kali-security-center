@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.991 scan initiated Sat Dec  5 04:16:08 2026 as: /usr/lib/nmap/nmap -&#45;privileged -sT -sV -p 22 -oX tests/fixtures/nmap_localhost.xml 127.0.0.1 -->
+<nmaprun scanner="nmap" args="/usr/lib/nmap/nmap -&#45;privileged -sT -sV -p 22 -oX tests/fixtures/nmap_localhost.xml 127.0.0.1" start="1796411768" startstr="Sat Dec  5 04:16:08 2026" version="7.991" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="1" services="22"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1796411768" endtime="1796411768"><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ssh" product="OpenSSH" version="10.6p2 Debian 1" extrainfo="protocol 2.0" ostype="Linux" method="probed" conf="10"><cpe>cpe:/a:openbsd:openssh:10.6p2</cpe><cpe>cpe:/o:linux:linux_kernel</cpe></service></port>
+</ports>
+<times srtt="40" rttvar="5000" to="100000"/>
+</host>
+<runstats><finished time="1796411768" timestr="Sat Dec  5 04:16:08 2026" summary="Nmap done at Sat Dec  5 04:16:08 2026; 1 IP address (1 host up) scanned in 0.23 seconds" elapsed="0.23" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

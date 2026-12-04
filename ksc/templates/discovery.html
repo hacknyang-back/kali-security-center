@@ -1,0 +1,81 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.discovery') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><div class="crumb">{{ m.icon('radar','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.discovery') }}</h1><p>{{ t('disc.desc') }}</p></div>
+  <a class="btn" href="/tools/nmap">{{ m.icon('toolbox','sm') }} Nmap {{ nmap_tool.version or '' }}</a>
+</div>
+{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>
+{% else %}
+{% if not installed %}<div class="alert error">{{ m.icon('alert') }}<span>{{ t('tool.missing', name='nmap') }} <code>sudo apt install -y nmap</code></span></div>{% endif %}
+<div class="split">
+  <div>
+    <form class="card" data-tool-form="nmap" data-placeholder="{{ t('disc.enter_target') }}" autocomplete="off">
+      <div class="card-head">{{ m.icon('target') }}<h2>{{ t('disc.target') }}</h2></div>
+      <div class="field">
+        <label for="target">{{ t('disc.target.label') }}</label>
+        <input id="target" type="text" name="target" value="{{ target }}" placeholder="192.168.56.10 · 192.168.56.0/24 · lab.local" spellcheck="false">
+        <div class="row" style="margin-top:.45rem;gap:.35rem">
+          <span class="help" style="margin:0">{{ t('disc.scope_quick') }}</span>
+          {% for e in scope if not e.exclude and e.kind in ('ip','cidr','host') %}<button type="button" class="chip" data-fill-target="{{ e.value }}">{{ e.value }}</button>{% else %}<a href="/projects/{{ project.id }}#scope" class="help">{{ t('scope.empty_short') }}</a>{% endfor %}
+        </div>
+      </div>
+
+      <div class="grid g2" style="gap:.2rem 1rem">
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend class="label-tag">{{ t('disc.scan_type') }}</legend>
+          <label class="check"><input type="radio" name="scan" value="sT" {% if defaults.scan == 'sT' %}checked{% endif %}><span>TCP connect <code>-sT</code><small>{{ t('disc.sT') }}</small></span></label>
+          <label class="check"><input type="radio" name="scan" value="sS" {% if not raw %}disabled{% endif %}><span>TCP SYN <code>-sS</code><small>{{ t('disc.sS') }}{% if not raw %} — {{ t('disc.needs_raw') }}{% endif %}</small></span></label>
+          <legend class="label-tag">{{ t('disc.ports') }}</legend>
+          <select name="ports" aria-label="{{ t('disc.ports') }}">
+            <option value="top100">{{ t('disc.ports.top100') }} (-F)</option>
+            <option value="top1000" selected>{{ t('disc.ports.top1000') }}</option>
+            <option value="common">{{ t('disc.ports.common') }}</option>
+            <option value="all">{{ t('disc.ports.all') }} (-p-)</option>
+          </select>
+          <legend class="label-tag">{{ t('disc.timing') }}</legend>
+          <select name="timing" aria-label="{{ t('disc.timing') }}"><option value="T3" selected>-T3 {{ t('disc.t3') }}</option><option value="T2">-T2 {{ t('disc.t2') }}</option></select>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend class="label-tag">{{ t('disc.detect') }}</legend>
+          <label class="check"><input type="checkbox" name="sV" checked><span>{{ t('disc.sV') }} <code>-sV</code><small>{{ t('disc.sV.help') }}</small></span></label>
+          <label class="check"><input type="checkbox" name="sC"><span>{{ t('disc.sC') }} <code>-sC</code><small>{{ t('disc.sC.help') }}</small></span></label>
+          <label class="check"><input type="checkbox" name="O" {% if not raw %}disabled{% endif %}><span>{{ t('disc.O') }} <code>-O</code><small>{{ t('disc.O.help') }}</small></span></label>
+          <label class="check"><input type="checkbox" name="Pn"><span>{{ t('disc.Pn') }} <code>-Pn</code><small>{{ t('disc.Pn.help') }}</small></span></label>
+        </fieldset>
+      </div>
+
+      <span class="label-tag">{{ t('cmd.planned') }}</span>
+      {{ m.cmd('', 'cmd-preview') }}
+      <div class="alert error" id="cmd-error" hidden style="margin-top:.6rem">{{ m.icon('lock') }}<span></span></div>
+      <span class="label-tag">{{ t('cmd.explain') }}</span>
+      <ul class="explain" id="cmd-explain"></ul>
+      <div class="row end" style="margin-top:1rem">
+        <span class="help grow" style="margin:0">{{ t('disc.run_note') }}</span>
+        <button class="btn primary" data-run disabled>{{ m.icon('play','sm') }} {{ t('run') }}</button>
+      </div>
+    </form>
+
+    <section class="card">
+      <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') }}</h2></div>
+      {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+      {% for j in jobs %}{% set sm = (j.summary | fromjson) if j.summary else None %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td>
+      <td>{% if sm %}{{ t('disc.result.sum', h=sm.host_count or 0, p=sm.open_ports or 0) }}{% else %}-{% endif %}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
+    </section>
+  </div>
+
+  {% call m.learn_panel(t('disc.learn.title')) %}
+    <p>{{ t('disc.learn.body') }}</p>
+    {% include '_viz_tcp.html' %}
+    <span class="label-tag">{{ t('disc.learn.states') }}</span>
+    <ul>{% for st in ['open','closed','filtered','unfiltered'] %}<li><b>{{ st }}</b> — {{ t('portstate.' ~ st) }}</li>{% endfor %}</ul>
+    <details class="learn-more"><summary>{{ t('disc.learn.priv.title') }}</summary><p style="margin-top:.5rem">{{ t('disc.learn.priv', raw=(t('yes') if raw else t('no'))) }}</p></details>
+    <details class="learn-more"><summary>{{ t('disc.learn.open_not_vuln.title') }}</summary><p style="margin-top:.5rem">{{ t('disc.learn.open_not_vuln') }}</p></details>
+    <details class="learn-more"><summary>{{ t('disc.learn.cli.title') }}</summary><p style="margin-top:.5rem">{{ t('disc.learn.cli') }}</p>
+      {{ m.cmd('nmap -sT -sV -T3 --reason -oX scan.xml 192.168.56.10') }}{{ m.cmd('xmllint --xpath "//port[state/@state=\'open\']/@portid" scan.xml') }}</details>
+    <p style="margin-top:.7rem"><a href="/learn/tool-nmap">{{ t('learn.more') }} →</a> · <a href="/learn/concept-tcp-udp">TCP / UDP →</a></p>
+  {% endcall %}
+</div>
+{% endif %}
+{% endblock %}

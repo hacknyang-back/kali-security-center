@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="about">
+  <img src="/static/img/logo.svg" alt="HackNyang terminal cat logo">
+  <h1>Kali Security Center</h1>
+  <p class="sub">Security Assessment &amp; Education Platform</p>
+  <p class="ver">Version {{ version }}</p>
+  <div class="by"><small>Product Design</small><b>HackNyang</b></div>
+</div>
+<p class="help" style="text-align:center;margin-top:1rem">{{ t('about.independent') }}</p>
+{% endblock %}

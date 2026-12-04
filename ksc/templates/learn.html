@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.learn') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><h1>{{ t('nav.learn') }}</h1><p>{{ t('learn.desc') }}</p></div><img src="/static/img/nyang-learn.svg" alt="" style="width:120px"></div>
+<div class="card" style="margin-bottom:1rem">
+  <div class="row" style="gap:.4rem">
+    <span class="help" style="margin:0">{{ t('learn.cycle') }}</span>
+    {% for k in ['visualize','operate','understand','verify','master'] %}<span class="badge plain" style="border:1px solid var(--learn-border);color:var(--learn)">{{ t('cycle.' ~ k) }}</span>{% if not loop.last %}→{% endif %}{% endfor %}
+  </div>
+</div>
+<form class="row" method="get" style="margin-bottom:1rem">
+  <div class="seg" role="group">
+    <a class="btn sm {{ 'primary' if not type else 'ghost' }}" href="/learn">{{ t('all') }}</a>
+    {% for k, n in counts.items() %}<a class="btn sm {{ 'primary' if type == k else 'ghost' }}" href="/learn?type={{ k }}">{{ t('ctype.' ~ k) }} ({{ n }})</a>{% endfor %}
+  </div>
+  <input type="hidden" name="type" value="{{ type }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ t('learn.search') }}" style="max-width:280px">
+  <button class="btn">{{ m.icon('search','sm') }}</button>
+</form>
+<div class="card-grid">
+  {% for c in cs %}
+  <a class="lcard" href="/learn/{{ c.id }}">
+    <span class="row" style="gap:.4rem"><span class="edu-label">{{ t('ctype.' ~ c.type) }}</span>{% if c.ports %}<span class="chip">{{ c.ports | join(', ') }}</span>{% endif %}{% if c.severity %}{{ m.sev(c.severity) }}{% endif %}</span>
+    <b>{{ L(c.title) }}{{ m.tr_badge(c.title) }}</b>
+    <p>{{ L(c.summary) }}</p>
+  </a>
+  {% else %}<p class="help">{{ t('none_yet') }}</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t(key) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><h1>{{ t(key) }} <span class="badge warn">{{ t('coming', m=milestone) }}</span></h1><p>{{ t('area.' ~ area ~ '.desc') }}</p></div></div>
+<div class="split">
+  <section class="card">
+    <div class="card-head">{{ m.icon(icon) }}<h2>{{ t('ph.planned') }}</h2></div>
+    <p>{{ t('area.' ~ area ~ '.plan') }}</p>
+    <p class="help">{{ t('ph.honest') }}</p>
+  </section>
+  <section class="card">
+    <div class="card-head">{{ m.icon('book') }}<h2>{{ t('ph.learn_now') }}</h2></div>
+    {% if related %}<ul style="padding-left:1.1rem;margin:0">{% for c in related %}<li><a href="/learn/{{ c.id }}">{{ L(c.title) }}</a></li>{% endfor %}</ul>
+    {% else %}<p class="help">{{ t('ph.learn_none') }}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

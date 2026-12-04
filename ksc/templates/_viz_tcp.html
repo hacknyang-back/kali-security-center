@@ -1,0 +1,24 @@
+{# TCP 3-way handshake + SYN scan vs connect scan, step-through. Educational concept drawing, not real data. #}
+<div class="viz-box">
+  <span class="edu-label">{{ t('edu_diagram') }}</span>
+  <svg class="viz" viewBox="0 0 520 250" role="img" aria-label="{{ t('viz.tcp.title') }}" data-steps data-captions='{{ [t("viz.tcp.s0"), t("viz.tcp.s1"), t("viz.tcp.s2"), t("viz.tcp.s3"), t("viz.tcp.s4")] | tojson }}'>
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--primary)"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker>
+    <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--crit)"/></marker></defs>
+    <g data-step="0">
+      <image href="/static/img/nyang-hack.svg" x="10" y="2" width="90" height="70"/>
+      <text x="55" y="88" text-anchor="middle" style="font-size:12px;font-weight:600">KSC (nmap)</text>
+      <rect x="425" y="18" width="70" height="50" rx="8" fill="var(--surface-3)" stroke="var(--primary)"/>
+      <text x="460" y="48" text-anchor="middle" style="font-size:12px">{{ t('viz.server') }}</text>
+      <text x="460" y="88" text-anchor="middle" style="font-size:11px" class="muted">TCP 22 (LISTEN)</text>
+      <line x1="55" y1="96" x2="55" y2="245" stroke="var(--border-strong)" stroke-dasharray="3 4"/>
+      <line x1="460" y1="96" x2="460" y2="245" stroke="var(--border-strong)" stroke-dasharray="3 4"/>
+    </g>
+    <g data-step="1"><line x1="60" y1="112" x2="452" y2="138" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/><text x="250" y="114" text-anchor="middle" style="font-size:12px;font-weight:600">SYN (seq=x)</text></g>
+    <g data-step="2"><line x1="455" y1="152" x2="63" y2="178" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrg)"/><text x="250" y="156" text-anchor="middle" style="font-size:12px;font-weight:600">SYN/ACK (seq=y, ack=x+1) → open</text></g>
+    <g data-step="3"><line x1="60" y1="194" x2="452" y2="214" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/><text x="250" y="198" text-anchor="middle" style="font-size:12px;font-weight:600">-sT: ACK  ·  -sS: RST</text></g>
+    <g data-step="4"><rect x="140" y="222" width="240" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260" y="238" text-anchor="middle" style="font-size:11px">closed → RST/ACK · filtered → {{ t('viz.tcp.noreply') }}</text></g>
+  </svg>
+  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  <div class="row"><button class="btn sm" type="button" data-step-prev>←</button><button class="btn sm" type="button" data-step-play>{{ m.icon('play','sm') }} {{ t('viz.play') }}</button><button class="btn sm" type="button" data-step-next>→</button></div>
+</div>

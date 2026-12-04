@@ -1,0 +1,1714 @@
+[
+ {
+  "id": "port-ftp",
+  "type": "port",
+  "ports": [
+   21
+  ],
+  "service": "ftp",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "21 FTP — 파일 전송 프로토콜",
+   "en": "21 FTP — File Transfer Protocol"
+  },
+  "summary": {
+   "ko": "서버와 파일을 주고받는 오래된 프로토콜. 제어 연결(21)과 별도의 데이터 연결을 사용합니다.",
+   "en": "Legacy protocol for transferring files. Uses a control connection (21) plus a separate data connection."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "서버와 파일을 주고받는 오래된 프로토콜. 제어 연결(21)과 별도의 데이터 연결을 사용합니다.",
+     "en": "Legacy protocol for transferring files. Uses a control connection (21) plus a separate data connection."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "인증 정보와 파일이 평문으로 전송되어 같은 네트워크에서 도청될 수 있습니다. anonymous 로그인 허용 여부를 반드시 확인합니다.",
+     "en": "Credentials and files travel in plaintext and can be sniffed on the same network. Always check whether anonymous login is allowed."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "SFTP(SSH 기반)나 FTPS로 대체하고, 필요 없다면 서비스를 중지합니다. 익명 로그인 비활성화, 접근 IP 제한.",
+     "en": "Replace with SFTP (over SSH) or FTPS, or stop the service. Disable anonymous login and restrict source IPs."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "버전 배너(vsftpd 2.3.4 등)만으로 취약하다고 단정하지 말고, -sC의 ftp-anon 스크립트 결과처럼 실제 동작 근거를 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Do not call it vulnerable from a banner (e.g. vsftpd 2.3.4) alone; look for behavioural evidence such as the ftp-anon script output from -sC. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-plaintext",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc959"
+  ]
+ },
+ {
+  "id": "port-ssh",
+  "type": "port",
+  "ports": [
+   22
+  ],
+  "service": "ssh",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "22 SSH — 원격 접속 보안 셸",
+   "en": "22 SSH — Secure Shell"
+  },
+  "summary": {
+   "ko": "암호화된 원격 로그인과 명령 실행, 파일 전송(SFTP/SCP)을 제공합니다. 서버의 호스트 키로 서버를 확인하고, 비밀번호나 공개키로 사용자를 인증합니다.",
+   "en": "Encrypted remote login, command execution and file transfer (SFTP/SCP). The host key identifies the server; users authenticate by password or public key."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "암호화된 원격 로그인과 명령 실행, 파일 전송(SFTP/SCP)을 제공합니다. 서버의 호스트 키로 서버를 확인하고, 비밀번호나 공개키로 사용자를 인증합니다.",
+     "en": "Encrypted remote login, command execution and file transfer (SFTP/SCP). The host key identifies the server; users authenticate by password or public key."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "암호화되어 있어도 비밀번호 인증이 열려 있으면 무차별 대입 공격 대상이 됩니다. root 직접 로그인과 오래된 알고리즘 허용 여부가 핵심입니다.",
+     "en": "Even encrypted, password authentication invites brute force. Direct root login and legacy algorithms are the key settings."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "공개키 인증만 허용(PasswordAuthentication no), PermitRootLogin no, 접근 IP 제한, fail2ban 등 실패 차단.",
+     "en": "Allow public-key auth only (PasswordAuthentication no), PermitRootLogin no, restrict source IPs, block repeated failures (e.g. fail2ban)."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "열린 22번은 관리 경로가 존재한다는 뜻입니다. 버전(OpenSSH x.y)과 인증 방식은 ssh -v 또는 ssh-audit로 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "An open 22 means a management path exists. Check the version (OpenSSH x.y) and auth methods with ssh -v or ssh-audit. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-hash",
+   "concept-encryption",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.openssh.com/manual.html"
+  ]
+ },
+ {
+  "id": "port-telnet",
+  "type": "port",
+  "ports": [
+   23
+  ],
+  "service": "telnet",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "23 Telnet — 평문 원격 접속",
+   "en": "23 Telnet — Telnet (plaintext remote login)"
+  },
+  "summary": {
+   "ko": "SSH 이전의 원격 터미널 프로토콜. 입력한 모든 문자가 그대로 네트워크로 전송됩니다.",
+   "en": "Remote terminal protocol from before SSH. Every keystroke crosses the network as-is."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "SSH 이전의 원격 터미널 프로토콜. 입력한 모든 문자가 그대로 네트워크로 전송됩니다.",
+     "en": "Remote terminal protocol from before SSH. Every keystroke crosses the network as-is."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "아이디·비밀번호·명령이 평문이므로 패킷 캡처만으로 탈취됩니다. 네트워크 장비·IoT 기본 설정에 아직 남아 있는 경우가 많습니다.",
+     "en": "Usernames, passwords and commands are plaintext, so a packet capture is enough to steal them. Still common in default network/IoT configs."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "Telnet 서비스를 비활성화하고 SSH로 대체합니다. 장비에서 끌 수 없다면 관리망으로만 접근을 제한합니다.",
+     "en": "Disable Telnet and use SSH. If a device cannot turn it off, allow it only from a management network."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "Telnet이 열려 있다는 사실 자체가 KISA 등 대부분의 점검 기준에서 개선 대상입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "An open Telnet service is itself a finding in most baselines, including KISA's. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-telnet",
+   "concept-plaintext",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc854"
+  ]
+ },
+ {
+  "id": "port-smtp",
+  "type": "port",
+  "ports": [
+   25
+  ],
+  "service": "smtp",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "25 SMTP — 메일 전송",
+   "en": "25 SMTP — Simple Mail Transfer Protocol"
+  },
+  "summary": {
+   "ko": "메일 서버 간, 또는 클라이언트에서 서버로 메일을 전달합니다. STARTTLS로 암호화를 협상할 수 있습니다.",
+   "en": "Relays mail between servers or from clients to servers. STARTTLS can negotiate encryption."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "메일 서버 간, 또는 클라이언트에서 서버로 메일을 전달합니다. STARTTLS로 암호화를 협상할 수 있습니다.",
+     "en": "Relays mail between servers or from clients to servers. STARTTLS can negotiate encryption."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "아무나 외부로 메일을 보내게 허용하는 오픈 릴레이는 스팸 발송에 악용됩니다. VRFY/EXPN 명령은 사용자 계정 존재를 노출할 수 있습니다.",
+     "en": "An open relay lets anyone send mail outwards and gets abused for spam. VRFY/EXPN may reveal which accounts exist."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "릴레이를 인증된 사용자·내부망으로 제한, VRFY/EXPN 비활성화, STARTTLS 적용, SPF/DKIM/DMARC 설정.",
+     "en": "Restrict relaying to authenticated/internal senders, disable VRFY/EXPN, enable STARTTLS, set SPF/DKIM/DMARC."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "배너에 메일 서버 제품과 호스트명이 나타납니다. 내부 호스트명 노출도 정보 노출의 한 종류입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "The banner shows the MTA product and hostname; leaking internal hostnames is an information disclosure. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc5321"
+  ]
+ },
+ {
+  "id": "port-dns",
+  "type": "port",
+  "ports": [
+   53
+  ],
+  "service": "dns",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "53 DNS — 도메인 이름 해석",
+   "en": "53 DNS — Domain Name System"
+  },
+  "summary": {
+   "ko": "도메인 이름을 IP 주소로 바꿔 줍니다. 주로 UDP 53을 쓰고, 큰 응답이나 영역 전송(AXFR)에는 TCP 53을 씁니다.",
+   "en": "Translates names into IP addresses. Mostly UDP 53; TCP 53 for large answers and zone transfers (AXFR)."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "도메인 이름을 IP 주소로 바꿔 줍니다. 주로 UDP 53을 쓰고, 큰 응답이나 영역 전송(AXFR)에는 TCP 53을 씁니다.",
+     "en": "Translates names into IP addresses. Mostly UDP 53; TCP 53 for large answers and zone transfers (AXFR)."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "영역 전송이 아무에게나 허용되면 내부 호스트 목록 전체가 노출됩니다. 외부에 열린 재귀 질의(open resolver)는 증폭 DDoS에 악용됩니다.",
+     "en": "Unrestricted zone transfers leak the whole host list. Open recursive resolvers are abused for amplification DDoS."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "AXFR은 보조 DNS 서버로만 허용, 재귀 질의는 내부 클라이언트로 제한, DNSSEC 검토.",
+     "en": "Allow AXFR only to secondary servers, limit recursion to internal clients, consider DNSSEC."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "dig로 직접 확인할 수 있습니다: dig @서버 example.com AXFR. 실패하는 것이 정상(안전)입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Check it yourself: dig @server example.com AXFR. Failure is the normal (safe) result. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-dns",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc1034"
+  ]
+ },
+ {
+  "id": "port-http",
+  "type": "port",
+  "ports": [
+   80
+  ],
+  "service": "http",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "80 HTTP — 웹 서비스 (평문)",
+   "en": "80 HTTP — HTTP (plaintext web)"
+  },
+  "summary": {
+   "ko": "웹 브라우저와 서버가 요청·응답을 주고받는 프로토콜. 암호화가 없어 내용이 그대로 보입니다.",
+   "en": "The request/response protocol between browsers and servers, with no encryption."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "웹 브라우저와 서버가 요청·응답을 주고받는 프로토콜. 암호화가 없어 내용이 그대로 보입니다.",
+     "en": "The request/response protocol between browsers and servers, with no encryption."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "로그인·세션 쿠키가 평문으로 전송될 수 있습니다. 서버 버전 노출, 디렉터리 리스팅, 보안 헤더 누락이 흔한 설정 문제입니다.",
+     "en": "Logins and session cookies may travel in plaintext. Version disclosure, directory listing and missing security headers are common misconfigurations."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "HTTPS로 리다이렉트하고 HSTS 적용, Server 헤더 최소화, 디렉터리 리스팅 비활성화, 보안 헤더 설정.",
+     "en": "Redirect to HTTPS with HSTS, minimise the Server header, disable directory listing, add security headers."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "80번이 열려 있다면 응답이 HTTPS 리다이렉트인지, 실제 콘텐츠를 평문으로 제공하는지 확인합니다: curl -sI http://대상/ 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "If 80 is open, check whether it only redirects to HTTPS or serves content in plaintext: curl -sI http://target/ An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-http",
+   "vuln-missing-headers",
+   "vuln-dir-listing",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://developer.mozilla.org/docs/Web/HTTP/Overview"
+  ]
+ },
+ {
+  "id": "port-pop3",
+  "type": "port",
+  "ports": [
+   110
+  ],
+  "service": "pop3",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "110 POP3 — 메일 수신",
+   "en": "110 POP3 — Post Office Protocol v3"
+  },
+  "summary": {
+   "ko": "메일 클라이언트가 서버에서 메일을 내려받는 프로토콜.",
+   "en": "Protocol for mail clients to download mail from a server."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "메일 클라이언트가 서버에서 메일을 내려받는 프로토콜.",
+     "en": "Protocol for mail clients to download mail from a server."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "TLS 없이 사용하면 메일 계정 비밀번호가 평문으로 전송됩니다.",
+     "en": "Without TLS the mailbox password is sent in plaintext."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "POP3S(995) 또는 STARTTLS 강제, 평문 인증 비활성화.",
+     "en": "Enforce POP3S (995) or STARTTLS; disable plaintext auth."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "110과 995가 함께 열려 있다면 평문 포트가 굳이 필요한지 검토합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "If both 110 and 995 are open, ask whether the plaintext port is needed at all. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-plaintext",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc1939"
+  ]
+ },
+ {
+  "id": "port-rpcbind",
+  "type": "port",
+  "ports": [
+   111
+  ],
+  "service": "rpcbind",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "111 rpcbind — RPC 포트 매퍼",
+   "en": "111 rpcbind — RPC port mapper"
+  },
+  "summary": {
+   "ko": "Sun RPC 서비스(NFS 등)가 어떤 포트를 쓰는지 알려주는 안내 서비스입니다.",
+   "en": "Directory service telling clients which ports Sun RPC services (NFS...) use."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Sun RPC 서비스(NFS 등)가 어떤 포트를 쓰는지 알려주는 안내 서비스입니다.",
+     "en": "Directory service telling clients which ports Sun RPC services (NFS...) use."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "rpcinfo -p로 내부 RPC 서비스 목록이 노출됩니다. 불필요하게 외부에 열려 있는 경우가 많습니다.",
+     "en": "rpcinfo -p reveals the list of internal RPC services; it is often exposed needlessly."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "NFS 등을 쓰지 않으면 비활성화, 필요하면 방화벽으로 접근 제한.",
+     "en": "Disable if NFS etc. is unused; otherwise firewall it."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "rpcinfo -p 대상 으로 등록된 프로그램을 확인할 수 있습니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "rpcinfo -p target lists the registered programs. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-nfs",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man8/rpcbind.8.html"
+  ]
+ },
+ {
+  "id": "port-msrpc",
+  "type": "port",
+  "ports": [
+   135
+  ],
+  "service": "msrpc",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "135 MSRPC — Windows RPC 엔드포인트 매퍼",
+   "en": "135 MSRPC — Windows RPC endpoint mapper"
+  },
+  "summary": {
+   "ko": "Windows의 원격 프로시저 호출(DCOM, WMI 등)을 위한 엔드포인트 매퍼입니다.",
+   "en": "Endpoint mapper for Windows remote procedure calls (DCOM, WMI...)."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Windows의 원격 프로시저 호출(DCOM, WMI 등)을 위한 엔드포인트 매퍼입니다.",
+     "en": "Endpoint mapper for Windows remote procedure calls (DCOM, WMI...)."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "Windows 호스트임을 강하게 시사하며, 외부에 열려 있으면 공격 표면이 넓어집니다.",
+     "en": "Strongly suggests a Windows host; exposure widens the attack surface."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "외부망에서 차단, 내부에서도 관리 대역으로 제한.",
+     "en": "Block from outside; limit to management networks inside."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "135와 139/445가 함께 열려 있으면 Windows 파일 공유가 있는 호스트일 가능성이 높습니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "135 together with 139/445 usually means a Windows host with file sharing. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-smb",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/windows/win32/rpc/rpc-start-page"
+  ]
+ },
+ {
+  "id": "port-netbios",
+  "type": "port",
+  "ports": [
+   139
+  ],
+  "service": "netbios-ssn",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "139 NetBIOS — NetBIOS 세션 서비스",
+   "en": "139 NetBIOS — NetBIOS Session Service"
+  },
+  "summary": {
+   "ko": "SMB가 NetBIOS 위에서 동작하던 시절의 파일 공유 포트입니다. 오래된 Windows·Samba 호환용입니다.",
+   "en": "File-sharing port from when SMB ran over NetBIOS; kept for legacy Windows/Samba."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "SMB가 NetBIOS 위에서 동작하던 시절의 파일 공유 포트입니다. 오래된 Windows·Samba 호환용입니다.",
+     "en": "File-sharing port from when SMB ran over NetBIOS; kept for legacy Windows/Samba."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "NetBIOS 이름·도메인·공유 목록이 노출될 수 있습니다.",
+     "en": "May leak NetBIOS names, domain and share lists."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "필요 없으면 NetBIOS over TCP/IP 비활성화, 445만 사용.",
+     "en": "Disable NetBIOS over TCP/IP when not needed; use 445 only."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "nmap의 nbstat 스크립트나 nmblookup으로 이름 정보를 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Inspect name info with nmap's nbstat script or nmblookup. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-smb",
+   "vuln-smbv1",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/troubleshoot/windows-server/networking/netbios-name-resolution"
+  ]
+ },
+ {
+  "id": "port-imap",
+  "type": "port",
+  "ports": [
+   143
+  ],
+  "service": "imap",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "143 IMAP — 메일 수신 (서버 보관)",
+   "en": "143 IMAP — Internet Message Access Protocol"
+  },
+  "summary": {
+   "ko": "메일을 서버에 둔 채로 여러 기기에서 읽고 관리합니다.",
+   "en": "Read and manage mail kept on the server from many devices."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "메일을 서버에 둔 채로 여러 기기에서 읽고 관리합니다.",
+     "en": "Read and manage mail kept on the server from many devices."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "TLS 없이 쓰면 계정 정보가 평문으로 전송됩니다.",
+     "en": "Without TLS, credentials are sent in plaintext."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "IMAPS(993) 또는 STARTTLS 강제.",
+     "en": "Enforce IMAPS (993) or STARTTLS."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "배너의 CAPABILITY 목록에 LOGINDISABLED가 있으면 TLS 전에는 평문 로그인이 막혀 있다는 뜻입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "LOGINDISABLED in the CAPABILITY list means plaintext login is refused before TLS. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-plaintext",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc9051"
+  ]
+ },
+ {
+  "id": "port-ldap",
+  "type": "port",
+  "ports": [
+   389,
+   636,
+   3268
+  ],
+  "service": "ldap",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "389/636/3268 LDAP — 디렉터리 서비스",
+   "en": "389/636/3268 LDAP — Lightweight Directory Access Protocol"
+  },
+  "summary": {
+   "ko": "사용자·그룹·컴퓨터 정보를 조회하는 디렉터리 프로토콜. Active Directory의 핵심 통신입니다.",
+   "en": "Directory protocol to query users, groups and computers; core of Active Directory."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "사용자·그룹·컴퓨터 정보를 조회하는 디렉터리 프로토콜. Active Directory의 핵심 통신입니다.",
+     "en": "Directory protocol to query users, groups and computers; core of Active Directory."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "익명 바인드가 허용되면 조직 구조가 노출됩니다. 서명 없는 LDAP는 중간자 공격(relay)에 취약할 수 있습니다.",
+     "en": "Anonymous binds leak the organisation's structure; unsigned LDAP may allow relay attacks."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "익명 바인드 금지, LDAP 서명·채널 바인딩 요구, LDAPS(636) 사용.",
+     "en": "Forbid anonymous binds, require LDAP signing and channel binding, use LDAPS (636)."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "389·88·445·3268이 함께 열려 있으면 도메인 컨트롤러일 가능성이 큽니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "389, 88, 445 and 3268 together usually mean a domain controller. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-kerberos",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/enable-ldap-signing-in-windows-server"
+  ]
+ },
+ {
+  "id": "port-kerberos",
+  "type": "port",
+  "ports": [
+   88
+  ],
+  "service": "kerberos",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "88 Kerberos — AD 인증",
+   "en": "88 Kerberos — Kerberos authentication"
+  },
+  "summary": {
+   "ko": "티켓 기반 인증 프로토콜. 사용자는 비밀번호 대신 KDC가 발급한 티켓으로 서비스에 접근합니다.",
+   "en": "Ticket-based authentication; users reach services with tickets from the KDC instead of passwords."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "티켓 기반 인증 프로토콜. 사용자는 비밀번호 대신 KDC가 발급한 티켓으로 서비스에 접근합니다.",
+     "en": "Ticket-based authentication; users reach services with tickets from the KDC instead of passwords."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "약한 서비스 계정 비밀번호는 티켓을 오프라인으로 크래킹하는 공격(Kerberoasting)의 대상이 됩니다.",
+     "en": "Weak service-account passwords enable offline ticket cracking (Kerberoasting)."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "서비스 계정에 길고 무작위인 비밀번호 또는 gMSA, AES 암호화 사용, RC4 비활성화 검토.",
+     "en": "Use long random passwords or gMSA for service accounts, AES encryption, consider disabling RC4."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "88번이 열려 있다는 것은 도메인 컨트롤러(KDC)라는 강한 단서입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Port 88 open is a strong hint the host is a domain controller (KDC). An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-ldap",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/windows-server/security/kerberos/kerberos-authentication-overview"
+  ]
+ },
+ {
+  "id": "port-https",
+  "type": "port",
+  "ports": [
+   443,
+   8443
+  ],
+  "service": "https",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "443/8443 HTTPS — 웹 서비스 (TLS 암호화)",
+   "en": "443/8443 HTTPS — HTTPS (web over TLS)"
+  },
+  "summary": {
+   "ko": "HTTP를 TLS로 암호화한 것. 서버 인증서로 서버의 신원을 증명하고, 통신 내용을 암호화합니다.",
+   "en": "HTTP inside TLS: the certificate proves the server's identity and traffic is encrypted."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "HTTP를 TLS로 암호화한 것. 서버 인증서로 서버의 신원을 증명하고, 통신 내용을 암호화합니다.",
+     "en": "HTTP inside TLS: the certificate proves the server's identity and traffic is encrypted."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "HTTPS여도 오래된 TLS 버전(1.0/1.1), 약한 암호 스위트, 만료·자체 서명 인증서, 보안 헤더 누락은 문제입니다.",
+     "en": "HTTPS can still have old TLS (1.0/1.1), weak ciphers, expired or self-signed certificates and missing headers."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "TLS 1.2 이상만 허용, 강한 암호 스위트, 신뢰할 수 있는 인증서와 자동 갱신, HSTS.",
+     "en": "Allow TLS 1.2+ only, strong cipher suites, a trusted auto-renewed certificate, HSTS."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "인증서 정보는 openssl s_client -connect 대상:443 로, 허용 TLS 버전은 sslscan으로 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Inspect the certificate with openssl s_client -connect target:443 and TLS versions with sslscan. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-tls",
+   "vuln-weak-tls",
+   "vuln-missing-headers",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://developer.mozilla.org/docs/Web/Security/Transport_Layer_Security"
+  ]
+ },
+ {
+  "id": "port-smb",
+  "type": "port",
+  "ports": [
+   445
+  ],
+  "service": "microsoft-ds",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "445 SMB — Windows 파일 공유 (SMB)",
+   "en": "445 SMB — SMB file sharing"
+  },
+  "summary": {
+   "ko": "Windows 파일·프린터 공유와 원격 관리에 쓰는 프로토콜. NetBIOS 없이 TCP 445에서 직접 동작합니다. SMBv1, v2, v3 버전이 있습니다.",
+   "en": "Windows file/printer sharing and remote management; runs directly on TCP 445 without NetBIOS. Versions SMBv1, v2, v3."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Windows 파일·프린터 공유와 원격 관리에 쓰는 프로토콜. NetBIOS 없이 TCP 445에서 직접 동작합니다. SMBv1, v2, v3 버전이 있습니다.",
+     "en": "Windows file/printer sharing and remote management; runs directly on TCP 445 without NetBIOS. Versions SMBv1, v2, v3."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "SMBv1은 오래된 설계로 여러 심각한 취약점의 역사가 있고, 서명 미적용 SMB는 NTLM relay 공격에 악용될 수 있습니다. 445를 인터넷에 노출하면 안 됩니다.",
+     "en": "SMBv1 is an old design with a history of severe flaws; unsigned SMB enables NTLM relay. 445 must never face the internet."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "SMBv1 비활성화, SMB 서명 요구, 게스트·익명 공유 접근 금지, 경계 방화벽에서 445 차단.",
+     "en": "Disable SMBv1, require SMB signing, forbid guest/anonymous share access, block 445 at the perimeter."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "nmap --script smb-protocols 로 지원 버전을, smb2-security-mode로 서명 요구 여부를 확인합니다. SMBv1 지원만으로 특정 CVE를 단정하지 않습니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "nmap --script smb-protocols shows supported versions, smb2-security-mode shows signing. SMBv1 support alone does not prove a specific CVE. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-smbv1",
+   "port-netbios",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+  ]
+ },
+ {
+  "id": "port-mssql",
+  "type": "port",
+  "ports": [
+   1433
+  ],
+  "service": "ms-sql-s",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "1433 MSSQL — Microsoft SQL Server",
+   "en": "1433 MSSQL — Microsoft SQL Server"
+  },
+  "summary": {
+   "ko": "Microsoft SQL Server 데이터베이스 기본 포트.",
+   "en": "Default port of Microsoft SQL Server."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Microsoft SQL Server 데이터베이스 기본 포트.",
+     "en": "Default port of Microsoft SQL Server."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "DB가 네트워크에 직접 노출되면 약한 sa 계정 비밀번호 대입, 데이터 유출 위험이 커집니다.",
+     "en": "A directly exposed DB invites guessing of weak sa passwords and data theft."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "애플리케이션 서버에서만 접근 허용, sa 비활성화 또는 강한 비밀번호, 암호화 연결 강제.",
+     "en": "Allow only application servers, disable sa or give it a strong password, force encrypted connections."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "DB 포트는 대부분 사용자 네트워크에 열려 있을 이유가 없습니다. '누가 접근할 수 있는가'가 핵심 질문입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "DB ports rarely need to face user networks; the key question is who can reach them. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-db-exposed",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/sql/sql-server/install/configure-the-windows-firewall-to-allow-sql-server-access"
+  ]
+ },
+ {
+  "id": "port-mysql",
+  "type": "port",
+  "ports": [
+   3306
+  ],
+  "service": "mysql",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "3306 MySQL — MySQL / MariaDB",
+   "en": "3306 MySQL — MySQL / MariaDB"
+  },
+  "summary": {
+   "ko": "MySQL·MariaDB 데이터베이스 기본 포트.",
+   "en": "Default port of MySQL/MariaDB."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "MySQL·MariaDB 데이터베이스 기본 포트.",
+     "en": "Default port of MySQL/MariaDB."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "원격 root 로그인, 빈 비밀번호 계정, 외부 노출이 흔한 위험입니다.",
+     "en": "Remote root login, empty-password accounts and external exposure are common risks."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "bind-address로 필요한 인터페이스만 수신, 계정별 접속 호스트 제한, TLS 사용.",
+     "en": "Listen only where needed (bind-address), restrict account hosts, use TLS."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "로컬 서버라면 ss -tlnp | grep 3306 으로 0.0.0.0 또는 127.0.0.1 중 어디에 바인딩됐는지 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "On a local server, ss -tlnp | grep 3306 shows whether it binds 0.0.0.0 or 127.0.0.1. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-db-exposed",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://dev.mysql.com/doc/refman/8.0/en/security-guidelines.html"
+  ]
+ },
+ {
+  "id": "port-rdp",
+  "type": "port",
+  "ports": [
+   3389
+  ],
+  "service": "ms-wbt-server",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "3389 RDP — 원격 데스크톱",
+   "en": "3389 RDP — Remote Desktop Protocol"
+  },
+  "summary": {
+   "ko": "Windows 원격 데스크톱 접속 프로토콜.",
+   "en": "Windows remote desktop protocol."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Windows 원격 데스크톱 접속 프로토콜.",
+     "en": "Windows remote desktop protocol."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "인터넷에 노출된 RDP는 무차별 대입과 랜섬웨어 초기 침투의 대표 경로입니다.",
+     "en": "Internet-facing RDP is a classic path for brute force and ransomware initial access."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "VPN·게이트웨이 뒤에 배치, NLA(네트워크 수준 인증) 요구, 계정 잠금, MFA.",
+     "en": "Put it behind VPN/gateway, require NLA, account lockout, MFA."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "nmap rdp-enum-encryption 스크립트로 NLA·암호화 수준을 확인할 수 있습니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "nmap's rdp-enum-encryption script shows NLA and encryption level. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access"
+  ]
+ },
+ {
+  "id": "port-postgresql",
+  "type": "port",
+  "ports": [
+   5432
+  ],
+  "service": "postgresql",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "5432 PostgreSQL — PostgreSQL",
+   "en": "5432 PostgreSQL — PostgreSQL"
+  },
+  "summary": {
+   "ko": "PostgreSQL 데이터베이스 기본 포트.",
+   "en": "Default port of PostgreSQL."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "PostgreSQL 데이터베이스 기본 포트.",
+     "en": "Default port of PostgreSQL."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "pg_hba.conf의 trust 인증이나 넓은 허용 대역은 비밀번호 없이 접속을 허용할 수 있습니다.",
+     "en": "trust entries or broad ranges in pg_hba.conf can allow access without a password."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "listen_addresses 최소화, pg_hba.conf에서 scram-sha-256 인증과 좁은 대역만 허용.",
+     "en": "Minimise listen_addresses; in pg_hba.conf use scram-sha-256 and narrow ranges."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "DB 포트 노출은 그 자체로 접근 제어 검토 대상입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Any exposed DB port calls for an access-control review. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-db-exposed",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.postgresql.org/docs/current/auth-pg-hba-conf.html"
+  ]
+ },
+ {
+  "id": "port-vnc",
+  "type": "port",
+  "ports": [
+   5900
+  ],
+  "service": "vnc",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "5900 VNC — 원격 화면 공유",
+   "en": "5900 VNC — Virtual Network Computing"
+  },
+  "summary": {
+   "ko": "원격 데스크톱 화면을 공유하는 프로토콜(RFB).",
+   "en": "Remote screen sharing protocol (RFB)."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "원격 데스크톱 화면을 공유하는 프로토콜(RFB).",
+     "en": "Remote screen sharing protocol (RFB)."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "인증 없음(None) 설정이나 8자로 잘리는 약한 VNC 비밀번호가 흔합니다. 기본적으로 암호화가 약합니다.",
+     "en": "No-auth (None) setups and weak 8-character VNC passwords are common; encryption is weak by default."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "SSH 터널이나 VPN을 통해서만 접근, 강한 인증 설정.",
+     "en": "Reach it only through SSH tunnels or VPN; enforce strong auth."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "nmap vnc-info 스크립트가 보안 유형(None 등)을 보여줍니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "nmap's vnc-info script shows the security types (e.g. None). An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc6143"
+  ]
+ },
+ {
+  "id": "port-redis",
+  "type": "port",
+  "ports": [
+   6379
+  ],
+  "service": "redis",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "6379 Redis — Redis 인메모리 저장소",
+   "en": "6379 Redis — Redis in-memory store"
+  },
+  "summary": {
+   "ko": "캐시·세션 저장소로 쓰는 인메모리 키-값 DB.",
+   "en": "In-memory key-value store used for caches and sessions."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "캐시·세션 저장소로 쓰는 인메모리 키-값 DB.",
+     "en": "In-memory key-value store used for caches and sessions."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "인증 없이 외부에 노출된 Redis는 데이터 조회·변경은 물론 설정 변경을 통한 서버 장악 사례가 많습니다.",
+     "en": "Redis exposed without auth has led to data theft and, via config changes, server takeover."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "127.0.0.1 또는 내부망 바인딩, protected-mode yes, requirepass/ACL 설정.",
+     "en": "Bind to 127.0.0.1/internal, protected-mode yes, requirepass/ACLs."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "redis-cli -h 대상 ping 이 인증 없이 PONG을 돌려주면 접근 제어가 없는 것입니다(승인 범위에서만). 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "If redis-cli -h target ping answers PONG without auth, there is no access control (authorized targets only). An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-db-exposed",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://redis.io/docs/latest/operate/oss_and_stack/management/security/"
+  ]
+ },
+ {
+  "id": "port-httpalt",
+  "type": "port",
+  "ports": [
+   8080,
+   8000,
+   8008,
+   8888
+  ],
+  "service": "http-proxy",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "8080/8000/8008/8888 HTTP-ALT — 대체 웹 포트 / 관리 콘솔",
+   "en": "8080/8000/8008/8888 HTTP-ALT — Alternate HTTP / admin consoles"
+  },
+  "summary": {
+   "ko": "개발 서버, 프록시, Tomcat·Jenkins 같은 관리 콘솔이 자주 쓰는 포트입니다. 8000, 8008, 8888도 비슷합니다.",
+   "en": "Common for dev servers, proxies and admin consoles like Tomcat or Jenkins; 8000, 8008, 8888 are similar."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "개발 서버, 프록시, Tomcat·Jenkins 같은 관리 콘솔이 자주 쓰는 포트입니다. 8000, 8008, 8888도 비슷합니다.",
+     "en": "Common for dev servers, proxies and admin consoles like Tomcat or Jenkins; 8000, 8008, 8888 are similar."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "기본 계정이 남아 있는 관리 콘솔, 운영에 노출된 개발 서버가 흔한 문제입니다.",
+     "en": "Admin consoles with default credentials and dev servers exposed in production are typical issues."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "관리 콘솔은 관리망으로 제한, 기본 계정 제거, 개발 서버는 운영망에서 제거.",
+     "en": "Limit consoles to management networks, remove default accounts, keep dev servers out of production."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "nmap이 http-proxy라고 표시해도 실제로는 일반 웹 앱일 수 있습니다. -sV 결과와 curl 응답으로 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Nmap may label it http-proxy even for a normal web app; confirm with -sV and a curl request. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-default-creds",
+   "concept-http",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://owasp.org/www-project-web-security-testing-guide/"
+  ]
+ },
+ {
+  "id": "port-nfs",
+  "type": "port",
+  "ports": [
+   2049
+  ],
+  "service": "nfs",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "2049 NFS — 네트워크 파일 시스템",
+   "en": "2049 NFS — Network File System"
+  },
+  "summary": {
+   "ko": "Unix 계열의 네트워크 파일 공유 프로토콜.",
+   "en": "Unix network file-sharing protocol."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "Unix 계열의 네트워크 파일 공유 프로토콜.",
+     "en": "Unix network file-sharing protocol."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "모든 호스트(*)에 공유하거나 no_root_squash를 설정하면 다른 호스트에서 root 권한으로 파일을 조작할 수 있습니다.",
+     "en": "Exports to * or with no_root_squash let other hosts manipulate files as root."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "/etc/exports에서 허용 호스트 최소화, root_squash 유지, 읽기 전용 우선.",
+     "en": "Minimise hosts in /etc/exports, keep root_squash, prefer read-only."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "showmount -e 대상 으로 공개된 export 목록을 확인합니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "showmount -e target lists the exports. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "port-rpcbind",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://man7.org/linux/man-pages/man5/exports.5.html"
+  ]
+ },
+ {
+  "id": "port-snmp",
+  "type": "port",
+  "ports": [
+   161
+  ],
+  "service": "snmp",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "161 SNMP — 네트워크 장비 관리 (UDP)",
+   "en": "161 SNMP — SNMP (UDP device management)"
+  },
+  "summary": {
+   "ko": "네트워크 장비·서버 상태를 조회·설정하는 프로토콜. UDP 161을 사용하므로 TCP 스캔에는 나타나지 않습니다.",
+   "en": "Queries and configures device state over UDP 161, so TCP scans never show it."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "네트워크 장비·서버 상태를 조회·설정하는 프로토콜. UDP 161을 사용하므로 TCP 스캔에는 나타나지 않습니다.",
+     "en": "Queries and configures device state over UDP 161, so TCP scans never show it."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "기본 community 문자열(public/private)과 평문 v1/v2c는 장비 정보 노출과 설정 변경 위험이 있습니다.",
+     "en": "Default community strings (public/private) and plaintext v1/v2c risk disclosure and reconfiguration."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "SNMPv3(인증·암호화) 사용, 기본 community 제거, 관리 서버만 허용.",
+     "en": "Use SNMPv3 (auth + encryption), remove default communities, allow only management servers."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "UDP 스캔(-sU)은 응답이 없는 경우가 많아 open|filtered로 표시되며 TCP보다 판단이 어렵습니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "UDP scans (-sU) often get no reply, so results show open|filtered and are harder to judge than TCP. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "concept-tcp-udp",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc3411"
+  ]
+ },
+ {
+  "id": "port-mongodb",
+  "type": "port",
+  "ports": [
+   27017
+  ],
+  "service": "mongodb",
+  "areas": [
+   "discovery"
+  ],
+  "title": {
+   "ko": "27017 MongoDB — MongoDB",
+   "en": "27017 MongoDB — MongoDB"
+  },
+  "summary": {
+   "ko": "문서형 NoSQL 데이터베이스 기본 포트.",
+   "en": "Default port of the MongoDB document database."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "목적과 통신 구조",
+     "en": "Purpose & how it works"
+    },
+    "body": {
+     "ko": "문서형 NoSQL 데이터베이스 기본 포트.",
+     "en": "Default port of the MongoDB document database."
+    }
+   },
+   {
+    "h": {
+     "ko": "보안 위험",
+     "en": "Security risks"
+    },
+    "body": {
+     "ko": "인증 없이 외부에 노출된 MongoDB에서 대규모 데이터 유출 사고가 반복되었습니다.",
+     "en": "MongoDB exposed without auth has caused many large data leaks."
+    }
+   },
+   {
+    "h": {
+     "ko": "권장 보안 설정",
+     "en": "Recommended configuration"
+    },
+    "body": {
+     "ko": "bindIp 제한, 인증(SCRAM) 활성화, TLS 사용.",
+     "en": "Restrict bindIp, enable authentication (SCRAM), use TLS."
+    }
+   },
+   {
+    "h": {
+     "ko": "결과 해석 방법",
+     "en": "How to interpret scan results"
+    },
+    "body": {
+     "ko": "DB 포트 노출은 그 자체로 접근 제어 검토 대상입니다. 열린 포트 자체는 취약점이 아니라 노출 사실입니다.",
+     "en": "Any exposed DB port calls for an access-control review. An open port is exposure, not a vulnerability by itself."
+    }
+   }
+  ],
+  "related": [
+   "vuln-db-exposed",
+   "concept-open-port"
+  ],
+  "refs": [
+   "https://www.mongodb.com/docs/manual/administration/security-checklist/"
+  ]
+ }
+]

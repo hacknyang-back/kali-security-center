@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.tools') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><h1>{{ t('nav.tools') }}</h1><p>{{ t('tools.desc') }}</p></div>
+  <form method="post" action="/tools/redetect"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn">{{ m.icon('refresh','sm') }} {{ t('tools.redetect') }}</button></form>
+</div>
+<div class="grid g3" style="margin-bottom:1rem">
+  {% for g in 'ABC' %}<div class="card"><div class="row">{{ m.grade(g) }}</div><p class="help" style="margin:.5rem 0 0">{{ t('grade.' ~ g ~ '.desc') }}</p></div>{% endfor %}
+</div>
+<div class="card">
+  <form class="row" method="get" style="margin-bottom:.9rem">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('tools.search') }}" class="grow" style="max-width:300px">
+    <select name="grade" style="max-width:170px"><option value="">{{ t('tools.all_grades') }}</option>{% for g in 'ABC' %}<option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ t('grade.' ~ g) }}</option>{% endfor %}</select>
+    <select name="cat" style="max-width:170px"><option value="">{{ t('tools.all_cats') }}</option>{% for c in cats %}<option value="{{ c }}" {% if cat == c %}selected{% endif %}>{{ t('cat.' ~ c) }}</option>{% endfor %}</select>
+    <select name="inst" style="max-width:150px"><option value="">{{ t('tools.all_inst') }}</option><option value="1" {% if inst == '1' %}selected{% endif %}>{{ t('tools.installed') }}</option><option value="0" {% if inst == '0' %}selected{% endif %}>{{ t('tools.not_installed') }}</option></select>
+    <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ t('tools.name') }}</th><th>{{ t('tools.grade') }}</th><th>{{ t('tools.cat') }}</th><th>{{ t('tools.kind') }}</th><th>{{ t('tools.status') }}</th><th>{{ t('tools.version') }}</th><th>{{ t('tools.purpose') }}</th></tr></thead>
+    <tbody>{% for tl in rows %}<tr>
+      <td><a href="/tools/{{ tl.id }}"><b>{{ tl.name }}</b></a></td><td>{{ m.grade(tl.grade) }}</td><td>{{ t('cat.' ~ tl.cat) }}</td><td><span class="chip">{{ tl.kind }}</span></td>
+      <td>{% if tl.installed %}<span class="badge ok">{{ t('tools.installed') }}</span>{% elif tl.bin %}<span class="badge sev-info">{{ t('tools.not_installed') }}</span>{% else %}<span class="badge sev-info plain">{{ t('tools.external') }}</span>{% endif %}
+        {% if tl.planned %}<div class="help">{{ t('tools.integration_planned', m=tl.planned) }}</div>{% endif %}</td>
+      <td class="mono help">{{ tl.version or '-' }}</td><td>{{ L(tl.purpose) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

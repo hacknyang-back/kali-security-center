@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ a.ip }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><div class="crumb"><a href="/assets">{{ t('nav.assets') }}</a> {{ m.icon('chevron','sm') }}</div><h1 class="mono">{{ a.ip }}</h1><p>{{ a.hostname or '' }} {{ a.os or '' }}</p></div>
+  <a class="btn primary" href="/discovery?target={{ a.ip }}">{{ m.icon('radar','sm') }} {{ t('asset.rescan') }}</a>
+</div>
+<div class="split">
+  <div>
+    <section class="card">
+      <div class="card-head">{{ m.icon('server') }}<h2>{{ t('asset.info') }}</h2></div>
+      <dl class="kv">
+        <dt>IP</dt><dd class="mono">{{ a.ip }}</dd><dt>MAC</dt><dd class="mono">{{ a.mac or '-' }} {{ a.vendor or '' }}</dd>
+        <dt>{{ t('asset.hostname') }}</dt><dd>{{ a.hostname or '-' }}</dd><dt>{{ t('asset.os') }}</dt><dd>{{ a.os or '-' }}</dd>
+        <dt>{{ t('asset.device') }}</dt><dd>{{ a.device_type or '-' }}</dd>
+        <dt>{{ t('asset.first_seen') }}</dt><dd>{{ fmt_ts(a.first_seen) }}</dd><dt>{{ t('asset.last_seen') }}</dt><dd>{{ fmt_ts(a.last_seen) }} (<a href="/jobs/{{ a.last_job_id }}">#{{ a.last_job_id }}</a>)</dd>
+      </dl>
+      {% if not a.mac %}<p class="help learn-only">{{ t('asset.no_mac') }}</p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('asset.services') }}</h2></div>
+      {% if svcs %}<div class="table-wrap"><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th>{{ t('asset.last_seen') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
+      {% for s in svcs %}{% set c = port_card(s.port) %}<tr><td>{{ m.port_chip(s.port, s.proto) }}</td><td><span class="badge {{ 'ok' if s.state == 'open' else 'sev-info' }}">{{ s.state }}</span></td><td>{{ s.name }}</td><td>{{ s.product }} {{ s.version }}</td><td style="white-space:nowrap">{{ fmt_ts(s.last_seen) }} <a href="/jobs/{{ s.last_job_id }}">#{{ s.last_job_id }}</a></td>
+      <td class="learn-only">{% if c %}<a href="/learn/{{ c.id }}">{{ L(c.title) }}</a>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="help">{{ t('job.no_ports') }}</p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('asset.findings') }}</h2></div>
+      {% if findings %}<div class="table-wrap"><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.tool') }}</th></tr></thead><tbody>
+      {% for f in findings %}<tr><td>{{ m.sev(f.severity) }}</td><td>{{ f.title }}</td><td>{{ m.fstatus(f.status) }}</td><td>{{ f.source_tool }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="help">{{ t('asset.findings.none') }}</p>{% endif %}
+    </section>
+  </div>
+  {% call m.learn_panel(t('asset.learn.title'), 'detect') %}
+    <p>{{ t('asset.learn.body') }}</p>
+    <ul>{% for k in ['1','2','3'] %}<li>{{ t('asset.learn.p' ~ k) }}</li>{% endfor %}</ul>
+    {{ m.cmd('nmap -sV -p ' ~ (svcs | selectattr('state','equalto','open') | map(attribute='port') | join(',') or '1-1000') ~ ' ' ~ a.ip) }}
+    <p class="help">{{ t('asset.learn.cli') }}</p>
+  {% endcall %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><div class="crumb"><a href="/projects">{{ t('nav.projects') }}</a> {{ m.icon('chevron','sm') }}</div><h1>{{ p.name }}</h1><p>{{ p.purpose or t('project.no_purpose') }}</p></div>
+  <a class="btn primary" href="/discovery">{{ m.icon('radar','sm') }} {{ t('nav.discovery') }}</a>
+</div>
+
+<div class="grid g4" style="margin-bottom:1rem">
+  <div class="card kpi"><span class="label">{{ t('scope') }}</span><span class="value">{{ s.scope }}</span></div>
+  <div class="card kpi"><span class="label">{{ t('kpi.assets') }}</span><a class="value" href="/assets">{{ s.assets }}</a></div>
+  <div class="card kpi"><span class="label">{{ t('kpi.services') }}</span><span class="value">{{ s.services }}</span></div>
+  <div class="card kpi"><span class="label">{{ t('kpi.jobs') }}</span><a class="value" href="/jobs">{{ s.jobs_total }}</a></div>
+</div>
+
+<div class="split">
+  <div>
+    <section class="card" id="scope">
+      <div class="card-head">{{ m.icon('target') }}<h2>{{ t('scope.title') }}</h2><span class="spacer"></span><span class="badge {{ 'ok' if s.scope else 'st-failed' }}">{{ t('scope.default_deny') if not s.scope else t('scope.active', n=s.scope) }}</span></div>
+      {% if error %}<div class="alert error" role="alert">{{ m.icon('alert') }}<span><b class="mono">{{ errval }}</b> — {{ t('err.scope.' ~ error) }}</span></div>{% endif %}
+      {% if scope %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>{{ t('scope.type') }}</th><th>{{ t('scope.value') }}</th><th>{{ t('scope.pinned') }}</th><th>{{ t('scope.note') }}</th><th></th></tr></thead>
+        <tbody>{% for e in scope %}<tr>
+          <td>{% if e.exclude %}<span class="badge st-failed">{{ t('scope.exclude') }}</span>{% else %}<span class="badge ok">{{ t('scope.allow') }}</span>{% endif %} <span class="chip">{{ e.kind }}</span></td>
+          <td class="mono">{{ e.value }}</td>
+          <td class="mono help">{{ e.pinned | join(', ') if e.kind in ('host','url') else '' }}</td>
+          <td>{{ e.note or '' }}</td>
+          <td><form method="post" action="/projects/{{ p.id }}/scope/{{ e.id }}/delete" data-confirm="{{ t('confirm.delete') }}"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm ghost" aria-label="{{ t('delete') }}">{{ m.icon('trash','sm') }}</button></form></td>
+        </tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="alert warn">{{ m.icon('lock') }}<span>{{ t('scope.empty') }}</span></div>{% endif %}
+
+      <form method="post" action="/projects/{{ p.id }}/scope" style="margin-top:1rem">
+        <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+        <div class="row" style="align-items:flex-end">
+          <div class="grow field" style="margin:0"><label for="sv">{{ t('scope.add') }}</label><input id="sv" type="text" name="value" required placeholder="192.168.56.0/24 · 10.0.0.5 · lab.local · http://10.0.0.5:8080"></div>
+          <div class="field" style="margin:0;min-width:160px"><label for="sn">{{ t('scope.note') }}</label><input id="sn" type="text" name="note" maxlength="200"></div>
+          <button class="btn primary">{{ m.icon('plus','sm') }} {{ t('add') }}</button>
+        </div>
+        <div class="row" style="margin-top:.5rem">
+          <label class="check"><input type="checkbox" name="exclude" value="1"><span>{{ t('scope.exclude_entry') }}<small>{{ t('scope.exclude_entry.help') }}</small></span></label>
+          <label class="check"><input type="checkbox" name="public_ack" value="1"><span>{{ t('scope.public_ack') }}<small>{{ t('scope.public_ack.help') }}</small></span></label>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">{{ m.icon('history') }}<h2>{{ t('dash.recent_jobs') }}</h2><span class="spacer"></span><a class="btn sm ghost" href="/jobs">{{ t('view_all') }}</a></div>
+      {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+      {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
+    </section>
+
+    <details class="card">
+      <summary>{{ t('project.edit') }}</summary>
+      <form method="post" action="/projects/{{ p.id }}/edit" style="margin-top:1rem">
+        <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+        <div class="field"><label for="en">{{ t('project.name') }}</label><input id="en" type="text" name="name" value="{{ p.name }}" maxlength="100" required></div>
+        <div class="field"><label for="ep">{{ t('project.purpose') }}</label><input id="ep" type="text" name="purpose" value="{{ p.purpose or '' }}" maxlength="300"></div>
+        <div class="field"><label for="ed">{{ t('project.description') }}</label><textarea id="ed" name="description">{{ p.description or '' }}</textarea></div>
+        <div class="field"><label for="es">{{ t('project.status') }}</label><select id="es" name="status">{% for st in ['active','completed','archived'] %}<option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ t('pstatus.' ~ st) }}</option>{% endfor %}</select></div>
+        <button class="btn primary">{{ t('save') }}</button>
+      </form>
+      <form method="post" action="/projects/{{ p.id }}/delete" style="margin-top:1.4rem;border-top:1px solid var(--border);padding-top:1rem">
+        <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+        <label for="dc">{{ t('project.delete.label', name=p.name) }}</label>
+        <div class="row"><input id="dc" type="text" name="confirm" class="grow" style="max-width:280px"><button class="btn danger">{{ m.icon('trash','sm') }} {{ t('project.delete') }}</button></div>
+        {% if error == 'confirm' %}<p class="help" style="color:var(--crit)">{{ t('project.delete.mismatch') }}</p>{% endif %}
+      </form>
+    </details>
+  </div>
+
+  {% call m.learn_panel(t('scope.learn.title'), 'guard') %}
+    <p>{{ t('scope.learn.body') }}</p>
+    <ul>{% for k in ['1','2','3','4','5'] %}<li>{{ t('scope.learn.p' ~ k) }}</li>{% endfor %}</ul>
+    <details class="learn-more"><summary>{{ t('scope.learn.dns.title') }}</summary><p style="margin-top:.5rem">{{ t('scope.learn.dns') }}</p></details>
+    <details class="learn-more"><summary>{{ t('scope.learn.lab.title') }}</summary><p style="margin-top:.5rem">{{ t('scope.learn.lab') }}</p></details>
+  {% endcall %}
+</div>
+{% endblock %}

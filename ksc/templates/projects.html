@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.projects') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><h1>{{ t('nav.projects') }}</h1><p>{{ t('projects.desc') }}</p></div></div>
+<div class="split">
+  <div class="card">
+    {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{ t('project.name') }}</th><th>{{ t('project.purpose') }}</th><th class="num">{{ t('scope') }}</th><th class="num">{{ t('kpi.assets') }}</th><th class="num">{{ t('kpi.findings') }}</th><th class="num">{{ t('kpi.jobs') }}</th><th>{{ t('project.status') }}</th></tr></thead>
+      <tbody>{% for p in rows %}<tr>
+        <td><a href="/projects/{{ p.id }}"><b>{{ p.name }}</b></a><div class="help">{{ fmt_ts(p.created) }}</div></td>
+        <td class="ellipsis">{{ p.purpose or '-' }}</td><td class="num">{{ p.scope_n }}</td><td class="num">{{ p.assets_n }}</td><td class="num">{{ p.findings_n }}</td><td class="num">{{ p.jobs_n }}</td>
+        <td><span class="badge {{ 'ok' if p.status == 'active' else 'sev-info' }}">{{ t('pstatus.' ~ p.status) }}</span></td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{{ m.empty(t('projects.empty'), t('projects.empty.desc'), 'hack') }}{% endif %}
+  </div>
+  <div>
+    <form class="card" method="post" action="/projects">
+      <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+      <div class="card-head">{{ m.icon('plus') }}<h2>{{ t('project.new') }}</h2></div>
+      <div class="field"><label for="pn">{{ t('project.name') }}</label><input id="pn" type="text" name="name" maxlength="100" required placeholder="{{ t('project.name.ph') }}"></div>
+      <div class="field"><label for="pp">{{ t('project.purpose') }}</label><input id="pp" type="text" name="purpose" maxlength="300" placeholder="{{ t('project.purpose.ph') }}"></div>
+      <div class="field"><label for="pd">{{ t('project.description') }}</label><textarea id="pd" name="description" maxlength="2000"></textarea></div>
+      <button class="btn primary">{{ t('create') }}</button>
+    </form>
+    {% call m.learn_panel(t('projects.learn.title')) %}<p>{{ t('projects.learn.body') }}</p><ul>{% for k in ['1','2','3'] %}<li>{{ t('projects.learn.p' ~ k) }}</li>{% endfor %}</ul>{% endcall %}
+  </div>
+</div>
+{% endblock %}
