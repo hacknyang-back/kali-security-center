@@ -40,6 +40,6 @@ Version: see `VERSION` · Updated: 2026-12-05
 - BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
 
 ## 다음 작업
-1. 1.0.0: VERSION 갱신, 체크섬, 최종 보고(REQUIREMENTS §20)
-2. 이후 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시 목록 포함
+1. 1.0.0 릴리스 완료(VERSION, SHA256SUMS). 다음 세션 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시 목록,
+   Lynis·Trivy 설치 후 로컬 실행 검증(USER_ACTIONS), 서명 정책 → GitHub Release
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분(3,266 템플릿, -rl 20)

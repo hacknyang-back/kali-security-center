@@ -20,3 +20,7 @@ sudo apt install -y pipx && pipx install checkov
 
 선택: Playwright MCP 플러그인이 Google Chrome을 요구합니다. 필요하면 `npx playwright install chrome`(sudo 필요).
 KSC 자체 UI 검증은 시스템 Chromium으로 동작하므로 필수가 아닙니다.
+
+패킷 캡처(/traffic)도 추가 권한이 필요 없습니다: Kali의 `/usr/bin/dumpcap`에 `cap_net_raw,cap_net_admin`이 있고 현재 사용자가 `wireshark` 그룹입니다.
+그룹에 없다면: `sudo usermod -aG wireshark $USER` 후 재로그인.
+OpenVAS·Suricata·PingCastle·Trivy·Checkov·Lynis·airodump-ng 결과 가져오기는 도구 설치 없이 동작합니다.

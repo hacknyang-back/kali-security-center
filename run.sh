@@ -11,7 +11,11 @@ case "${1:-}" in
   --stop|--restart)
     if running; then kill "$(cat "$PID")"; sleep 1; echo "KSC stopped."; fi; rm -f "$PID"
     [ "$1" = --stop ] && exit 0 ;;
-  *) if running; then echo "KSC is already running (pid $(cat "$PID")). Use ./run.sh --restart"; exit 0; fi ;;
+  "") ;;
+  *) echo "usage: ./run.sh [--stop|--restart|--reset-password]"; exit 2 ;;
+esac
+case "${1:-}" in
+  "") if running; then echo "KSC is already running (pid $(cat "$PID")). Use ./run.sh --restart"; exit 0; fi ;;
 esac
 echo $$ > "$PID"
 exec .venv/bin/python -m ksc
