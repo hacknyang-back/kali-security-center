@@ -1,0 +1,66 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ ftitle(f) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="grow"><div class="crumb"><a href="/vulns">{{ t('nav.vulns') }}</a> {{ m.icon('chevron','sm') }} #{{ f.id }}</div>
+    <h1>{{ m.sev(f.severity) }} {{ ftitle(f) }}</h1><p class="mono">{{ f.target }}{% if f.port %} · port {{ f.port }}{% endif %}</p></div>
+  <a class="btn primary" href="{{ rerun }}">{{ m.icon('refresh','sm') }} {{ t('finding.rerun') }}</a>
+</div>
+<div class="split">
+  <div>
+    <section class="card">
+      <div class="card-head">{{ m.icon('info') }}<h2>{{ t('finding.facts') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('rep.fact') }}</span></div>
+      <dl class="kv">
+        <dt>{{ t('finding.status') }}</dt><dd>{{ m.fstatus(f.status) }}</dd>
+        <dt>{{ t('finding.confidence') }}</dt><dd>{{ t('conf.' ~ f.confidence) }} <span class="help">— {{ t('conf.' ~ f.confidence ~ '.desc') }}</span></dd>
+        <dt>{{ t('finding.tool') }}</dt><dd>{% for tl in f.source_tool.split(',') %}<a class="chip" href="/tools/{{ 'curl' if tl == 'webcheck' else tl }}">{{ tl }}</a> {% endfor %}{% if ',' in f.source_tool %}<span class="help">{{ t('finding.multi_tool') }}</span>{% endif %}</dd>
+        {% if a %}<dt>{{ t('nav.assets') }}</dt><dd><a class="mono" href="/assets/{{ a.id }}">{{ a.ip }}</a></dd>{% endif %}
+        <dt>CVE / CWE / CVSS</dt><dd>{% if f.cve or f.cwe or f.cvss %}<span class="mono">{{ f.cve or '-' }} / {{ f.cwe or '-' }} / {{ f.cvss or '-' }}</span> <span class="help">({{ t('rep.from_tool') }})</span>{% else %}<span class="help">{{ t('finding.no_cve') }}</span>{% endif %}</dd>
+        <dt>{{ t('asset.first_seen') }}</dt><dd>{{ fmt_ts(f.first_seen) }}</dd><dt>{{ t('asset.last_seen') }}</dt><dd>{{ fmt_ts(f.last_seen) }}</dd>
+      </dl>
+      <span class="label-tag">{{ t('finding.evidence') }}</span>
+      <pre class="term">{{ f.evidence or '-' }}</pre>
+      {% if f.description %}<span class="label-tag">{{ t('finding.tool_desc') }}</span><p>{{ f.description }}</p>{% endif %}
+      {% if f.remediation %}<span class="label-tag">{{ t('finding.tool_fix') }}</span><p>{{ f.remediation }}</p>{% endif %}
+    </section>
+
+    {% if kb %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('layers') }}<h2>{{ L(kb.title) }}</h2><span class="spacer"></span><span class="edu-label">{{ t('rep.analysis') }}</span></div>
+      <div class="steps92">
+        {% for k in ['discovery','evidence','understanding','risk','remediation','verification'] if kb.steps[k] %}
+        <section><h3><small>{{ loop.index }} · {{ k | upper }}</small> {{ t('steps92.' ~ k) }}</h3><p>{{ L(kb.steps[k]) }}</p>
+          {% if kb.cmds and kb.cmds[k] %}{% for x in kb.cmds[k] %}{{ m.cmd(x) }}{% endfor %}{% endif %}</section>
+        {% endfor %}
+      </div>
+      <p style="margin-top:.6rem"><a href="/learn/{{ kb.id }}">{{ t('learn.more') }} →</a></p>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-head">{{ m.icon('history') }}<h2>{{ t('finding.timeline') }}</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>{{ t('job.time') }}</th><th>{{ t('finding.event') }}</th><th>{{ t('job.tool') }}</th><th>{{ t('audit.detail') }}</th></tr></thead><tbody>
+      {% for e in events %}<tr><td style="white-space:nowrap">{{ fmt_ts(e.ts) }}</td><td><span class="badge {{ {'reverified':'ok','regressed':'st-failed','not_detected':'warn','created':'sev-low'}.get(e.kind, 'sev-info') }}">{{ t('ev.' ~ e.kind) }}</span></td>
+        <td>{% if e.job_id %}<a href="/jobs/{{ e.job_id }}">#{{ e.job_id }}</a> {{ e.tool }}{% endif %}</td>
+        <td>{% if e.kind == 'status' %}{{ t('fs.' ~ e.detail.from) }} → <b>{{ t('fs.' ~ e.detail.to) }}</b> ({{ e.detail.by }}){% if e.detail.note %}: {{ e.detail.note }}{% endif %}{% else %}{{ e.detail }}{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+  <div>
+    <form class="card" method="post" action="/findings/{{ f.id }}/status">
+      <input type="hidden" name="csrf" value="{{ sess.csrf }}">
+      <div class="card-head">{{ m.icon('wrench') }}<h2>{{ t('finding.change_status') }}</h2></div>
+      <div class="field"><label for="st">{{ t('finding.status') }}</label><select id="st" name="status">{% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ t('fs.' ~ s) }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="nt">{{ t('finding.note') }}</label><textarea id="nt" name="note" maxlength="2000" placeholder="{{ t('finding.note.ph') }}">{{ f.note or '' }}</textarea></div>
+      <button class="btn primary">{{ t('save') }}</button>
+    </form>
+    {% call m.learn_panel(t('finding.learn.title'), 'guard') %}
+      <ul>{% for s in ['discovered','suspected','needs_review','confirmed','false_positive','resolved','reverified'] %}<li><b>{{ t('fs.' ~ s) }}</b> — {{ t('fs.' ~ s ~ '.desc') }}</li>{% endfor %}</ul>
+      <p class="help">{{ t('finding.learn.verify') }}</p>
+    {% endcall %}
+    {% if jobs %}<section class="card" style="margin-top:1rem"><div class="card-head"><h3>{{ t('finding.jobs') }}</h3></div>
+      {% for j in jobs %}<p style="margin:.3rem 0"><a href="/jobs/{{ j.id }}">#{{ j.id }}</a> {{ m.status(j.status) }} <span class="help">{{ fmt_ts(j.created) }}</span></p><div class="cmd" style="margin-bottom:.5rem"><code>{{ j.display_cmd }}</code></div>{% endfor %}
+    </section>{% endif %}
+  </div>
+</div>
+{% endblock %}

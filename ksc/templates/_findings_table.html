@@ -1,0 +1,11 @@
+{% if rows %}<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('job.target') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.confidence') }}</th><th>{{ t('finding.tool') }}</th><th>{{ t('asset.last_seen') }}</th></tr></thead>
+  <tbody>{% for f in rows %}<tr>
+    <td>{{ m.sev(f.severity) }}</td>
+    <td style="min-width:14rem"><a href="/findings/{{ f.id }}"><b>{{ ftitle(f) }}</b></a>{% if f.cve %} <span class="chip">{{ f.cve }}</span>{% endif %}</td>
+    <td class="mono">{{ f.target }}</td><td>{{ m.fstatus(f.status) }}</td>
+    <td><span class="badge plain {{ 'ok' if f.confidence == 'confirmed' else ('sev-low' if f.confidence == 'firm' else 'warn') }}" title="{{ t('conf.' ~ f.confidence ~ '.desc') }}">{{ t('conf.' ~ f.confidence) }}</span></td>
+    <td>{% for tl in f.source_tool.split(',') %}<span class="chip">{{ tl }}</span> {% endfor %}</td>
+    <td style="white-space:nowrap">{{ fmt_ts(f.last_seen) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}{{ m.empty(t('findings.empty'), t('findings.empty.desc'), 'guard') }}{% endif %}

@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import VERSION, auth, content, db, i18n, nmap, runner, scope, tools
+from . import VERSION, auth, content, db, findings, i18n, nmap, reports, runner, scope, tools, webtools
 
 BASE = Path(__file__).parent
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -19,19 +19,20 @@ app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 tpl = Jinja2Templates(directory=BASE / "templates")
 tpl.env.filters["fromjson"] = json.loads
 runner.PARSERS["nmap"] = nmap.parse_job
+runner.PARSERS.update({k: v.parse for k, v in webtools.TOOLS.items()})
 
 SEVERITIES = ["critical", "high", "medium", "low", "info"]
 # (path, key, icon, milestone-if-not-ready). Unready areas stay visible as "coming (Mx)".
 NAV = [
     ("overview", [("/", "nav.dashboard", "gauge", None), ("/projects", "nav.projects", "folder", None),
                   ("/assets", "nav.assets", "server", None)]),
-    ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", "M2"),
-                ("/web", "nav.web", "globe", "M2"), ("/system", "nav.system", "terminal", "M4"),
+    ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", None),
+                ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", "M4"),
                 ("/ad", "nav.ad", "sitemap", "M4"), ("/traffic", "nav.traffic", "activity", "M4"),
                 ("/crypto", "nav.crypto", "key", "M3"), ("/wireless", "nav.wireless", "wifi", "M4"),
                 ("/threat", "nav.threat", "alert", "M4"), ("/container", "nav.container", "box", "M4"),
                 ("/forensics", "nav.forensics", "search", "M4")]),
-    ("respond", [("/remediation", "nav.remediation", "wrench", "M2"), ("/reports", "nav.reports", "file", "M2")]),
+    ("respond", [("/remediation", "nav.remediation", "wrench", None), ("/reports", "nav.reports", "file", None)]),
     ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", "M3"),
                    ("/tools", "nav.tools", "toolbox", None)]),
     ("system", [("/jobs", "nav.jobs", "history", None), ("/settings", "nav.settings", "settings", None),
@@ -74,7 +75,7 @@ def page(req: Request, name: str, **ctx):
                untranslated=lambda o: i18n.missing(o, lang),
                project=current_project(req), projects=db.q("SELECT id,name FROM projects ORDER BY id DESC"),
                path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, severities=SEVERITIES,
-               port_card=content.port_card, card=content.get)
+               port_card=content.port_card, card=content.get, ftitle=lambda f: findings.title(f, lang))
     return tpl.TemplateResponse(req, name, ctx)
 
 
@@ -360,21 +361,31 @@ def discovery(req: Request, target: str = ""):
                 installed=tools.installed("nmap"), nmap_tool=tools.get("nmap"), defaults=nmap.DEFAULTS)
 
 
-def _nmap_prepare(req, body):
+TOOLS = {"nmap": nmap, **webtools.TOOLS}
+
+
+def _prepare(req, tid, body):
+    tool = TOOLS.get(tid)
+    if not tool:
+        raise nmap.OptionError("unknown_tool")
     p = current_project(req)
     if not p:
         raise scope.ScopeError("no_project")
-    t = scope.check(p["id"], str(body.get("target", "")))
-    argv, ex, opts = nmap.build(t, body.get("options") or {})
-    return p, t, argv, ex, opts
+    t = scope.check(p["id"], str(body.get("target", "")), want=tool.want)
+    if tool is nmap:
+        argv, ex, opts = nmap.build(t, body.get("options") or {})
+    else:
+        opts = webtools.normalize(tool, body.get("options") or {})
+        argv, ex = tool.build(t, opts)
+    return tool, p, t, argv, ex, opts
 
 
-@app.post("/api/nmap/preview")
-async def nmap_preview(req: Request):
+@app.post("/api/{tid}/preview")
+async def tool_preview(req: Request, tid: str):
     body = await req.json()
     lang = prefs(req)["lang"]
     try:
-        p, t, argv, ex, opts = _nmap_prepare(req, body)
+        tool, p, t, argv, ex, opts = _prepare(req, tid, body)
     except scope.ScopeError as e:
         return err(req, f"scope.{e}")
     except nmap.OptionError as e:
@@ -383,26 +394,169 @@ async def nmap_preview(req: Request):
             "explain": [{"token": tok, "text": i18n.t(lang, "ex." + k)} for tok, k in ex]}
 
 
-@app.post("/api/nmap/run")
-async def nmap_run(req: Request):
+@app.post("/api/{tid}/run")
+async def tool_run(req: Request, tid: str):
     body = await req.json()
     try:
-        p, t, argv, ex, opts = _nmap_prepare(req, body)
+        tool, p, t, argv, ex, opts = _prepare(req, tid, body)
     except scope.ScopeError as e:
         return err(req, f"scope.{e}")
     except nmap.OptionError as e:
         return err(req, f"opt.{e}")
-    if not tools.installed("nmap"):
+    if not tools.installed(tool.bin):
         return err(req, "tool_missing")
     raw_input = str(body["target"])
-    # re-check scope (and re-resolve DNS) at exec time; the tool still only receives the verified value
-    def pre():
-        if scope.check(p["id"], raw_input).value != t.value:
+
+    def pre():  # re-check scope (and re-resolve DNS) at exec time; the tool only ever gets the verified value
+        if scope.check(p["id"], raw_input, want=tool.want).value != t.value:
             raise scope.ScopeError("changed")
-    jid = runner.submit(p["id"], "nmap", "discovery", raw_input, argv, options=opts, pre=pre,
-                        helper="nmap (cap_net_raw)" if opts["scan"] == "sS" or opts["O"] else "")
-    db.audit(req.state.sess["username"], "job_submit", f"#{jid} nmap {t.value}")
+    helper = "nmap (cap_net_raw)" if tool is nmap and (opts["scan"] == "sS" or opts["O"]) else ""
+    jid = runner.submit(p["id"], tid, tool.want, raw_input, argv, options={**opts, "_ip": t.ips[0] if t.ips else ""},
+                        pre=pre, helper=helper)
+    db.audit(req.state.sess["username"], "job_submit", f"#{jid} {tid} {t.value}")
     return {"job": jid}
+
+
+# ---------- web security / vulnerability assessment ----------
+def web_targets(pid):
+    """Suggested URLs: URL scope entries + HTTP(S) services Nmap actually found."""
+    out = []
+    for e in db.q("SELECT value FROM scope WHERE project_id=? AND kind='url' AND exclude=0", pid):
+        sch, rest = e["value"].split("://")
+        host, port = rest.rsplit(":", 1)
+        out.append(f"{sch}://{host}" + ("" if port == ("443" if sch == "https" else "80") else f":{port}") + "/")
+    for s in db.q("""SELECT a.ip, s.port, s.name FROM services s JOIN assets a ON a.id=s.asset_id WHERE a.project_id=? AND s.state='open'
+                     AND (s.name LIKE '%http%' OR s.port IN (80,443,8000,8008,8080,8443,8888)) ORDER BY a.ip, s.port""", pid):
+        sch = "https" if "ssl" in s["name"] or "https" in s["name"] or s["port"] in (443, 8443) else "http"
+        host = f"[{s['ip']}]" if ":" in s["ip"] else s["ip"]
+        out.append(f"{sch}://{host}" + ("" if s["port"] == (443 if sch == "https" else 80) else f":{s['port']}") + "/")
+    return list(dict.fromkeys(out))
+
+
+def finding_rows(pid, sev="", status="", tool="", q="", open_only=False):
+    sql, args = "SELECT * FROM findings WHERE project_id=? AND is_sample=0", [pid]
+    for col, v in (("severity", sev), ("status", status)):
+        if v:
+            sql += f" AND {col}=?"
+            args.append(v)
+    if tool:
+        sql += " AND ','||source_tool||',' LIKE ?"
+        args.append(f"%,{tool},%")
+    if q:
+        sql += " AND (title LIKE ? OR target LIKE ? OR IFNULL(cve,'') LIKE ? OR evidence LIKE ?)"
+        args += [f"%{q}%"] * 4
+    if open_only:
+        sql += " AND status NOT IN ('false_positive','resolved','reverified')"
+    return db.q(sql + """ ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2
+                          WHEN 'low' THEN 3 ELSE 4 END, last_seen DESC""", *args)
+
+
+def tool_page(req, name, tids, **ctx):
+    p = current_project(req)
+    pid = p["id"] if p else 0
+    jobs = db.q(f"SELECT * FROM jobs WHERE project_id=? AND tool IN ({','.join('?' * len(tids))}) ORDER BY id DESC LIMIT 15", pid, *tids)
+    for j in jobs:
+        j["summary"] = json.loads(j["summary"]) if j["summary"] else None
+    return page(req, name, jobs=jobs, targets=web_targets(pid) if p else [],
+                specs={t: TOOLS[t] for t in tids}, inst={t: tools.get(TOOLS[t].bin) for t in tids}, **ctx)
+
+
+@app.get("/vulns", response_class=HTMLResponse)
+def vulns(req: Request, sev: str = "", status: str = "", tool: str = "", q: str = "", target: str = ""):
+    p = current_project(req)
+    rows = finding_rows(p["id"], sev, status, tool, q) if p else []
+    return tool_page(req, "vulns.html", ["nuclei", "nikto"], rows=rows, sev=sev, status=status, tool=tool, q=q,
+                     target=target, statuses=findings.STATUSES)
+
+
+@app.get("/web", response_class=HTMLResponse)
+def web(req: Request, target: str = ""):
+    p = current_project(req)
+    latest = {}
+    if p:  # newest successful result per origin and tool
+        for j in db.q("SELECT * FROM jobs WHERE project_id=? AND tool IN ('webcheck','sslscan','whatweb') AND status IN ('success','failed') AND summary IS NOT NULL ORDER BY id DESC", p["id"]):
+            try:
+                sch, host, port, _ = scope._split_url(j["target"])
+            except scope.ScopeError:
+                continue
+            o = latest.setdefault(f"{sch}://{host}:{port}", {})
+            o.setdefault(j["tool"], {**j, "summary": json.loads(j["summary"])})
+    rows = finding_rows(p["id"], tool="webcheck", open_only=True) + finding_rows(p["id"], tool="sslscan", open_only=True) if p else []
+    return tool_page(req, "web.html", ["webcheck", "sslscan", "whatweb"], latest=latest, target=target,
+                     rows=list({r["id"]: r for r in rows}.values()))
+
+
+@app.get("/findings/{fid}", response_class=HTMLResponse)
+def finding_detail(req: Request, fid: int):
+    f = db.one("SELECT * FROM findings WHERE id=?", fid)
+    if not f:
+        return RedirectResponse("/vulns", status_code=303)
+    ev = db.q("SELECT e.*, j.tool, j.display_cmd FROM finding_events e LEFT JOIN jobs j ON j.id=e.job_id WHERE finding_id=? ORDER BY e.id", fid)
+    for e in ev:
+        if e["kind"] == "status":
+            e["detail"] = json.loads(e["detail"])
+    a = db.one("SELECT * FROM assets WHERE id=?", f["asset_id"]) if f["asset_id"] else None
+    jobs = db.q("SELECT DISTINCT j.* FROM jobs j JOIN finding_events e ON e.job_id=j.id WHERE e.finding_id=? ORDER BY j.id", fid)
+    tool0 = f["source_tool"].split(",")[0]
+    rerun = "/web" if tool0 in ("webcheck", "sslscan", "whatweb") else "/vulns"
+    return page(req, "finding.html", f=f, events=ev, a=a, jobs=jobs, kb=content.get(f["kb_id"]) if f["kb_id"] else None,
+                statuses=findings.STATUSES, rerun=f"{rerun}?target={f['target']}/")
+
+
+@app.post("/findings/{fid}/status")
+def finding_status(req: Request, fid: int, status: str = Form(...), note: str = Form("")):
+    try:
+        findings.set_status(fid, status, note, req.state.sess["username"])
+    except ValueError:
+        pass
+    return RedirectResponse(f"/findings/{fid}", status_code=303)
+
+
+@app.get("/remediation", response_class=HTMLResponse)
+def remediation(req: Request):
+    p = current_project(req)
+    pid = p["id"] if p else 0
+    rows = finding_rows(pid) if p else []
+    groups = {"todo": [f for f in rows if f["status"] in ("discovered", "suspected", "needs_review", "confirmed")],
+              "resolved": [f for f in rows if f["status"] == "resolved"],
+              "verified": [f for f in rows if f["status"] == "reverified"],
+              "fp": [f for f in rows if f["status"] == "false_positive"]}
+    checklist = {}
+    for f in groups["todo"]:
+        if f["kb_id"]:
+            checklist.setdefault(f["kb_id"], []).append(f)
+    verif = db.q("""SELECT e.*, f.title, f.rule_id, f.source_tool, f.target, f.severity FROM finding_events e JOIN findings f ON f.id=e.finding_id
+                    WHERE f.project_id=? AND e.kind IN ('reverified','regressed','not_detected') ORDER BY e.id DESC LIMIT 30""", pid)
+    return page(req, "remediation.html", groups=groups, checklist=checklist, verif=verif, s=stats(pid) if p else None)
+
+
+@app.get("/reports", response_class=HTMLResponse)
+def reports_page(req: Request):
+    p = current_project(req)
+    d = reports.data(p["id"], prefs(req)["lang"]) if p else None
+    return page(req, "reports.html", d=d)
+
+
+@app.get("/reports/{pid}/report.{fmt}")
+def report_export(req: Request, pid: int, fmt: str):
+    lang = prefs(req)["lang"]
+    if not db.one("SELECT id FROM projects WHERE id=?", pid):
+        return Response("not found", status_code=404)
+    d = reports.data(pid, lang)
+    t = lambda k, **kw: i18n.t(lang, k, **kw)
+    name = f"ksc-report-{pid}-{time.strftime('%Y%m%d-%H%M')}"
+    db.audit(req.state.sess["username"], "report_export", f"project={pid} {fmt}")
+    if fmt == "json":
+        return Response(reports.to_json(d), media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{name}.json"'})
+    if fmt == "csv":
+        return Response("\ufeff" + reports.to_csv(d), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
+    if fmt == "md":
+        return Response(reports.to_md(d, t), media_type="text/markdown; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{name}.md"'})
+    if fmt == "html":
+        p = prefs(req)
+        return tpl.TemplateResponse(req, "report.html", {"d": d, "t": t, "L": lambda o: i18n.L(o, lang), "lang": lang,
+                                                         "fmt_ts": fmt_ts, "version": VERSION, "theme": p["theme"]})
+    return Response("unknown format", status_code=400)
 
 
 # ---------- jobs / audit ----------
@@ -445,8 +599,12 @@ def job_detail(req: Request, jid: int, compare: int = 0):
             if o and o["summary"]:
                 older, newer = (json.loads(o["summary"]), j["summary"]) if compare < jid else (j["summary"], json.loads(o["summary"]))
                 diff = nmap.diff(older, newer)
-    return page(req, "job.html", j=j, hosts=hosts, diff=diff, others=others, compare=compare,
-                nmap_tool=tools.get("nmap"))
+    jf = db.q("""SELECT f.*, e.kind ev FROM finding_events e JOIN findings f ON f.id=e.finding_id WHERE e.job_id=?
+                 AND e.kind IN ('created','seen','reverified','regressed','not_detected') ORDER BY e.kind='not_detected', f.id""", jid)
+    spec = TOOLS.get(j["tool"])
+    return page(req, "job.html", j=j, hosts=hosts, diff=diff, others=others, compare=compare, jf=jf,
+                nmap_tool=tools.get("nmap"), tool_info=tools.get(spec.bin) if spec else None,
+                rerun=("/discovery" if j["tool"] == "nmap" else "/web" if j["tool"] in ("webcheck", "sslscan", "whatweb") else "/vulns"))
 
 
 @app.get("/api/jobs/{jid}")

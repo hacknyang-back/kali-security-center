@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.vulns') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('bug','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.vulns') }}</h1><p>{{ t('vulns.desc') }}</p></div>
+  <a class="btn" href="/remediation">{{ m.icon('wrench','sm') }} {{ t('nav.remediation') }}</a></div>
+{% if not project %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>{% else %}
+
+<section class="card" style="margin-bottom:1rem">
+  <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('findings.title') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
+  <form class="row" method="get" style="margin-bottom:.9rem">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('findings.search') }}" class="grow" style="max-width:280px">
+    <select name="sev" style="max-width:150px"><option value="">{{ t('sev') }}: {{ t('all') }}</option>{% for s in severities %}<option value="{{ s }}" {% if sev == s %}selected{% endif %}>{{ t('sev.' ~ s) }}</option>{% endfor %}</select>
+    <select name="status" style="max-width:170px"><option value="">{{ t('finding.status') }}: {{ t('all') }}</option>{% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ t('fs.' ~ s) }}</option>{% endfor %}</select>
+    <select name="tool" style="max-width:150px"><option value="">{{ t('finding.tool') }}: {{ t('all') }}</option>{% for tl in ['nuclei','nikto','webcheck','sslscan'] %}<option value="{{ tl }}" {% if tool == tl %}selected{% endif %}>{{ tl }}</option>{% endfor %}</select>
+    <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
+  </form>
+  {% include '_findings_table.html' %}
+</section>
+
+<div class="split">
+  <div class="grid g2" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    {{ m.toolform('nuclei', specs.nuclei, inst.nuclei, targets, target) }}
+    {{ m.toolform('nikto', specs.nikto, inst.nikto, targets, target) }}
+  </div>
+  {% call m.learn_panel(t('vulns.learn.title'), 'detect') %}
+    <p>{{ t('vulns.learn.body') }}</p>
+    <ul>{% for k in ['1','2','3','4'] %}<li>{{ t('vulns.learn.p' ~ k) }}</li>{% endfor %}</ul>
+    <details class="learn-more"><summary>{{ t('vulns.learn.cvss.title') }}</summary><p style="margin-top:.5rem">{{ t('vulns.learn.cvss') }}</p></details>
+    <details class="learn-more"><summary>{{ t('vulns.learn.safe.title') }}</summary><p style="margin-top:.5rem">{{ t('vulns.learn.safe') }}</p></details>
+    <p style="margin-top:.7rem"><a href="/learn?type=vuln">{{ t('learn.more') }} →</a></p>
+  {% endcall %}
+</div>
+
+{% if jobs %}<section class="card" style="margin-top:1rem">
+  <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') | replace('Nmap', 'Nuclei / Nikto') }}</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+  {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ t('findings.count', n=j.summary.findings) if j.summary and j.summary.findings is defined else '-' }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
+  </tbody></table></div></section>{% endif %}
+{% endif %}
+{% endblock %}

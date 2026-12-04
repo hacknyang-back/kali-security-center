@@ -14,6 +14,9 @@ class OptionError(ValueError):
     pass
 
 
+id, bin, want, learn = "nmap", "nmap", "host", "tool-nmap"
+
+
 def normalize(opts: dict) -> dict:
     o = dict(DEFAULTS)
     for k, v in (opts or {}).items():

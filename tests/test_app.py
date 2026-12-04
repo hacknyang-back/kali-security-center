@@ -28,7 +28,7 @@ def test_csrf_required(client):
 
 def test_pages_render(client):
     for p in ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/nmap", "/learn", "/learn/port-ssh",
-              "/learn/tool-nmap", "/settings", "/about", "/vulns", "/reports", "/account/password"]:
+              "/learn/tool-nmap", "/settings", "/about", "/vulns", "/web", "/remediation", "/reports", "/account/password"]:
         for lang in ("ko", "en"):
             client.cookies.set("lang", lang)
             r = client.get(p)

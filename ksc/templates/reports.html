@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.reports') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('file','sm') }} {{ t('navg.respond') }}</div><h1>{{ t('nav.reports') }}</h1><p>{{ t('rep.desc') }}</p></div></div>
+{% if not d %}<div class="card">{{ m.empty(t('dash.no_project'), t('dash.no_project.desc'), 'hack', t('project.new'), '/projects') }}</div>{% else %}
+<div class="split">
+  <section class="card">
+    <div class="card-head">{{ m.icon('file') }}<h2>{{ d.project.name }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('rep.db_only') }}</span></div>
+    <dl class="kv">
+      <dt>{{ t('rep.purpose') }}</dt><dd>{{ d.project.purpose or '-' }}</dd>
+      <dt>{{ t('rep.scope') }}</dt><dd class="mono">{{ d.scope | map(attribute='value') | join(', ') or '-' }}</dd>
+      <dt>{{ t('kpi.assets') }} / {{ t('kpi.services') }}</dt><dd>{{ d.assets | length }} / {{ d.open_services }}</dd>
+      <dt>{{ t('kpi.findings') }}</dt><dd>{{ d.findings | length }} — {% for k, n in d.severity.items() %}{{ t('sev.' ~ k) }} {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</dd>
+      <dt>{{ t('kpi.jobs') }}</dt><dd>{{ d.jobs | length }}</dd>
+    </dl>
+    <span class="label-tag">{{ t('rep.export') }}</span>
+    <div class="row">
+      <a class="btn primary" href="/reports/{{ d.project.id }}/report.html" target="_blank" rel="noopener">{{ m.icon('external','sm') }} HTML / PDF</a>
+      <a class="btn" href="/reports/{{ d.project.id }}/report.md">Markdown</a>
+      <a class="btn" href="/reports/{{ d.project.id }}/report.json">JSON</a>
+      <a class="btn" href="/reports/{{ d.project.id }}/report.csv">CSV</a>
+    </div>
+    <p class="help" style="margin-top:.6rem">{{ t('rep.pdf_help') }}</p>
+  </section>
+  {% call m.learn_panel(t('rep.learn.title'), 'ok') %}
+    <p>{{ t('rep.learn.body') }}</p>
+    <ul>{% for k in ['1','2','3'] %}<li>{{ t('rep.learn.p' ~ k) }}</li>{% endfor %}</ul>
+  {% endcall %}
+</div>
+{% endif %}
+{% endblock %}

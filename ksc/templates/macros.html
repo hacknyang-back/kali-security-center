@@ -8,7 +8,7 @@
 
 {% macro grade(g) %}<span class="badge grade-{{ g }}" title="{{ t('grade.' ~ g ~ '.desc') }}">{{ t('grade.' ~ g) }}</span>{% endmacro %}
 
-{% macro cmd(text, id='') %}<div class="cmd"><code {% if id %}id="{{ id }}"{% endif %}>{{ text }}</code><button type="button" class="copy" data-copy aria-label="{{ t('copy') }}" title="{{ t('copy') }}">{{ icon('copy', 'sm') }}</button></div>{% endmacro %}
+{% macro cmd(text, id='', attr='') %}<div class="cmd"><code {% if id %}id="{{ id }}"{% endif %} {{ attr }}>{{ text }}</code><button type="button" class="copy" data-copy aria-label="{{ t('copy') }}" title="{{ t('copy') }}">{{ icon('copy', 'sm') }}</button></div>{% endmacro %}
 
 {% macro tr_badge(obj) %}{% if untranslated(obj) %}<span class="untranslated">{{ t('untranslated') }}</span>{% endif %}{% endmacro %}
 
@@ -23,4 +23,35 @@
   <div class="lp-head"><img src="/static/img/nyang-{{ img }}.svg" alt=""><div><b>{{ t('learning_mode') }}</b><h3>{{ title }}</h3></div></div>
   {{ caller() }}
 </aside>
+{% endmacro %}
+
+{% macro cmd_block() %}
+<span class="label-tag">{{ t('cmd.planned') }}</span>
+{{ cmd('', attr='data-cmd-preview') }}
+<div class="alert error" data-cmd-error hidden style="margin-top:.6rem">{{ icon('lock') }}<span></span></div>
+<span class="label-tag">{{ t('cmd.explain') }}</span>
+<ul class="explain" data-cmd-explain></ul>
+{% endmacro %}
+
+{% macro toolform(tid, spec, inst, targets, target='') %}
+<form class="card" data-tool-form="{{ tid }}" data-placeholder="{{ t('disc.enter_target') }}" autocomplete="off">
+  <div class="card-head">{{ icon('terminal') }}<h2>{{ t('tf.' ~ tid) }}</h2><span class="spacer"></span>
+    {% if inst and inst.installed %}<span class="badge ok plain mono">{{ inst.name }} {{ inst.version }}</span>{% else %}<span class="badge st-failed">{{ t('tools.not_installed') }}</span>{% endif %}</div>
+  <p class="help" style="margin-top:-.4rem">{{ t('tf.' ~ tid ~ '.desc') }}</p>
+  {% if inst and not inst.installed %}<div class="alert warn">{{ icon('alert') }}<span>{{ t('tool.install') }}: <code>sudo apt install -y {{ inst.pkg }}</code></span></div>{% endif %}
+  <div class="field">
+    <label for="target-{{ tid }}">{{ t('tf.target_url') }}</label>
+    <input id="target-{{ tid }}" type="text" name="target" value="{{ target }}" placeholder="http://192.168.56.10/ · https://lab.local:8443/" spellcheck="false">
+    <div class="row" style="margin-top:.45rem;gap:.35rem"><span class="help" style="margin:0">{{ t('tf.suggested') }}</span>
+      {% for u in targets %}<button type="button" class="chip" data-fill-target="{{ u }}">{{ u }}</button>{% else %}<span class="help" style="margin:0">{{ t('tf.no_targets') }}</span>{% endfor %}</div>
+  </div>
+  {% for o in spec.OPTIONS %}
+    {% if o.kind == 'select' %}<div class="field"><label for="{{ tid }}-{{ o.name }}">{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</label>
+      <select id="{{ tid }}-{{ o.name }}" name="{{ o.name }}">{% for c in o.choices %}<option value="{{ c }}" {% if c == o.default %}selected{% endif %}>{{ t('opt.' ~ tid ~ '.' ~ o.name ~ '.' ~ c) }}</option>{% endfor %}</select></div>
+    {% else %}<label class="check"><input type="checkbox" name="{{ o.name }}" {% if o.default %}checked{% endif %}><span>{{ t('opt.' ~ tid ~ '.' ~ o.name) }}</span></label>{% endif %}
+  {% endfor %}
+  {{ cmd_block() }}
+  <div class="row end" style="margin-top:1rem"><span class="help grow" style="margin:0">{{ t('disc.run_note') }}</span>
+    <button class="btn primary" data-run disabled>{{ icon('play','sm') }} {{ t('run') }}</button></div>
+</form>
 {% endmacro %}

@@ -45,11 +45,7 @@
         </fieldset>
       </div>
 
-      <span class="label-tag">{{ t('cmd.planned') }}</span>
-      {{ m.cmd('', 'cmd-preview') }}
-      <div class="alert error" id="cmd-error" hidden style="margin-top:.6rem">{{ m.icon('lock') }}<span></span></div>
-      <span class="label-tag">{{ t('cmd.explain') }}</span>
-      <ul class="explain" id="cmd-explain"></ul>
+      {{ m.cmd_block() }}
       <div class="row end" style="margin-top:1rem">
         <span class="help grow" style="margin:0">{{ t('disc.run_note') }}</span>
         <button class="btn primary" data-run disabled>{{ m.icon('play','sm') }} {{ t('run') }}</button>

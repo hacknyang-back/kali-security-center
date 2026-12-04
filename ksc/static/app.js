@@ -72,16 +72,16 @@ document.addEventListener('jobdone', e => { if (e.target.dataset.reloadOnDone !=
 // --- tool form: preview command from the SAME server-side builder that executes ---
 function toolForm(form) {
   const kind = form.dataset.toolForm;
-  const cmdEl = $('#cmd-preview'), exEl = $('#cmd-explain'), errEl = $('#cmd-error'), runBtn = $('[data-run]', form);
+  const cmdEl = $('[data-cmd-preview]', form), exEl = $('[data-cmd-explain]', form), errEl = $('[data-cmd-error]', form), runBtn = $('[data-run]', form);
   function payload() {
-    const fd = new FormData(form), opts = {};
+    const opts = {};
     for (const el of form.elements) {
       if (!el.name || el.name === 'target') continue;
       if (el.type === 'checkbox') opts[el.name] = el.checked;
       else if (el.type === 'radio') { if (el.checked) opts[el.name] = el.value; }
       else opts[el.name] = el.value;
     }
-    return { target: fd.get('target') || '', options: opts };
+    return { target: form.elements.target.value.trim(), options: opts };
   }
   let t;
   async function update() {
@@ -106,7 +106,7 @@ $$('[data-tool-form]').forEach(toolForm);
 
 // --- target quick-fill ---
 $$('[data-fill-target]').forEach(b => b.addEventListener('click', () => {
-  const i = $('input[name=target]'); i.value = b.dataset.fillTarget; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus();
+  const i = (b.closest('form') || document).querySelector('input[name=target]'); i.value = b.dataset.fillTarget; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus();
 }));
 
 // --- step-through visualizations: [data-steps] with children [data-step] ---
@@ -120,3 +120,4 @@ $$('[data-steps]').forEach(v => {
   $('[data-step-play]', ctrl)?.addEventListener('click', () => { show(0); let k = 0; const it = setInterval(() => { k++; if (k >= caps.length) clearInterval(it); else show(k); }, 1400); });
   show(0);
 });
+$('[data-print]')?.addEventListener('click', () => print());

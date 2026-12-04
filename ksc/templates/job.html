@@ -4,7 +4,7 @@
 <div class="page-head">
   <div class="grow"><div class="crumb"><a href="/jobs">{{ t('nav.jobs') }}</a> {{ m.icon('chevron','sm') }} {{ j.project_name or '-' }}</div>
     <h1>#{{ j.id }} · {{ j.tool }} <span class="mono" style="font-size:.9rem;color:var(--muted)">{{ j.target }}</span></h1></div>
-  {% if j.tool == 'nmap' %}<a class="btn" href="/discovery?target={{ j.target | urlencode }}">{{ m.icon('refresh','sm') }} {{ t('job.rerun') }}</a>{% endif %}
+  <a class="btn" href="{{ rerun }}?target={{ j.target | urlencode }}">{{ m.icon('refresh','sm') }} {{ t('job.rerun') }}</a>
 </div>
 
 <div class="split">
@@ -48,6 +48,17 @@
     </section>
     {% endif %}
 
+    {% if jf %}
+    <section class="card">
+      <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('job.findings') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('job.parsed.src') }}</span></div>
+      <div class="table-wrap"><table><thead><tr><th>{{ t('finding.event') }}</th><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th></tr></thead><tbody>
+      {% for f in jf %}<tr><td><span class="badge {{ {'reverified':'ok','regressed':'st-failed','not_detected':'warn','created':'sev-low'}.get(f.ev, 'sev-info') }}">{{ t('ev.' ~ f.ev) }}</span></td>
+        <td>{{ m.sev(f.severity) }}</td><td style="min-width:14rem"><a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a></td><td>{{ m.fstatus(f.status) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    {% elif j.tool != 'nmap' and j.status == 'success' %}<section class="card"><p class="help" style="margin:0">{{ t('job.no_findings') }}</p></section>
+    {% endif %}
+
     {% if others %}
     <section class="card">
       <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('job.compare') }}</h2></div>
@@ -68,6 +79,12 @@
       <span class="label-tag">{{ t('cmd.explain') }}</span>
       <ul class="explain">{% for o in nmap_tool.options if o.flag in j.display_cmd %}<li><code>{{ o.flag }}</code><span>{{ L(o) }}</span></li>{% endfor %}</ul>
       <details class="learn-more"><summary>{{ t('job.learn.verify.title') }}</summary><p style="margin-top:.5rem">{{ t('job.learn.verify') }}</p>{{ m.cmd('ss -tlnp   # ' ~ t('job.learn.verify.local')) }}{{ m.cmd('nc -vz ' ~ j.target ~ ' 22') }}</details>
+    {% endcall %}
+    {% elif tool_info %}
+    {% call m.learn_panel(tool_info.name, 'detect') %}
+      <p>{{ L(tool_info.purpose) }}</p>
+      <p class="help">{{ t('job.learn.nonnmap') }}</p>
+      <p><a href="/tools/{{ tool_info.id }}">{{ t('learn.more') }} →</a></p>
     {% endcall %}
     {% endif %}
     <section class="card" style="margin-top:1rem">
