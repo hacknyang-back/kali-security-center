@@ -580,7 +580,8 @@
    "concept-open-port"
   ],
   "refs": [
-   "https://learn.microsoft.com/troubleshoot/windows-server/networking/netbios-name-resolution"
+   "https://www.rfc-editor.org/rfc/rfc1001",
+   "https://www.rfc-editor.org/rfc/rfc1002"
   ]
  },
  {

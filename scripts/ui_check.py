@@ -20,7 +20,11 @@ PAGES = ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/n
          "/learn/vuln-cookie-flags", "/learn/concept-tls", "/learn/concept-dns",
          "/system", "/ad", "/traffic", "/wireless", "/threat", "/container", "/forensics",
          "/easy", "/easy/network", "/easy/network?step=1", "/easy/web?step=2", "/easy/packet?step=0", "/easy/crypto?step=0",
-         "/easy/forensics?step=1", "/easy/vuln?step=4", "/easy/ad?step=0", "/easy/network?step=5", "/tools/nuclei"]
+         "/easy/forensics?step=1", "/easy/vuln?step=4", "/easy/ad?step=0", "/easy/network?step=5", "/tools/nuclei",
+         "/tools?area=crypto", "/tools?mode=external&status=missing", "/tools?q=zzzz", "/tools/rockyou", "/tools/pingcastle", "/tools/volatility3",
+         "/tools/compare/nmap-netdiscover", "/tools/compare/burp-zap", "/learn/concept-ip"]
+
+OPEN_JS = "document.querySelectorAll('details.related-tools').forEach(d => d.open = true)"
 
 # Layout defects a person would see: content spilling out of its card, and text squeezed into a 1-2 character column.
 LAYOUT_JS = """() => {
@@ -195,6 +199,7 @@ def main():
                 ctx.add_cookies([{"name": "lang", "value": lang, "url": URL}, {"name": "theme", "value": theme, "url": URL}])
                 for path in PAGES:
                     pg.goto(URL + path)
+                    pg.evaluate(OPEN_JS)
                     pg.wait_for_timeout(350)  # let the entry animation settle before measuring
                     for problem in pg.evaluate(LAYOUT_JS):
                         errors.append(f"{path} [{lang}/{theme}] {problem}")
@@ -206,7 +211,8 @@ def main():
             pg.set_viewport_size({"width": w, "height": h})
             for path in PAGES:
                 pg.goto(URL + path)
-                if path in ("/", "/easy", "/easy/network?step=1"):
+                pg.evaluate(OPEN_JS)
+                if path in ("/", "/easy", "/easy/network?step=1", "/tools", "/crypto"):
                     pg.screenshot(path=OUT / f"{(path.strip('/').replace('/', '_').replace('?', '_').replace('=', '') or 'dashboard')}-{w}.png", full_page=True)
                 if pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"):
                     errors.append(f"horizontal overflow at {w}px: {path}")

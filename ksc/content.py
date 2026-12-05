@@ -42,3 +42,7 @@ def _samples() -> dict:
 def samples(tool: str) -> dict | None:
     """Educational sample result for a tool: content only, never written to the DB or mixed with project data."""
     return _samples().get(tool)
+
+
+def comparisons() -> list[dict]:
+    return json.loads((LEARN.parent / "compare.json").read_text("utf-8"))

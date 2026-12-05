@@ -11,6 +11,7 @@ Version: see `VERSION` · Updated: 2026-12-05
 | 1.1 UI/UX·교육 접근성 | ✅ 완료·검증 (Kali 시스템 대시보드, 프로젝트 없는 교육 모드·샘플, 디자인 개선) |
 | M4 확장 영역 | ✅ 완료·검증 (7개 영역 실제 실행/가져오기 + 증거 보관소 + 교육 카드 8) |
 | 1.2 Easy Center·교육 경험 | ✅ 완료·검증 (가이드 실습 11종, 학습/Pro 통합, 시각화 14종, 콘텐츠 검증 기록) |
+| 1.3 Tool Discovery·1차 마무리 | ✅ 완료·검증 (도구 88·비교 10, 11개 메뉴 관련 도구, 활용 방식 4종, 링크·출력 형식 검증) |
 
 ## 구현됨 (실제 동작)
 - 로그인(scrypt, 최초 1회 비밀번호 출력·강제 변경, 실패 rate limit), 세션 쿠키 HttpOnly+SameSite=Strict, CSRF, 보안 헤더/CSP
@@ -60,12 +61,23 @@ Version: see `VERSION` · Updated: 2026-12-05
 - 콘텐츠: OWASP Top 10 2025 매핑, concept-ip 카드, 공개키 설명 오류 수정, 참고 자료 보강 → docs/CONTENT_VERIFICATION.md
 - ui_check: Easy Center 화면 추가, 카드 밖 넘침·세로 글자 검사, 390/768px 전 화면 가로 스크롤 검사
 
+## 1.3 추가 (2026-12-05) — 1차 개발 마무리
+- 단일 데이터: `content/tools.json`(도구) + `content/compare.json`(비교) → `tools.catalog()`가 감지 결과·활용 방식(mode)·설치 상태(status)·설치 명령을 붙여
+  도구센터·도구 상세·비교·영역 화면의 관련 도구·Easy Center 준비물/다른 도구·대시보드·학습 카드가 모두 같은 값을 사용
+- 도구 88개(활용 방식: 직접 실습 13 · 결과 가져오기 8 · 외부 프로그램 44 · 학습 23), 분야 다중 지정(areas), 환경(env: kali/windows/service/source/hardware/dataset)
+- 설치 상태는 `shutil.which`/파일 존재로 실측(설치됨·미설치), 실측할 수 없는 것은 환경으로 표시(Windows 필요·별도 환경 필요·확인 필요)
+- 새 패키지명은 pkg.kali.org와 Debian 파일 목록으로 확인한 것만 기록. Kali 패키지가 없는 도구(kube-bench·Prowler·Falco·Volatility 3·NetworkMiner·Wazuh·MobSF·PingCastle)는 공식 문서 링크만 제공
+- 비교 10쌍, 기준 6개(목적·환경·데이터·출력·활용·학습 포인트)
+- 대시보드 도구 현황·학습 카드의 도구 상자도 활용 방식으로 표시(A/B/C 등급은 내부 안전 구분으로만 유지: C는 실행 불가)
+
 ## 준비 중 (이유)
 - Lynis/Trivy/Checkov/Suricata 직접 실행: 미설치(USER_ACTIONS) — 결과 가져오기는 동작
 - BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
 
 ## 다음 작업
-1. 콘텐츠: CONTENT_VERIFICATION.md '미확인' 항목(KISA 최신 판, 카드 80장 참고 링크 전수 확인, CVSS v4 문구, 가져오기 도구 실제 출력)
-2. Easy Center: HTTPS 실습 노드에서 sslscan 단계·Nuclei 재검증 단계 실제 확인, 시나리오 추가(Trivy 로컬 이미지 직접 실행, DNS 탐색)
-3. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시·Easy Center 실습 요약, 인쇄용 보고서 스타일
+1차 개발(1.3.0) 완료. 2차 후보:
+1. 콘텐츠: KISA 상세가이드 최신 판을 공식 사이트에서 확인, 학습 카드 본문과 원문 내용 대조(링크 접속은 1.3에서 확인)
+2. 실제 출력 확인이 남은 가져오기: Suricata eve.json·PingCastle XML·Checkov·airodump-ng·OpenVAS(실 센서·도메인·장비 필요)
+3. Easy Center: HTTPS 실습 노드에서 sslscan 단계, Nuclei 재검증 단계, Trivy 직접 실행 시나리오
+4. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 Easy Center 실습 요약
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분; 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음

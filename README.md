@@ -20,11 +20,17 @@ Data and raw tool output: `~/.local/share/ksc` (override with `KSC_DATA`). Optio
 1. Log in with the printed password, set a new one.
 2. Projects & Scope → create a project → register only IPs/ranges/hosts you own or have written permission for.
 3. Network Discovery → pick a target from the scope → review the command → Run.
-4. Click any port to open its learning card. Toggle Learning/Pro mode in the top bar.
+4. Click any port to open its learning card. New to a topic? Start in **Easy Center** (guided labs).
+5. **Tool Center** is a catalog of 88 tools: search, filter by area / install status / environment / how KSC uses it, compare similar tools.
 
 ## Safety model
 Default-deny scope checked on the server and again right before execution · argv-only execution (no shell) ·
-allow-listed options · non-root web process · timeouts, cancellation, output caps · tools graded A (run) / B (import) / C (education only).
+allow-listed options · non-root web process · timeouts, cancellation, output caps · tools shown by how KSC uses them — hands-on in KSC, import & analyse results, external program, learning material
+(internal grades A/B/C; C tools never run). Install status is measured on the host and never implies KSC can run a tool.
+
+## Extending
+One tool = one object in `ksc/content/tools.json`; one comparison = one object in `ksc/content/compare.json`;
+one guided lab = one object in `ksc/content/easy.json`. See ARCHITECTURE.md; `tests/test_discovery.py` validates references.
 
 ## Development
 `.venv/bin/python -m pytest -q` · `scripts/ui_check.py` (Playwright + system Chromium) · docs: CLAUDE.md, ARCHITECTURE.md, PROJECT_STATUS.md, VERIFICATION.md

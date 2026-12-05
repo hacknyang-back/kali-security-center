@@ -86,7 +86,11 @@ def page(req: Request, name: str, **ctx):
                untranslated=lambda o: i18n.missing(o, lang),
                project=current_project(req), projects=db.q("SELECT id,name FROM projects ORDER BY id DESC"),
                path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, fmt_bytes=fmt_bytes, severities=SEVERITIES,
-               port_card=content.port_card, card=content.get, samples=content.samples, ftitle=lambda f: findings.title(f, lang))
+               port_card=content.port_card, card=content.get, samples=content.samples, ftitle=lambda f: findings.title(f, lang),
+               area_tools=tools.for_area, area_comps=lambda a: [c for c in content.comparisons()
+                                                                 if any(a in (tools.get(x) or {}).get("areas", []) for x in c["tools"])])
+    ctx.setdefault("area_icon", AREA_ICON)
+    ctx.setdefault("rel_area", req.url.path.strip("/") if req.url.path.strip("/") in AREA_KEYS else None)
     return tpl.TemplateResponse(req, name, ctx)
 
 
@@ -224,9 +228,8 @@ def dashboard(req: Request):
     jobs = db.q("SELECT * FROM jobs WHERE project_id=? ORDER BY id DESC LIMIT 6", pid) if pid else []
     findings = db.q("""SELECT * FROM findings WHERE project_id=? AND is_sample=0 AND status!='false_positive'
                        ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, last_seen DESC LIMIT 6""", pid) if pid else []
-    det = tools.detect()
-    reg = tools.registry()
-    toolsum = {g: (sum(1 for t in reg if t["grade"] == g and det[t["id"]]["installed"]), sum(1 for t in reg if t["grade"] == g)) for g in "ABC"}
+    cat = tools.catalog()
+    toolsum = {mo: (sum(1 for t in cat if t["mode"] == mo and t["installed"]), sum(1 for t in cat if t["mode"] == mo)) for mo in tools.MODES}
     return page(req, "dashboard.html", s=stats(pid), assets=assets, top_ports=top_ports, jobs=jobs,
                 findings=findings, toolsum=toolsum, topo=topology(assets), sys=sysinfo.snapshot(), active=active_jobs())
 
@@ -747,23 +750,36 @@ def job_cancel(req: Request, jid: int):
 
 
 # ---------- tools ----------
+AREA_KEYS = ["discovery", "vulns", "web", "system", "ad", "traffic", "crypto", "wireless", "threat", "container", "forensics"]
+AREA_ICON = {p.strip("/"): i for _, items in NAV for p, k, i, m in items}
+
+
 @app.get("/tools", response_class=HTMLResponse)
-def tool_center(req: Request, q: str = "", grade: str = "", cat: str = "", inst: str = ""):
-    det = tools.detect()
-    rows = []
+def tool_center(req: Request, q: str = "", area: str = "", mode: str = "", status: str = "", env: str = ""):
+    """Tool Discovery catalog: one registry (content/tools.json) + live detection; filters are plain GET params."""
     lang = prefs(req)["lang"]
-    for t in tools.registry():
-        t.update(det.get(t["id"], {}))
-        hay = (t["name"] + " " + i18n.L(t["purpose"], lang) + " " + t["cat"]).lower()
-        if q and q.lower() not in hay or grade and t["grade"] != grade or cat and t["cat"] != cat:
+    allt = tools.catalog()
+    rows = []
+    for t in allt:
+        hay = " ".join([t["id"], t["name"], i18n.L(t["purpose"], lang), *t.get("areas", []), *(o["flag"] for o in t.get("options", []))]).lower()
+        if (q and q.lower() not in hay or area and area not in t.get("areas", []) or mode and t["mode"] != mode
+                or status and t["status"] != status or env and t.get("env", "kali") != env):
             continue
-        if inst == "1" and not t["installed"] or inst == "0" and t["installed"]:
-            continue
-        t["install_cmd"] = tools.install_cmd(t)
         rows.append(t)
-    cats = sorted({t["cat"] for t in tools.registry()})
-    return page(req, "tools.html", rows=rows, q=q, grade=grade, cat=cat, inst=inst, cats=cats,
-                easy_tools={x for sc in easy.SCENARIOS for x in sc["tools"]})
+    counts = {a: sum(1 for t in allt if a in t.get("areas", [])) for a in AREA_KEYS}
+    return page(req, "tools.html", rows=rows, total=len(allt), q=q, area=area, mode=mode, status=status, env=env,
+                areas=AREA_KEYS, area_icon=AREA_ICON, counts=counts, modes=tools.MODES,
+                mcount={mo: sum(1 for t in allt if t["mode"] == mo) for mo in tools.MODES},
+                comps=content.comparisons(), easy_tools={x for sc in easy.SCENARIOS for x in sc["tools"]})
+
+
+@app.get("/tools/compare/{cid}", response_class=HTMLResponse)
+def tool_compare(req: Request, cid: str):
+    c = next((c for c in content.comparisons() if c["id"] == cid), None)
+    if not c:
+        return RedirectResponse("/tools", status_code=303)
+    cat = {t["id"]: t for t in tools.catalog()}
+    return page(req, "tool_compare.html", c=c, a=cat[c["tools"][0]], b=cat[c["tools"][1]], area_icon=AREA_ICON)
 
 
 @app.post("/tools/redetect")
@@ -774,13 +790,15 @@ def tools_redetect(req: Request):
 
 @app.get("/tools/{tid}", response_class=HTMLResponse)
 def tool_detail(req: Request, tid: str):
-    t = tools.get(tid)
+    cat = {t["id"]: t for t in tools.catalog()}
+    t = cat.get(tid)
     if not t:
         return RedirectResponse("/tools", status_code=303)
-    t["install_cmd"] = tools.install_cmd(t)
     runs = db.q("SELECT * FROM jobs WHERE tool=? ORDER BY id DESC LIMIT 10", tid)
+    peers = [x for x in cat.values() if x["id"] != tid and set(x.get("areas", [])) & set(t.get("areas", []))]
     return page(req, "tool.html", tl=t, runs=runs, raw=tools.nmap_raw_capable() if tid == "nmap" else None,
-                scens=[sc for sc in easy.SCENARIOS if tid in sc["tools"]])
+                scens=[sc for sc in easy.SCENARIOS if tid in sc["tools"] or sc["area"].strip("/") in t.get("areas", [])],
+                comps=[c for c in content.comparisons() if tid in c["tools"]], peers=peers[:12], area_icon=AREA_ICON)
 
 
 # ---------- learning ----------
@@ -875,7 +893,7 @@ def learn_card(req: Request, cid: str):
                     p["id"], *c["ports"])
     if c["type"] == "vuln" and p:
         seen = db.q("SELECT * FROM findings WHERE project_id=? AND kb_id=? AND is_sample=0 ORDER BY last_seen DESC", p["id"], cid)
-    tl = tools.get(c["tool"]) if c.get("tool") else None
+    tl = next((t for t in tools.catalog() if t["id"] == c["tool"]), None) if c.get("tool") else None
     return page(req, "card.html", c=c, seen=seen, tl=tl)
 
 
@@ -915,9 +933,8 @@ def favicon():
 @app.get("/easy", response_class=HTMLResponse)
 def easy_hub(req: Request):
     p = current_project(req)
-    inst = tools.detect()
     return page(req, "easy.html", scenarios=easy.SCENARIOS, prog=easy.all_progress(p["id"] if p else 0),
-                tinfo={t["id"]: {**t, **inst.get(t["id"], {})} for t in tools.registry()})
+                tinfo={t["id"]: t for t in tools.catalog()})
 
 
 def _easy_target(st, prog):
@@ -977,9 +994,8 @@ def easy_scenario(req: Request, sid: str, step: int = -1, job: int = 0):
         ctx["sjobs"] = db.q(f"SELECT * FROM jobs WHERE project_id=? AND id IN ({','.join('?' * len(ids))}) ORDER BY id", pid, *ids) if ids else []
         ctx["sfind"] = db.q(f"""SELECT DISTINCT f.* FROM finding_events e JOIN findings f ON f.id=e.finding_id
                                 WHERE e.job_id IN ({','.join('?' * len(ids))}) ORDER BY f.id""", *ids) if ids else []
-    inst = tools.detect()
     return page(req, "easy_scenario.html", s=s, st=st, i=i, prog=prog, j=j, jf=jf, target=_easy_target(st, prog),
-                tinfo={t["id"]: {**t, **inst.get(t["id"], {})} for t in tools.registry()},
+                tinfo={t["id"]: t for t in tools.catalog()},
                 capture=evidence.CAPTURE, **ctx)
 
 

@@ -1,0 +1,10 @@
+{# expects `tl` from tools.catalog(): installation status, KSC mode and environment are shown independently #}
+<a class="tool-card" href="/tools/{{ tl.id }}">
+  <div class="tc-top">
+    <span class="tc-ico">{{ m.icon(area_icon.get((tl.areas or ['x'])[0], 'toolbox') if area_icon is defined else 'toolbox') }}</span>
+    <div class="grow"><b>{{ tl.name }}</b>{% if tl.version %}<span class="mono tc-ver">{{ tl.version | truncate(18, true, '…') }}</span>{% endif %}</div>
+    <span class="tst tst-{{ tl.status }}" title="{{ t('tst.' ~ tl.status) }}"><i></i>{{ t('tst.' ~ tl.status) }}</span>
+  </div>
+  <p>{{ L(tl.purpose) | truncate(96) }}</p>
+  <div class="tc-tags"><span class="mtag md-{{ tl.mode }}">{{ t('mode.' ~ tl.mode) }}</span>{% if easy_tools is defined and tl.id in easy_tools %}<span class="mtag md-easy">{{ m.icon('spark','sm') }} Easy</span>{% endif %}</div>
+</a>

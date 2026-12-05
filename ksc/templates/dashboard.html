@@ -67,8 +67,8 @@
   <div class="grid g2" style="margin-top:1rem">
     <div class="card">
       <div class="card-head">{{ m.icon('toolbox','sm') }}<h3>{{ t('dash.tools') }}</h3><span class="spacer"></span><a href="/tools" class="btn sm ghost">{{ t('view_all') }}</a></div>
-      {% for g in 'ABC' %}
-        <div class="hbar"><span>{{ m.grade(g) }}</span><span class="track"><i style="width:{{ (100 * toolsum[g][0] / toolsum[g][1]) | round }}%"></i></span><b class="num">{{ toolsum[g][0] }}/{{ toolsum[g][1] }}</b></div>
+      {% for g in toolsum %}
+        <div class="hbar"><span><a class="mtag md-{{ g }}" href="/tools?mode={{ g }}">{{ t('mode.' ~ g) }}</a></span><span class="track"><i style="width:{{ (100 * toolsum[g][0] / toolsum[g][1]) | round }}%"></i></span><b class="num">{{ toolsum[g][0] }}/{{ toolsum[g][1] }}</b></div>
       {% endfor %}
       <p class="help">{{ t('dash.tools.help') }}</p>
     </div>

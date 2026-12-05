@@ -60,7 +60,13 @@
     "ko": "XML 출력. KSC가 이 파일을 파싱해 자산·서비스로 저장",
     "en": "XML output. KSC parses it into assets and services"
    }
-  ]
+  ],
+  "areas": [
+   "discovery",
+   "vulns"
+  ],
+  "env": "kali",
+  "docs": "https://nmap.org/book/man.html"
  },
  {
   "id": "netdiscover",
@@ -88,7 +94,13 @@
     "ko": "탐색할 범위(CIDR)",
     "en": "Range (CIDR) to scan"
    }
-  ]
+  ],
+  "areas": [
+   "discovery"
+  ],
+  "env": "kali",
+  "mode": "external",
+  "docs": "https://www.kali.org/tools/netdiscover/"
  },
  {
   "id": "dig",
@@ -115,7 +127,14 @@
     "ko": "루트부터 위임 경로를 따라가며 질의",
     "en": "Follow delegation from the root"
    }
-  ]
+  ],
+  "areas": [
+   "discovery",
+   "web"
+  ],
+  "env": "kali",
+  "docs": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility",
+  "mode": "external"
  },
  {
   "id": "nuclei",
@@ -158,7 +177,12 @@
     "ko": "초당 요청 수 제한",
     "en": "Requests per second limit"
    }
-  ]
+  ],
+  "areas": [
+   "vulns"
+  ],
+  "env": "kali",
+  "docs": "https://docs.projectdiscovery.io/tools/nuclei/overview"
  },
  {
   "id": "nikto",
@@ -196,7 +220,13 @@
     "ko": "최대 실행 시간",
     "en": "Maximum run time"
    }
-  ]
+  ],
+  "areas": [
+   "vulns",
+   "web"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/sullo/nikto/wiki"
  },
  {
   "id": "searchsploit",
@@ -224,7 +254,13 @@
     "ko": "색상 코드 제거",
     "en": "No colour codes"
    }
-  ]
+  ],
+  "areas": [
+   "vulns"
+  ],
+  "env": "kali",
+  "mode": "external",
+  "docs": "https://www.exploit-db.com/searchsploit"
  },
  {
   "id": "curl",
@@ -272,7 +308,12 @@
     "ko": "인증서 검증 생략 (자체 서명 실습 서버용). 검증 결과는 별도 표시",
     "en": "Skip certificate verification (self-signed lab servers); validation is reported separately"
    }
-  ]
+  ],
+  "areas": [
+   "web"
+  ],
+  "env": "kali",
+  "docs": "https://curl.se/docs/manpage.html"
  },
  {
   "id": "whatweb",
@@ -300,7 +341,12 @@
     "ko": "JSON 결과 파일",
     "en": "JSON log file"
    }
-  ]
+  ],
+  "areas": [
+   "web"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/urbanadventurer/WhatWeb/wiki"
  },
  {
   "id": "sslscan",
@@ -328,7 +374,13 @@
     "ko": "색상 코드 제거",
     "en": "No colour codes"
    }
-  ]
+  ],
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/rbsec/sslscan"
  },
  {
   "id": "testssl",
@@ -345,7 +397,14 @@
    "ko": "TLS/SSL 설정을 상세 점검하는 셸 스크립트 기반 도구",
    "en": "Detailed TLS/SSL configuration checker (shell script)"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web",
+   "crypto"
+  ],
+  "env": "kali",
+  "mode": "external",
+  "docs": "https://testssl.sh/doc/testssl.1.html"
  },
  {
   "id": "openssl",
@@ -378,7 +437,12 @@
     "ko": "SHA-256 해시 계산",
     "en": "Compute SHA-256 digest"
    }
-  ]
+  ],
+  "areas": [
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://docs.openssl.org/master/man1/openssl/"
  },
  {
   "id": "lynis",
@@ -411,7 +475,13 @@
     "ko": "사용자 입력 대기 없이 진행",
     "en": "Do not wait for user input"
    }
-  ]
+  ],
+  "areas": [
+   "system",
+   "vulns"
+  ],
+  "env": "kali",
+  "docs": "https://cisofy.com/documentation/lynis/"
  },
  {
   "id": "dumpcap",
@@ -439,7 +509,12 @@
     "ko": "N초 후 자동 종료",
     "en": "Stop after N seconds"
    }
-  ]
+  ],
+  "areas": [
+   "traffic"
+  ],
+  "env": "kali",
+  "docs": "https://www.wireshark.org/docs/man-pages/dumpcap.html"
  },
  {
   "id": "tshark",
@@ -477,12 +552,18 @@
     "ko": "이름 해석 안 함(외부 DNS 질의 방지)",
     "en": "No name resolution (no outbound DNS lookups)"
    }
-  ]
+  ],
+  "areas": [
+   "traffic",
+   "threat"
+  ],
+  "env": "kali",
+  "docs": "https://www.wireshark.org/docs/man-pages/tshark.html"
  },
  {
   "id": "trivy",
   "name": "Trivy",
-  "grade": "A",
+  "grade": "B",
   "cat": "container",
   "bin": "trivy",
   "pkg": "trivy",
@@ -510,12 +591,19 @@
     "ko": "JSON 출력",
     "en": "JSON output"
    }
-  ]
+  ],
+  "areas": [
+   "container",
+   "vulns"
+  ],
+  "env": "kali",
+  "docs": "https://trivy.dev/latest/docs/",
+  "mode": "import"
  },
  {
   "id": "checkov",
   "name": "Checkov",
-  "grade": "A",
+  "grade": "B",
   "cat": "container",
   "bin": "checkov",
   "pkg": "",
@@ -539,7 +627,13 @@
     "ko": "JSON 출력",
     "en": "JSON output"
    }
-  ]
+  ],
+  "areas": [
+   "container"
+  ],
+  "env": "kali",
+  "docs": "https://www.checkov.io/1.Welcome/Quick%20Start.html",
+  "mode": "import"
  },
  {
   "id": "file",
@@ -567,7 +661,12 @@
     "ko": "MIME 유형 출력",
     "en": "Print MIME type"
    }
-  ]
+  ],
+  "areas": [
+   "forensics"
+  ],
+  "env": "kali",
+  "docs": "https://man7.org/linux/man-pages/man1/file.1.html"
  },
  {
   "id": "exiftool",
@@ -595,7 +694,12 @@
     "ko": "태그 그룹 표시",
     "en": "Show tag groups"
    }
-  ]
+  ],
+  "areas": [
+   "forensics"
+  ],
+  "env": "kali",
+  "docs": "https://exiftool.org/exiftool_pod.html"
  },
  {
   "id": "sha256sum",
@@ -618,7 +722,13 @@
     "ko": "체크섬 파일과 비교 검증",
     "en": "Verify against a checksum file"
    }
-  ]
+  ],
+  "areas": [
+   "forensics",
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html"
  },
  {
   "id": "openvas",
@@ -635,7 +745,16 @@
    "ko": "네트워크 취약점 스캐너 플랫폼. 설치·초기화가 무거워 KSC는 XML 보고서 가져오기를 지원",
    "en": "Network vulnerability scanning platform. Heavy to set up, so KSC imports its XML reports"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "vulns"
+  ],
+  "env": "service",
+  "docs": "https://greenbone.github.io/docs/latest/",
+  "req": {
+   "ko": "Greenbone 서비스(스캐너·DB·웹 UI)를 별도로 설치·초기화해야 합니다(gvm-setup).",
+   "en": "Needs the Greenbone services (scanner, DB, web UI) set up separately (gvm-setup)."
+  }
  },
  {
   "id": "zap",
@@ -652,7 +771,13 @@
    "ko": "웹 애플리케이션 프록시·스캐너. KSC는 JSON/XML 보고서 가져오기",
    "en": "Web app proxy/scanner. KSC imports its JSON/XML reports"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali",
+  "mode": "external",
+  "docs": "https://www.zaproxy.org/docs/"
  },
  {
   "id": "burpsuite",
@@ -669,7 +794,17 @@
    "ko": "웹 요청·응답 가로채기 및 분석 프록시. KSC는 내보낸 XML 이슈 가져오기",
    "en": "Intercepting proxy for web requests. KSC imports exported XML issues"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali",
+  "mode": "external",
+  "docs": "https://portswigger.net/burp/documentation",
+  "req": {
+   "ko": "Community 판은 무료, Professional은 상용 라이선스입니다.",
+   "en": "Community edition is free; Professional needs a commercial licence."
+  }
  },
  {
   "id": "bloodhound",
@@ -686,7 +821,17 @@
    "ko": "AD 객체 간 권한 관계를 그래프로 분석. KSC는 승인된 수집 JSON을 가져와 시각화",
    "en": "Graph analysis of AD permission relationships. KSC imports authorized collection JSON"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "service",
+  "mode": "external",
+  "docs": "https://bloodhound.specterops.io/home",
+  "req": {
+   "ko": "BloodHound CE는 데이터베이스와 웹 서버를 함께 띄웁니다. 수집기(SharpHound/bloodhound.py)가 도메인 데이터를 모읍니다.",
+   "en": "BloodHound CE runs with a database and web server; collectors (SharpHound/bloodhound.py) gather domain data."
+  }
  },
  {
   "id": "pingcastle",
@@ -703,7 +848,16 @@
    "ko": "Windows에서 실행하는 AD 보안 평가 도구. KSC는 XML 보고서 가져오기",
    "en": "AD security assessment tool (runs on Windows). KSC imports its XML report"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "windows",
+  "docs": "https://www.pingcastle.com/documentation/",
+  "req": {
+   "ko": "도메인에 가입된 Windows에서 실행합니다. KSC는 XML 보고서를 가져옵니다.",
+   "en": "Runs on a domain-joined Windows host; KSC imports its XML report."
+  }
  },
  {
   "id": "suricata",
@@ -720,7 +874,16 @@
    "ko": "시그니처 기반 IDS/IPS. KSC는 eve.json 이벤트 로그 가져오기",
    "en": "Signature-based IDS/IPS. KSC imports eve.json event logs"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "threat"
+  ],
+  "env": "service",
+  "docs": "https://docs.suricata.io/",
+  "req": {
+   "ko": "트래픽을 볼 수 있는 위치(미러 포트·인라인)에 센서로 둡니다.",
+   "en": "Deploy as a sensor where it can see traffic (mirror port or inline)."
+  }
  },
  {
   "id": "zeek",
@@ -737,7 +900,14 @@
    "ko": "네트워크 트래픽을 구조화된 로그(conn, dns, http)로 기록하는 분석 프레임워크",
    "en": "Network analysis framework writing structured logs (conn, dns, http)"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "threat",
+   "traffic"
+  ],
+  "env": "service",
+  "mode": "external",
+  "docs": "https://docs.zeek.org/"
  },
  {
   "id": "wazuh",
@@ -754,7 +924,17 @@
    "ko": "호스트 기반 침입 탐지 및 보안 이벤트 관리 플랫폼",
    "en": "Host intrusion detection and security event platform"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "threat"
+  ],
+  "env": "service",
+  "mode": "external",
+  "docs": "https://documentation.wazuh.com/current/",
+  "req": {
+   "ko": "Wazuh 서버(인덱서·대시보드)와 각 호스트의 에이전트가 필요합니다. Kali 패키지가 없습니다.",
+   "en": "Needs the Wazuh server (indexer, dashboard) and agents on hosts; not a Kali package."
+  }
  },
  {
   "id": "aircrack-ng",
@@ -782,7 +962,15 @@
     "ko": "모니터 모드 인터페이스(airmon-ng start wlan0로 생성)",
     "en": "Monitor-mode interface (created with airmon-ng start wlan0)"
    }
-  ]
+  ],
+  "areas": [
+   "wireless"
+  ],
+  "env": "kali",
+  "req": {
+   "ko": "모니터 모드를 지원하는 USB 무선 어댑터를 VM에 연결해야 합니다.",
+   "en": "Needs a monitor-mode USB wireless adapter passed through to the VM."
+  }
  },
  {
   "id": "kismet",
@@ -799,7 +987,17 @@
    "ko": "무선 네트워크 탐지·스니퍼. KSC는 기존 로그 분석과 교육만 제공",
    "en": "Wireless network detector/sniffer. KSC offers log analysis and education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "wireless"
+  ],
+  "env": "hardware",
+  "mode": "external",
+  "docs": "https://www.kismetwireless.net/docs/readme/intro/kismet/",
+  "req": {
+   "ko": "모니터 모드 무선 어댑터가 필요합니다.",
+   "en": "Needs a monitor-mode wireless adapter."
+  }
  },
  {
   "id": "mobsf",
@@ -816,7 +1014,17 @@
    "ko": "모바일 앱 정적·동적 분석 프레임워크. KSC는 JSON 보고서 가져오기",
    "en": "Mobile app static/dynamic analysis framework. KSC imports JSON reports"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "wireless"
+  ],
+  "env": "service",
+  "mode": "external",
+  "docs": "https://mobsf.github.io/docs/",
+  "req": {
+   "ko": "Docker 등으로 MobSF 서버를 띄워 APK를 업로드합니다. Kali 패키지가 없습니다.",
+   "en": "Run the MobSF server (e.g. Docker) and upload APKs; not a Kali package."
+  }
  },
  {
   "id": "wireshark",
@@ -832,7 +1040,12 @@
    "ko": "패킷 분석 GUI. 캡처한 PCAP을 KSC로 가져와 요약·시각화",
    "en": "Packet analysis GUI. Import captured PCAPs into KSC for summary and visualization"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "traffic"
+  ],
+  "env": "kali",
+  "docs": "https://www.wireshark.org/docs/wsug_html_chunked/"
  },
  {
   "id": "tcpdump",
@@ -848,7 +1061,12 @@
    "ko": "CLI 패킷 캡처 도구. 캡처 권한이 필요하므로 KSC는 사용자가 만든 PCAP만 분석",
    "en": "CLI packet capture. Needs capture privileges, so KSC analyses user-made PCAPs only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "traffic"
+  ],
+  "env": "kali",
+  "docs": "https://www.tcpdump.org/manpages/tcpdump.1.html"
  },
  {
   "id": "metasploit",
@@ -864,7 +1082,11 @@
    "ko": "익스플로잇 개발·검증 프레임워크. 교육 콘텐츠 전용: 구조·위험·탐지·대응만 설명",
    "en": "Exploit development/validation framework. Education only: structure, risk, detection, defence"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "vulns"
+  ],
+  "env": "kali"
  },
  {
   "id": "sqlmap",
@@ -880,7 +1102,12 @@
    "ko": "SQL Injection 자동화 도구. 교육 전용: 원리와 방어(Prepared Statement) 중심",
    "en": "SQL injection automation. Education only: principle and defence (prepared statements)"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/sqlmapproject/sqlmap/wiki/Usage"
  },
  {
   "id": "wpscan",
@@ -896,7 +1123,11 @@
    "ko": "WordPress 보안 스캐너. 계정 열거 기능이 있어 현재 교육 전용",
    "en": "WordPress scanner. Has user enumeration, so education only for now"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali"
  },
  {
   "id": "ffuf",
@@ -912,7 +1143,11 @@
    "ko": "웹 퍼저. 대량 요청을 생성하므로 교육 전용",
    "en": "Web fuzzer. Generates heavy traffic, education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali"
  },
  {
   "id": "gobuster",
@@ -928,7 +1163,11 @@
    "ko": "디렉터리·DNS 무차별 탐색. 교육 전용",
    "en": "Directory/DNS brute forcing. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali"
  },
  {
   "id": "hydra",
@@ -944,7 +1183,12 @@
    "ko": "온라인 비밀번호 대입 도구. 교육 전용: 계정 잠금·MFA·탐지 중심",
    "en": "Online password guessing. Education only: lockout, MFA, detection"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/vanhauser-thc/thc-hydra"
  },
  {
   "id": "john",
@@ -960,7 +1204,12 @@
    "ko": "오프라인 해시 크래킹. 교육 전용: 해시·Salt·느린 해시의 필요성 설명",
    "en": "Offline hash cracking. Education only: hashes, salt, why slow hashes"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://www.openwall.com/john/doc/"
  },
  {
   "id": "hashcat",
@@ -976,7 +1225,12 @@
    "ko": "GPU 해시 크래킹. 교육 전용",
    "en": "GPU hash cracking. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "crypto"
+  ],
+  "env": "kali",
+  "docs": "https://hashcat.net/wiki/"
  },
  {
   "id": "cewl",
@@ -992,7 +1246,11 @@
    "ko": "웹사이트 단어로 사전 생성. 교육 전용",
    "en": "Wordlist generator from websites. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "crypto"
+  ],
+  "env": "kali"
  },
  {
   "id": "netexec",
@@ -1008,7 +1266,11 @@
    "ko": "Windows/AD 네트워크 평가 도구. 인증 정보 사용 기능이 있어 교육 전용",
    "en": "Windows/AD network assessment. Uses credentials, education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "kali"
  },
  {
   "id": "impacket",
@@ -1024,7 +1286,12 @@
    "ko": "Windows 프로토콜 Python 구현. 교육 전용",
    "en": "Python implementation of Windows protocols. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/fortra/impacket"
  },
  {
   "id": "evil-winrm",
@@ -1040,7 +1307,11 @@
    "ko": "WinRM 원격 셸. 침투 후 제어 도구로 교육 전용",
    "en": "WinRM remote shell. Post-exploitation, education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "kali"
  },
  {
   "id": "responder",
@@ -1056,7 +1327,11 @@
    "ko": "LLMNR/NBT-NS 응답 위조로 인증 정보 수집. 교육 전용: LLMNR 비활성화 등 대응 중심",
    "en": "Poisons LLMNR/NBT-NS to capture credentials. Education only: focus on disabling LLMNR"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "ad"
+  ],
+  "env": "kali"
  },
  {
   "id": "bettercap",
@@ -1072,7 +1347,11 @@
    "ko": "MITM 프레임워크. 교육 전용",
    "en": "MITM framework. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "traffic"
+  ],
+  "env": "kali"
  },
  {
   "id": "ettercap",
@@ -1088,7 +1367,11 @@
    "ko": "ARP 스푸핑 기반 MITM. 교육 전용: 탐지(ARP 감시)와 대응",
    "en": "ARP-spoofing MITM. Education only: detection and defence"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "traffic"
+  ],
+  "env": "kali"
  },
  {
   "id": "masscan",
@@ -1104,7 +1387,12 @@
    "ko": "초고속 포트 스캐너. 대량 트래픽 위험으로 교육 전용(KSC는 Nmap 사용)",
    "en": "Very fast port scanner. Heavy traffic risk, education only (KSC uses Nmap)"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "discovery"
+  ],
+  "env": "kali",
+  "docs": "https://github.com/robertdavidgraham/masscan"
  },
  {
   "id": "airgeddon",
@@ -1120,7 +1408,11 @@
    "ko": "무선 공격 자동화 스크립트. 교육 전용",
    "en": "Wireless attack automation. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "wireless"
+  ],
+  "env": "kali"
  },
  {
   "id": "reaver",
@@ -1136,7 +1428,15 @@
    "ko": "WPS PIN 공격 도구. 교육 전용: WPS 비활성화 권고",
    "en": "WPS PIN attack. Education only: recommend disabling WPS"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "wireless"
+  ],
+  "env": "kali",
+  "req": {
+   "ko": "WPS를 쓰는 AP와 모니터 모드 무선 어댑터가 필요합니다.",
+   "en": "Needs a WPS-enabled AP and a monitor-mode adapter."
+  }
  },
  {
   "id": "mimikatz",
@@ -1152,7 +1452,11 @@
    "ko": "Windows 메모리 인증 정보 추출. 교육 전용: LSASS 보호·Credential Guard 대응",
    "en": "Extracts credentials from Windows memory. Education only: LSASS protection, Credential Guard"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "vulns"
+  ],
+  "env": "windows"
  },
  {
   "id": "set",
@@ -1168,7 +1472,11 @@
    "ko": "사회공학 공격 프레임워크. 교육 전용: 보안 인식 교육 관점",
    "en": "Social engineering framework. Education only: awareness training"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali"
  },
  {
   "id": "gophish",
@@ -1184,7 +1492,11 @@
    "ko": "피싱 모의훈련 플랫폼. 교육 전용",
    "en": "Phishing simulation platform. Education only"
   },
-  "options": []
+  "options": [],
+  "areas": [
+   "web"
+  ],
+  "env": "kali"
  },
  {
   "id": "empire",
@@ -1200,6 +1512,886 @@
    "ko": "명령·제어(C2) 프레임워크 계열. 교육 전용: C2 통신의 탐지 지표 중심",
    "en": "Command & control frameworks. Education only: detection indicators"
   },
+  "options": [],
+  "areas": [
+   "vulns"
+  ],
+  "env": "service"
+ },
+ {
+  "id": "arp-scan",
+  "name": "arp-scan",
+  "grade": "C",
+  "cat": "network",
+  "areas": [
+   "discovery"
+  ],
+  "bin": "arp-scan",
+  "pkg": "arp-scan",
+  "kind": "cli",
+  "home": "https://github.com/royhills/arp-scan",
+  "docs": "https://github.com/royhills/arp-scan/wiki",
+  "learn": "concept-ip",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "같은 네트워크(L2)의 장비를 ARP 요청으로 빠르게 찾고 MAC 제조사를 보여 줍니다.",
+   "en": "Finds devices on the local (L2) network with ARP requests and shows MAC vendors."
+  },
+  "options": [
+   {
+    "flag": "--localnet",
+    "ko": "현재 인터페이스의 대역 전체",
+    "en": "The whole local subnet"
+   },
+   {
+    "flag": "-I eth0",
+    "ko": "사용할 인터페이스",
+    "en": "Interface to use"
+   }
+  ],
+  "req": {
+   "ko": "raw 소켓이 필요해 보통 sudo로 실행합니다. 라우터 너머는 찾지 못합니다.",
+   "en": "Needs raw sockets (usually sudo); cannot see past a router."
+  }
+ },
+ {
+  "id": "fping",
+  "name": "fping",
+  "grade": "C",
+  "cat": "network",
+  "areas": [
+   "discovery"
+  ],
+  "bin": "fping",
+  "pkg": "fping",
+  "kind": "cli",
+  "home": "https://fping.org/",
+  "docs": "https://fping.org/fping.8.html",
+  "learn": "concept-ip",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "여러 호스트에 ICMP echo(ping)를 병렬로 보내 살아 있는 장비를 확인합니다.",
+   "en": "Sends ICMP echo (ping) to many hosts in parallel to see which are alive."
+  },
+  "options": [
+   {
+    "flag": "-a -g 192.168.56.0/24",
+    "ko": "대역에서 응답한 주소만 출력",
+    "en": "Print only the addresses that answer in a range"
+   }
+  ]
+ },
+ {
+  "id": "traceroute",
+  "name": "traceroute",
+  "grade": "C",
+  "cat": "network",
+  "areas": [
+   "discovery",
+   "traffic"
+  ],
+  "bin": "traceroute",
+  "pkg": "traceroute",
+  "kind": "cli",
+  "home": "https://traceroute.sourceforge.net/",
+  "docs": "https://man7.org/linux/man-pages/man8/traceroute.8.html",
+  "learn": "concept-ip",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "목적지까지 패킷이 거치는 라우터(홉)를 TTL을 늘려 가며 보여 줍니다.",
+   "en": "Shows the routers (hops) a packet crosses to its destination by increasing the TTL."
+  },
   "options": []
+ },
+ {
+  "id": "ssh-audit",
+  "name": "ssh-audit",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system",
+   "crypto"
+  ],
+  "bin": "ssh-audit",
+  "pkg": "ssh-audit",
+  "kind": "cli",
+  "home": "https://github.com/jtesta/ssh-audit",
+  "docs": "https://github.com/jtesta/ssh-audit#usage",
+  "learn": "port-ssh",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "SSH 서버가 허용하는 키 교환·암호·MAC 알고리즘을 점검하고 약한 설정을 알려 줍니다.",
+   "en": "Audits the key exchange, cipher and MAC algorithms an SSH server allows and flags weak ones."
+  },
+  "options": []
+ },
+ {
+  "id": "hashid",
+  "name": "hashID",
+  "grade": "C",
+  "cat": "auth",
+  "areas": [
+   "crypto"
+  ],
+  "bin": "hashid",
+  "pkg": "hashid",
+  "kind": "cli",
+  "home": "https://github.com/psypanda/hashID",
+  "docs": "https://github.com/psypanda/hashID#usage",
+  "learn": "concept-hash",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "해시 문자열의 형식을 보고 어떤 알고리즘(MD5, SHA-1, bcrypt 등)일 가능성이 있는지 추정합니다.",
+   "en": "Guesses which algorithm (MD5, SHA-1, bcrypt…) a hash string is likely to be from its format."
+  },
+  "options": [
+   {
+    "flag": "-m",
+    "ko": "Hashcat 모드 번호도 함께 표시",
+    "en": "Also show the Hashcat mode number"
+   }
+  ]
+ },
+ {
+  "id": "gnupg",
+  "name": "GnuPG (gpg)",
+  "grade": "C",
+  "cat": "crypto",
+  "areas": [
+   "crypto"
+  ],
+  "bin": "gpg",
+  "pkg": "gnupg",
+  "kind": "cli",
+  "home": "https://gnupg.org/",
+  "docs": "https://gnupg.org/documentation/manuals/gnupg/",
+  "learn": "concept-pubkey",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "OpenPGP 표준(RFC 4880/9580)으로 파일·메일을 암호화하고 서명·검증합니다. Kali 패키지 서명 확인에도 쓰입니다.",
+   "en": "Encrypts, signs and verifies files and mail with OpenPGP (RFC 4880/9580); also used to verify package signatures."
+  },
+  "options": [
+   {
+    "flag": "--verify file.sig file",
+    "ko": "서명 검증",
+    "en": "Verify a signature"
+   },
+   {
+    "flag": "--full-generate-key",
+    "ko": "키 쌍 생성",
+    "en": "Generate a key pair"
+   }
+  ]
+ },
+ {
+  "id": "rockyou",
+  "name": "RockYou wordlist",
+  "grade": "C",
+  "cat": "auth",
+  "areas": [
+   "crypto"
+  ],
+  "bin": "",
+  "pkg": "wordlists",
+  "kind": "dataset",
+  "home": "https://www.kali.org/tools/wordlists/",
+  "docs": "https://www.kali.org/tools/wordlists/",
+  "learn": "concept-hash",
+  "mode": "learn",
+  "env": "dataset",
+  "purpose": {
+   "ko": "2009년 RockYou 서비스 유출로 공개된 실제 비밀번호 약 1,400만 개 목록입니다. 사람들이 실제로 고르는 비밀번호가 얼마나 예측 가능한지 보여 주며, 비밀번호 정책·유출 비밀번호 차단 교육에 쓰입니다.",
+   "en": "About 14 million real passwords exposed in the 2009 RockYou breach. It shows how predictable real-world password choices are and is used to teach password policy and breached-password blocking."
+  },
+  "options": [],
+  "req": {
+   "ko": "Kali에서는 /usr/share/wordlists/rockyou.txt.gz로 제공됩니다. 실제 유출 데이터이므로 승인된 실습·정책 점검에만 사용합니다.",
+   "en": "Shipped in Kali as /usr/share/wordlists/rockyou.txt.gz. It is real breach data: use it only for authorised labs and policy checks."
+  },
+  "path": "/usr/share/wordlists/rockyou.txt.gz"
+ },
+ {
+  "id": "openscap",
+  "name": "OpenSCAP (oscap)",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system"
+  ],
+  "bin": "oscap",
+  "pkg": "openscap-scanner",
+  "kind": "cli",
+  "home": "https://www.open-scap.org/",
+  "docs": "https://www.open-scap.org/resources/documentation/",
+  "learn": "concept-hardening",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "SCAP 표준 보안 기준(XCCDF·OVAL 프로파일)으로 시스템 설정을 자동 점검하고 보고서를 만듭니다.",
+   "en": "Checks system configuration against SCAP baselines (XCCDF/OVAL profiles) and produces reports."
+  },
+  "options": [],
+  "req": {
+   "ko": "점검 기준(SCAP 콘텐츠, 예: SCAP Security Guide)이 따로 필요합니다.",
+   "en": "Needs SCAP content (e.g. the SCAP Security Guide) as the baseline."
+  }
+ },
+ {
+  "id": "aide",
+  "name": "AIDE",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system",
+   "forensics"
+  ],
+  "bin": "aide",
+  "pkg": "aide",
+  "kind": "cli",
+  "home": "https://aide.github.io/",
+  "docs": "https://aide.github.io/doc/",
+  "learn": "tool-sha256sum",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "파일의 해시·권한·시간 정보를 기준 DB로 저장해 두고, 나중에 바뀐 파일을 찾아내는 파일 무결성 점검 도구입니다.",
+   "en": "File integrity checker: records hashes, permissions and times in a baseline DB and later reports what changed."
+  },
+  "options": [],
+  "req": {
+   "ko": "초기 기준 DB 생성(aideinit 등)에 root 권한이 필요합니다.",
+   "en": "Creating the baseline DB (e.g. aideinit) needs root."
+  }
+ },
+ {
+  "id": "auditd",
+  "name": "auditd",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system",
+   "threat"
+  ],
+  "bin": "auditctl",
+  "pkg": "auditd",
+  "kind": "service",
+  "home": "https://github.com/linux-audit/audit-userspace",
+  "docs": "https://man7.org/linux/man-pages/man8/auditctl.8.html",
+  "learn": "concept-hardening",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "Linux 커널 감사 기능으로 파일 접근·명령 실행·권한 변경 같은 보안 이벤트를 기록합니다.",
+   "en": "Linux kernel auditing: records security events such as file access, command execution and privilege changes."
+  },
+  "options": [],
+  "req": {
+   "ko": "서비스로 동작하며 규칙 설정에 root 권한이 필요합니다.",
+   "en": "Runs as a service; configuring rules needs root."
+  }
+ },
+ {
+  "id": "clamav",
+  "name": "ClamAV",
+  "grade": "C",
+  "cat": "threat",
+  "areas": [
+   "threat",
+   "system",
+   "forensics"
+  ],
+  "bin": "clamscan",
+  "pkg": "clamav",
+  "kind": "cli",
+  "home": "https://www.clamav.net/",
+  "docs": "https://docs.clamav.net/",
+  "learn": "concept-ids",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "시그니처 기반 오픈소스 안티바이러스입니다. 파일·메일에서 알려진 악성코드를 찾습니다.",
+   "en": "Signature-based open-source antivirus that finds known malware in files and mail."
+  },
+  "options": [
+   {
+    "flag": "-r /path",
+    "ko": "하위 폴더까지 검사",
+    "en": "Scan recursively"
+   }
+  ],
+  "req": {
+   "ko": "시그니처 DB 갱신(freshclam)에 인터넷 연결이 필요합니다.",
+   "en": "Updating signatures (freshclam) needs internet access."
+  }
+ },
+ {
+  "id": "rkhunter",
+  "name": "rkhunter",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system",
+   "threat"
+  ],
+  "bin": "rkhunter",
+  "pkg": "rkhunter",
+  "kind": "cli",
+  "home": "https://rkhunter.sourceforge.net/",
+  "docs": "https://rkhunter.sourceforge.net/",
+  "learn": "concept-hardening",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "루트킷 흔적, 바뀐 시스템 명령, 의심스러운 설정을 찾는 점검 도구입니다.",
+   "en": "Looks for rootkit traces, modified system commands and suspicious settings."
+  },
+  "options": [],
+  "req": {
+   "ko": "전체 점검에는 root 권한이 필요합니다.",
+   "en": "A full check needs root."
+  }
+ },
+ {
+  "id": "chkrootkit",
+  "name": "chkrootkit",
+  "grade": "C",
+  "cat": "system",
+  "areas": [
+   "system",
+   "threat"
+  ],
+  "bin": "chkrootkit",
+  "pkg": "chkrootkit",
+  "kind": "cli",
+  "home": "https://www.chkrootkit.org/",
+  "docs": "https://www.chkrootkit.org/README",
+  "learn": "concept-hardening",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "알려진 루트킷의 흔적을 로컬에서 빠르게 찾는 고전적인 점검 스크립트입니다.",
+   "en": "A classic script that quickly checks the local system for known rootkit traces."
+  },
+  "options": [],
+  "req": {
+   "ko": "root 권한으로 실행합니다.",
+   "en": "Runs as root."
+  }
+ },
+ {
+  "id": "ldapsearch",
+  "name": "ldapsearch (ldap-utils)",
+  "grade": "C",
+  "cat": "ad",
+  "areas": [
+   "ad"
+  ],
+  "bin": "ldapsearch",
+  "pkg": "ldap-utils",
+  "kind": "cli",
+  "home": "https://www.openldap.org/",
+  "docs": "https://www.openldap.org/software/man.cgi?query=ldapsearch",
+  "learn": "port-ldap",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "LDAP 디렉터리를 조회합니다. AD의 사용자·그룹·컴퓨터 객체와 속성을 직접 읽어 보며 구조를 이해할 수 있습니다.",
+   "en": "Queries LDAP directories; read AD users, groups and computer objects and attributes to understand the structure."
+  },
+  "options": [],
+  "req": {
+   "ko": "실습 도메인 컨트롤러와 계정이 필요합니다.",
+   "en": "Needs a lab domain controller and account."
+  }
+ },
+ {
+  "id": "smbclient",
+  "name": "smbclient (Samba)",
+  "grade": "C",
+  "cat": "ad",
+  "areas": [
+   "ad",
+   "discovery"
+  ],
+  "bin": "smbclient",
+  "pkg": "smbclient",
+  "kind": "cli",
+  "home": "https://www.samba.org/",
+  "docs": "https://www.samba.org/samba/docs/current/man-html/smbclient.1.html",
+  "learn": "port-smb",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "SMB 공유에 접속하는 Samba 클라이언트입니다. 공유 목록과 접근 권한을 확인할 때 씁니다.",
+   "en": "Samba's SMB client for listing shares and checking access to them."
+  },
+  "options": []
+ },
+ {
+  "id": "kerberos",
+  "name": "MIT Kerberos (kinit/klist)",
+  "grade": "C",
+  "cat": "ad",
+  "areas": [
+   "ad",
+   "crypto"
+  ],
+  "bin": "kinit",
+  "pkg": "krb5-user",
+  "kind": "cli",
+  "home": "https://web.mit.edu/kerberos/",
+  "docs": "https://web.mit.edu/kerberos/krb5-latest/doc/user/user_commands/index.html",
+  "learn": "port-kerberos",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "Kerberos 티켓을 발급(kinit)·확인(klist)·폐기(kdestroy)합니다. AD 인증이 티켓으로 동작하는 원리를 직접 볼 수 있습니다.",
+   "en": "Request (kinit), list (klist) and destroy (kdestroy) Kerberos tickets to see how AD authentication works with tickets."
+  },
+  "options": [],
+  "req": {
+   "ko": "실습 도메인(KDC)과 /etc/krb5.conf 설정이 필요합니다.",
+   "en": "Needs a lab domain (KDC) and /etc/krb5.conf."
+  }
+ },
+ {
+  "id": "snort",
+  "name": "Snort",
+  "grade": "C",
+  "cat": "threat",
+  "areas": [
+   "threat",
+   "traffic"
+  ],
+  "bin": "snort",
+  "pkg": "snort",
+  "kind": "service",
+  "home": "https://www.snort.org/",
+  "docs": "https://docs.snort.org/",
+  "learn": "concept-ids",
+  "mode": "external",
+  "env": "service",
+  "purpose": {
+   "ko": "Cisco가 관리하는 오픈소스 IDS/IPS입니다. 규칙(시그니처)으로 패킷을 검사합니다(Snort 3).",
+   "en": "Open-source IDS/IPS maintained by Cisco; inspects packets with rules/signatures (Snort 3)."
+  },
+  "options": []
+ },
+ {
+  "id": "yara",
+  "name": "YARA",
+  "grade": "C",
+  "cat": "threat",
+  "areas": [
+   "threat",
+   "forensics"
+  ],
+  "bin": "yara",
+  "pkg": "yara",
+  "kind": "cli",
+  "home": "https://virustotal.github.io/yara/",
+  "docs": "https://yara.readthedocs.io/",
+  "learn": "concept-ids",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "문자열·바이트 패턴 규칙으로 악성코드 같은 파일을 분류·탐지합니다. 포렌식과 위협 헌팅에서 널리 씁니다.",
+   "en": "Classifies and detects files such as malware with string/byte-pattern rules; widely used in forensics and threat hunting."
+  },
+  "options": [
+   {
+    "flag": "rules.yar /path",
+    "ko": "규칙 파일로 경로 검사",
+    "en": "Scan a path with a rules file"
+   }
+  ]
+ },
+ {
+  "id": "sigma",
+  "name": "Sigma (sigma-cli)",
+  "grade": "C",
+  "cat": "threat",
+  "areas": [
+   "threat"
+  ],
+  "bin": "sigma-cli",
+  "pkg": "sigma-cli",
+  "kind": "cli",
+  "home": "https://sigmahq.io/",
+  "docs": "https://sigmahq.io/docs/",
+  "learn": "concept-ids",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "로그 탐지 규칙의 공통 형식입니다. 하나의 Sigma 규칙을 Splunk·Elastic 등 각 SIEM 쿼리로 변환합니다.",
+   "en": "A generic format for log detection rules; one Sigma rule converts into queries for Splunk, Elastic and other SIEMs."
+  },
+  "options": []
+ },
+ {
+  "id": "grype",
+  "name": "Grype",
+  "grade": "C",
+  "cat": "container",
+  "areas": [
+   "container",
+   "vulns"
+  ],
+  "bin": "grype",
+  "pkg": "grype",
+  "kind": "cli",
+  "home": "https://github.com/anchore/grype",
+  "docs": "https://github.com/anchore/grype#readme",
+  "learn": "tool-trivy",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "컨테이너 이미지·파일시스템·SBOM의 패키지 취약점을 찾는 Anchore의 스캐너입니다.",
+   "en": "Anchore's scanner for package vulnerabilities in container images, filesystems and SBOMs."
+  },
+  "options": []
+ },
+ {
+  "id": "syft",
+  "name": "Syft",
+  "grade": "C",
+  "cat": "container",
+  "areas": [
+   "container"
+  ],
+  "bin": "syft",
+  "pkg": "syft",
+  "kind": "cli",
+  "home": "https://github.com/anchore/syft",
+  "docs": "https://github.com/anchore/syft#readme",
+  "learn": "concept-container",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "이미지·폴더에 들어 있는 패키지 목록(SBOM)을 SPDX·CycloneDX 형식으로 만듭니다.",
+   "en": "Generates a software bill of materials (SBOM) in SPDX/CycloneDX for images and directories."
+  },
+  "options": []
+ },
+ {
+  "id": "kube-bench",
+  "name": "kube-bench",
+  "grade": "C",
+  "cat": "container",
+  "areas": [
+   "container"
+  ],
+  "bin": "kube-bench",
+  "pkg": "",
+  "kind": "cli",
+  "home": "https://github.com/aquasecurity/kube-bench",
+  "docs": "https://github.com/aquasecurity/kube-bench/blob/main/docs/running.md",
+  "learn": "concept-container",
+  "mode": "external",
+  "env": "service",
+  "purpose": {
+   "ko": "Kubernetes 노드 설정을 CIS Kubernetes Benchmark 기준으로 점검합니다.",
+   "en": "Checks Kubernetes node configuration against the CIS Kubernetes Benchmark."
+  },
+  "options": [],
+  "req": {
+   "ko": "Kubernetes 클러스터 안(Job/Pod)에서 실행합니다. Kali 패키지가 없습니다.",
+   "en": "Runs inside a Kubernetes cluster (Job/Pod); not a Kali package."
+  }
+ },
+ {
+  "id": "prowler",
+  "name": "Prowler",
+  "grade": "C",
+  "cat": "container",
+  "areas": [
+   "container"
+  ],
+  "bin": "prowler",
+  "pkg": "",
+  "kind": "cli",
+  "home": "https://prowler.com/",
+  "docs": "https://docs.prowler.com/",
+  "learn": "concept-container",
+  "mode": "external",
+  "env": "source",
+  "purpose": {
+   "ko": "AWS·Azure·GCP·Kubernetes 계정의 보안 설정을 모범 사례·규정 기준으로 점검합니다.",
+   "en": "Assesses AWS, Azure, GCP and Kubernetes security configuration against best practices and compliance frameworks."
+  },
+  "options": [],
+  "req": {
+   "ko": "클라우드 계정 읽기 권한(자격 증명)이 필요합니다. 설치는 공식 문서를 따릅니다.",
+   "en": "Needs read access (credentials) to a cloud account; install per the official docs."
+  }
+ },
+ {
+  "id": "falco",
+  "name": "Falco",
+  "grade": "C",
+  "cat": "container",
+  "areas": [
+   "container",
+   "threat"
+  ],
+  "bin": "falco",
+  "pkg": "",
+  "kind": "service",
+  "home": "https://falco.org/",
+  "docs": "https://falco.org/docs/",
+  "learn": "concept-container",
+  "mode": "external",
+  "env": "service",
+  "purpose": {
+   "ko": "커널 시스템 콜을 규칙으로 감시해 컨테이너·호스트의 이상 행위를 실시간 탐지합니다(CNCF 프로젝트).",
+   "en": "Watches kernel system calls with rules to detect abnormal container/host behaviour at runtime (a CNCF project)."
+  },
+  "options": [],
+  "req": {
+   "ko": "호스트 커널(eBPF)에 접근하는 서비스로 설치합니다. 설치는 공식 문서를 따릅니다.",
+   "en": "Installed as a service with kernel (eBPF) access; follow the official docs."
+  }
+ },
+ {
+  "id": "autopsy",
+  "name": "Autopsy",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "autopsy",
+  "pkg": "autopsy",
+  "kind": "gui",
+  "home": "https://www.autopsy.com/",
+  "docs": "https://sleuthkit.org/autopsy/docs/user-docs/latest/",
+  "learn": "concept-forensics",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "디스크 이미지를 분석하는 GUI 포렌식 플랫폼입니다. 타임라인·키워드 검색·삭제 파일 복구를 제공합니다(The Sleuth Kit 기반).",
+   "en": "GUI forensics platform for disk images: timelines, keyword search and deleted-file recovery (built on The Sleuth Kit)."
+  },
+  "options": []
+ },
+ {
+  "id": "sleuthkit",
+  "name": "The Sleuth Kit",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "fls",
+  "pkg": "sleuthkit",
+  "kind": "cli",
+  "home": "https://sleuthkit.org/sleuthkit/",
+  "docs": "https://wiki.sleuthkit.org/",
+  "learn": "concept-forensics",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "디스크 이미지의 파일시스템을 명령어로 분석합니다(fls 파일 목록, icat 내용 추출, mmls 파티션).",
+   "en": "Command-line file-system analysis of disk images (fls lists files, icat extracts, mmls shows partitions)."
+  },
+  "options": [
+   {
+    "flag": "fls -r image.dd",
+    "ko": "이미지 안의 파일 목록(삭제 포함)",
+    "en": "List files in an image, deleted ones included"
+   }
+  ]
+ },
+ {
+  "id": "volatility3",
+  "name": "Volatility 3",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "vol",
+  "pkg": "",
+  "kind": "cli",
+  "home": "https://volatilityfoundation.org/",
+  "docs": "https://volatility3.readthedocs.io/",
+  "learn": "concept-forensics",
+  "mode": "external",
+  "env": "source",
+  "purpose": {
+   "ko": "메모리 덤프에서 프로세스·네트워크 연결·로드된 모듈 같은 실행 중 상태를 분석합니다.",
+   "en": "Analyses memory dumps for running state such as processes, network connections and loaded modules."
+  },
+  "options": [],
+  "req": {
+   "ko": "분석할 메모리 이미지가 필요합니다. 설치는 공식 문서(pip)를 따릅니다.",
+   "en": "Needs a memory image; install per the official docs (pip)."
+  }
+ },
+ {
+  "id": "binwalk",
+  "name": "Binwalk",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "binwalk",
+  "pkg": "binwalk",
+  "kind": "cli",
+  "home": "https://github.com/ReFirmLabs/binwalk",
+  "docs": "https://github.com/ReFirmLabs/binwalk/wiki",
+  "learn": "tool-file",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "펌웨어 같은 바이너리 안에 숨어 있는 파일·압축·파일시스템 시그니처를 찾아 추출합니다.",
+   "en": "Finds and extracts embedded files, archives and file systems inside binaries such as firmware."
+  },
+  "options": []
+ },
+ {
+  "id": "foremost",
+  "name": "Foremost",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "foremost",
+  "pkg": "foremost",
+  "kind": "cli",
+  "home": "https://foremost.sourceforge.net/",
+  "docs": "https://foremost.sourceforge.net/",
+  "learn": "tool-file",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "파일시스템 정보 없이 헤더·푸터 시그니처만으로 삭제된 파일을 복구(카빙)합니다.",
+   "en": "Recovers (carves) deleted files from header/footer signatures without file-system metadata."
+  },
+  "options": []
+ },
+ {
+  "id": "strings",
+  "name": "strings (binutils)",
+  "grade": "C",
+  "cat": "forensics",
+  "areas": [
+   "forensics"
+  ],
+  "bin": "strings",
+  "pkg": "binutils",
+  "kind": "cli",
+  "home": "https://www.gnu.org/software/binutils/",
+  "docs": "https://sourceware.org/binutils/docs/binutils/strings.html",
+  "learn": "tool-file",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "바이너리 파일 안의 사람이 읽을 수 있는 문자열을 뽑아냅니다. 처음 보는 파일을 살펴볼 때 가장 먼저 쓰는 도구 중 하나입니다.",
+   "en": "Extracts human-readable strings from binary files — one of the first things to run on an unknown file."
+  },
+  "options": []
+ },
+ {
+  "id": "androguard",
+  "name": "Androguard",
+  "grade": "C",
+  "cat": "wireless",
+  "areas": [
+   "wireless"
+  ],
+  "bin": "androguard",
+  "pkg": "androguard",
+  "kind": "cli",
+  "home": "https://github.com/androguard/androguard",
+  "docs": "https://androguard.readthedocs.io/",
+  "learn": "tool-kismet",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "APK의 매니페스트·권한·DEX 코드를 분석하는 Python 도구입니다.",
+   "en": "Python tool that analyses an APK's manifest, permissions and DEX code."
+  },
+  "options": []
+ },
+ {
+  "id": "jadx",
+  "name": "JADX",
+  "grade": "C",
+  "cat": "wireless",
+  "areas": [
+   "wireless"
+  ],
+  "bin": "jadx",
+  "pkg": "jadx",
+  "kind": "gui",
+  "home": "https://github.com/skylot/jadx",
+  "docs": "https://github.com/skylot/jadx#readme",
+  "learn": "tool-kismet",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "Android DEX/APK를 읽을 수 있는 Java 소스로 디컴파일합니다(jadx-gui 제공).",
+   "en": "Decompiles Android DEX/APK into readable Java source (includes jadx-gui)."
+  },
+  "options": []
+ },
+ {
+  "id": "apktool",
+  "name": "Apktool",
+  "grade": "C",
+  "cat": "wireless",
+  "areas": [
+   "wireless"
+  ],
+  "bin": "apktool",
+  "pkg": "apktool",
+  "kind": "cli",
+  "home": "https://apktool.org/",
+  "docs": "https://apktool.org/docs/the-basics/intro",
+  "learn": "tool-kismet",
+  "mode": "external",
+  "env": "kali",
+  "purpose": {
+   "ko": "APK의 리소스와 AndroidManifest.xml을 디코딩하고 다시 빌드합니다.",
+   "en": "Decodes an APK's resources and AndroidManifest.xml and can rebuild it."
+  },
+  "options": []
+ },
+ {
+  "id": "networkminer",
+  "name": "NetworkMiner",
+  "grade": "C",
+  "cat": "traffic",
+  "areas": [
+   "traffic",
+   "forensics"
+  ],
+  "bin": "",
+  "pkg": "",
+  "kind": "gui",
+  "home": "https://www.netresec.com/?page=NetworkMiner",
+  "docs": "https://www.netresec.com/?page=NetworkMiner",
+  "learn": "tool-tshark",
+  "mode": "external",
+  "env": "windows",
+  "purpose": {
+   "ko": "PCAP에서 호스트·파일·인증서·자격 증명 흔적을 자동으로 정리해 보여 주는 네트워크 포렌식 도구입니다.",
+   "en": "Network forensics tool that organises hosts, files, certificates and credential traces from a PCAP."
+  },
+  "options": [],
+  "req": {
+   "ko": "Windows용 프로그램이며 Linux에서는 Mono로 실행할 수 있습니다. Kali 패키지가 없습니다.",
+   "en": "A Windows program that can run on Linux with Mono; not a Kali package."
+  }
  }
 ]

@@ -30,4 +30,13 @@ network | run | pick | pickurl | services | local | upload | lab | verify | lear
 run steps post to the same `/api/{tool}/preview|run` (forms carry `data-return` so the job id comes back as `?job=`),
 uploads use `/api/evidence`, labs include `_lab_*.html`. Choices (net/node/url) are stored only after `scope.check`;
 progress lives in `easy_progress(project_id, scenario)`. Post-action redirects accept only `/easy…` (`easy.safe_next`).
+Tool Discovery (1.3): `content/tools.json` is the only tool list. `tools.catalog()` merges it with live detection and derives
+`mode` (run/import/external/learn; default from grade A/B/C), `status` (installed/missing/windows/service/source/unknown) and
+`install_cmd` (apt only when `pkg` is a Kali package and env is kali/service/hardware/dataset). Every screen reads `catalog()`:
+`/tools` (filters are GET params), `/tools/{id}`, `/tools/compare/{id}` (`content/compare.json`), the `_related_tools.html` panel that
+`base.html` adds when the path is an area key (`AREA_KEYS`), Easy Center's kit/“more tools” and the dashboard.
+Adding a tool = one JSON object (id, name, grade, cat, areas, bin, pkg, kind, home, docs, learn, purpose{ko,en}, optional mode/env/req/options/path);
+grade A additionally needs a runner spec in `TOOLS`. Adding a comparison = one object in compare.json (rows k ∈ purpose/env/data/output/use/edu).
+Adding an Easy scenario = one object in easy.json (steps reuse existing endpoints). `tests/test_discovery.py` checks all references.
+
 Step-through diagrams: `_viz_<name>.html` (`data-steps`, shared `m.viz_controls()`), reused by cards and Easy steps.

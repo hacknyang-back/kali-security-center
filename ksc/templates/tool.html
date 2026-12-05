@@ -2,46 +2,73 @@
 {% block title %}{{ tl.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="grow"><div class="crumb"><a href="/tools">{{ t('nav.tools') }}</a> {{ m.icon('chevron','sm') }} {{ t('cat.' ~ tl.cat) }}</div><h1>{{ tl.name }} {{ m.grade(tl.grade) }}</h1><p>{{ L(tl.purpose) }}</p></div>
-  {% if tl.page and tl.grade == 'A' %}<a class="btn primary" href="{{ tl.page }}">{{ m.icon('play','sm') }} {{ t('tool.open_page') }}</a>{% endif %}
+  <div class="grow"><div class="crumb"><a href="/tools">{{ m.icon('toolbox','sm') }} {{ t('nav.tools') }}</a> {{ m.icon('chevron','sm') }} {% for a in tl.areas or [] %}<a href="/tools?area={{ a }}">{{ t('nav.' ~ a) }}</a>{{ ' · ' if not loop.last }}{% endfor %}</div>
+    <h1>{{ tl.name }}</h1><p class="lead-in">{{ L(tl.purpose) }}</p>
+    <div class="row wrap" style="gap:.4rem;margin-top:.5rem">
+      <span class="tst tst-{{ tl.status }}"><i></i>{{ t('tst.' ~ tl.status) }}</span>
+      <span class="mtag md-{{ tl.mode }}">{{ t('mode.' ~ tl.mode) }}</span>
+      <span class="chip">{{ t('env.' ~ (tl.env or 'kali')) }}</span>
+      <span class="chip">{{ t('kind.' ~ tl.kind) }}</span>
+    </div>
+  </div>
+  {% if tl.page and tl.mode in ('run','import') %}<a class="btn primary" href="{{ tl.page }}">{{ m.icon('play','sm') }} {{ t('tool.open_page') }}</a>{% endif %}
 </div>
 <div class="split">
   <div>
     <section class="card">
-      <div class="card-head">{{ m.icon('toolbox') }}<h2>{{ t('tool.status') }}</h2></div>
+      <div class="card-head">{{ m.icon('spark') }}<h2>{{ t('td.in_ksc') }}</h2></div>
+      <p style="margin:0">{{ t('mode.' ~ tl.mode ~ '.long') }}</p>
+      {% if scens %}<div class="concept-cards" style="margin:.9rem 0 0">{% for sc in scens %}<a class="concept" href="/easy/{{ sc.id }}"><b>{{ m.icon('spark','sm') }} {{ L(sc.title) }}</b><span>{{ L(sc.tagline) }}</span></a>{% endfor %}</div>{% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head">{{ m.icon('toolbox') }}<h2>{{ t('tool.status') }}</h2><span class="spacer"></span>
+        <form method="post" action="/tools/redetect"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm">{{ m.icon('refresh','sm') }} {{ t('easy.redetect') }}</button></form></div>
       <dl class="kv">
-        <dt>{{ t('tools.status') }}</dt><dd>{% if tl.installed %}<span class="badge ok">{{ t('tools.installed') }}</span>{% else %}<span class="badge sev-info">{{ t('tools.not_installed') }}</span>{% endif %}</dd>
-        <dt>{{ t('tools.version') }}</dt><dd class="mono">{{ tl.version or '-' }} {% if tl.pkg %}<span class="help">(dpkg: {{ tl.pkg }})</span>{% endif %}</dd>
+        <dt>{{ t('tools.status') }}</dt><dd><span class="tst tst-{{ tl.status }}"><i></i>{{ t('tst.' ~ tl.status) }}</span> <span class="help" style="margin:0">{{ t('tst.' ~ tl.status ~ '.d') }}</span></dd>
+        <dt>{{ t('tools.version') }}</dt><dd class="mono">{{ tl.version or '-' }} {% if tl.pkg %}<span class="help">({{ t('td.pkg') }}: {{ tl.pkg }})</span>{% endif %}</dd>
         <dt>{{ t('tool.path') }}</dt><dd class="mono">{{ tl.path or '-' }}</dd>
-        <dt>{{ t('tools.kind') }}</dt><dd>{{ t('kind.' ~ tl.kind) }}</dd>
-        <dt>{{ t('tool.home') }}</dt><dd><a href="{{ tl.home }}" target="_blank" rel="noopener noreferrer">{{ tl.home }} {{ m.icon('external','sm') }}</a></dd>
-        <dt>{{ t('tool.integration') }}</dt><dd>{{ t('grade.' ~ tl.grade ~ '.desc') }}{% if tl.planned %} · {{ t('tools.integration_planned', m=tl.planned) }}{% endif %}</dd>
+        <dt>{{ t('td.env') }}</dt><dd>{{ t('env.' ~ (tl.env or 'kali')) }}{% if tl.req %}<span class="help" style="margin:.2rem 0 0;display:block">{{ L(tl.req) }}</span>{% endif %}</dd>
         {% if raw is not none %}<dt>raw socket</dt><dd>{{ t('yes') if raw else t('no') }} <span class="help">(getcap /usr/lib/nmap/nmap)</span></dd>{% endif %}
       </dl>
-      {% if not tl.installed and tl.install_cmd %}<span class="label-tag">{{ t('tool.install') }}</span>{{ m.cmd(tl.install_cmd) }}<p class="help">{{ t('tool.install.help') }}</p>{% endif %}
+      {% if not tl.installed %}{% if tl.install_cmd %}<span class="label-tag">{{ t('tool.install') }}</span>{{ m.cmd(tl.install_cmd) }}<p class="help">{{ t('tool.install.help') }}</p>
+      {% else %}<p class="help">{{ m.icon('info','sm') }} {{ t('td.no_pkg') }}</p>{% endif %}{% endif %}
     </section>
-    {% if tl.options %}
-    {% if scens %}<section class="card">
-      <div class="card-head">{{ m.icon('spark') }}<h2>{{ t('tool.try') }}</h2></div>
-      <div class="concept-cards" style="margin:0">{% for sc in scens %}<a class="concept" href="/easy/{{ sc.id }}"><b>{{ L(sc.title) }}</b><span>{{ L(sc.tagline) }}</span></a>{% endfor %}</div>
-    </section>{% endif %}
+
     <section class="card">
+      <div class="card-head">{{ m.icon('external') }}<h2>{{ t('td.official') }}</h2></div>
+      <ul class="refs" style="font-size:.88rem">
+        <li>{{ t('tool.home') }}: <a href="{{ tl.home }}" target="_blank" rel="noopener noreferrer">{{ tl.home }}</a></li>
+        {% if tl.docs and tl.docs != tl.home %}<li>{{ t('td.docs') }}: <a href="{{ tl.docs }}" target="_blank" rel="noopener noreferrer">{{ tl.docs }}</a></li>{% endif %}
+        {% if tl.pkg and (tl.env or 'kali') != 'source' %}<li>{{ t('td.pkginfo') }}: <a href="https://pkg.kali.org/pkg/{{ tl.pkg }}" target="_blank" rel="noopener noreferrer">pkg.kali.org/pkg/{{ tl.pkg }}</a></li>{% endif %}
+      </ul>
+    </section>
+
+    {% if comps %}<section class="card">
+      <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('td.compare') }}</h2></div>
+      <div class="comp-grid">{% for c in comps %}<a class="comp" href="/tools/compare/{{ c.id }}"><b>{{ L(c.title) }}</b><span>{{ L(c.summary) | truncate(110) }}</span></a>{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if tl.options %}<section class="card">
       <div class="card-head">{{ m.icon('terminal') }}<h2>{{ t('tool.options') }}</h2></div>
       <ul class="explain">{% for o in tl.options %}<li><code>{{ o.flag }}</code><span>{{ L(o) }}</span></li>{% endfor %}</ul>
-    </section>
-    {% endif %}
-    {% if runs %}
-    <section class="card">
+    </section>{% endif %}
+
+    {% if peers %}<section class="card">
+      <div class="card-head">{{ m.icon('toolbox') }}<h2>{{ t('td.peers') }}</h2></div>
+      <div class="tool-grid compact">{% for tl in peers %}{% include '_tool_card.html' %}{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if runs %}<section class="card">
       <div class="card-head">{{ m.icon('history') }}<h2>{{ t('tool.runs') }}</h2></div>
       <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
       {% for j in runs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}</tbody></table></div>
-    </section>
-    {% endif %}
+    </section>{% endif %}
   </div>
   {% call m.learn_panel(t('tool.learn.title', name=tl.name), 'learn') %}
     {% set c = card(tl.learn) if tl.learn else None %}
-    {% if c %}<p>{{ L(c.summary) }}</p><a href="/learn/{{ c.id }}">{{ L(c.title) }} →</a>{% else %}<p>{{ L(tl.purpose) }}</p>{% endif %}
-    {% if tl.grade == 'C' %}<div class="alert warn" style="margin-top:.8rem">{{ m.icon('shield') }}<span>{{ t('grade.C.why') }}</span></div>{% endif %}
+    {% if c %}<p>{{ L(c.summary) }}</p>{% if c.viz %}{% include '_viz_' ~ c.viz ~ '.html' %}{% endif %}<a href="/learn/{{ c.id }}">{{ L(c.title) }} →</a>{% else %}<p>{{ L(tl.purpose) }}</p>{% endif %}
+    {% if tl.mode == 'learn' and tl.grade == 'C' %}<div class="alert warn" style="margin-top:.8rem">{{ m.icon('shield') }}<span>{{ t('grade.C.why') }}</span></div>{% endif %}
   {% endcall %}
 </div>
 {% endblock %}

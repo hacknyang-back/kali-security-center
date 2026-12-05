@@ -184,7 +184,7 @@
     <ul class="kit">{% for tid in s.tools %}{% set ti = tinfo.get(tid) %}{% if ti %}
       <li><span class="kdot {{ 'ok' if ti.installed else 'no' }}"></span><div class="grow"><a href="/tools/{{ ti.id }}"><b>{{ ti.name }}</b></a> {% if ti.installed %}<span class="help mono" style="margin:0">{{ ti.version }}</span>{% endif %}
         <span class="help" style="margin:0;display:block">{{ L(ti.purpose) }}</span>
-        {% if not ti.installed %}{% if ti.install or ti.pkg %}{{ m.cmd(ti.install or ('sudo apt install -y ' ~ ti.pkg)) }}{% elif ti.home %}<a class="help" style="margin:0" href="{{ ti.home }}" target="_blank" rel="noopener noreferrer">{{ m.icon('external','sm') }} {{ t('easy.get_official') }}</a>{% endif %}{% endif %}</div></li>{% endif %}{% endfor %}</ul>
+        {% if not ti.installed %}{% if ti.install_cmd %}{{ m.cmd(ti.install_cmd) }}{% elif ti.home %}<a class="help" style="margin:0" href="{{ ti.home }}" target="_blank" rel="noopener noreferrer">{{ m.icon('external','sm') }} {{ t('easy.get_official') }}</a>{% endif %}{% endif %}</div></li>{% endif %}{% endfor %}</ul>
     <form method="post" action="/tools/redetect"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm">{{ m.icon('refresh','sm') }} {{ t('easy.redetect') }}</button></form>
   </section>
   <section class="card">
@@ -192,6 +192,12 @@
     <ul class="side-cards">{% for cid in (st.cards or []) + s.learn %}{% set c = card(cid) %}{% if c and loop.index0 == (((st.cards or []) + s.learn).index(cid)) %}
       <li><a href="/learn/{{ c.id }}">{{ L(c.title) }}</a><span>{{ L(c.summary) | truncate(90) }}</span></li>{% endif %}{% endfor %}</ul>
   </section>
+  {% set more = area_tools(s.area.strip('/')) | rejectattr('id', 'in', s.tools) | list %}
+  {% if more %}<section class="card">
+    <div class="card-head">{{ m.icon('search') }}<h2>{{ t('td.more_area') }}</h2></div>
+    <div class="mini-tools">{% for tl in more[:10] %}<a href="/tools/{{ tl.id }}" class="mini-tool" title="{{ L(tl.purpose) }}"><i class="tst-{{ tl.status }}"></i>{{ tl.name }}</a>{% endfor %}</div>
+    <p class="help" style="margin:.6rem 0 0"><a href="/tools?area={{ s.area.strip('/') }}">{{ t('td.all_in_center') }} →</a></p>
+  </section>{% endif %}
   <a class="card pro-link" href="{{ s.area }}">{{ m.icon('layers') }}<div><b>{{ t('easy.pro_view') }}</b><span>{{ t('easy.pro_view.d') }}</span></div></a>
 </aside>
 </div>

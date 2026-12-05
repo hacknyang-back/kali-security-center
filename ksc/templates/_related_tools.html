@@ -1,0 +1,9 @@
+{# expects `rel_area` (an area key). Same catalog as the Tool Center; collapsed so practice screens stay light. #}{% import 'macros.html' as m with context %}
+{% set rel = area_tools(rel_area) %}{% set rc = area_comps(rel_area) %}
+{% if rel %}<details class="card related-tools">
+  <summary><span class="rt-head">{{ m.icon('toolbox') }}<b>{{ t('td.related') }}</b><span class="help" style="margin:0">{{ t('td.related.d', n=rel | length) }}</span></span>
+    <span class="rt-dots" aria-hidden="true">{% for tl in rel[:10] %}<i class="tst-{{ tl.status }}" title="{{ tl.name }}"></i>{% endfor %}</span></summary>
+  <div class="tool-grid compact" style="margin-top:.8rem">{% for tl in rel %}{% include '_tool_card.html' %}{% endfor %}</div>
+  {% if rc %}<div class="row wrap" style="margin-top:.8rem;gap:.4rem"><span class="help" style="margin:0">{{ t('td.compare') }}:</span>{% for c in rc %}<a class="chip" href="/tools/compare/{{ c.id }}">{{ L(c.title) }}</a>{% endfor %}</div>{% endif %}
+  <p class="help" style="margin:.7rem 0 0"><a href="/tools?area={{ rel_area }}">{{ t('td.all_in_center') }} →</a></p>
+</details>{% endif %}

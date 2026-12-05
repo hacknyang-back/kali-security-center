@@ -1,28 +1,45 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.tools') }}{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div class="grow"><h1>{{ t('nav.tools') }}</h1><p>{{ t('tools.desc') }}</p></div>
+{% set qs = {'q': q, 'area': area, 'mode': mode, 'status': status, 'env': env} %}
+{% macro link() %}/tools?{% for k, v in qs.items() %}{% set v = kwargs[k] if k in kwargs else v %}{% if v %}{{ k }}={{ v | urlencode }}&{% endif %}{% endfor %}{% endmacro %}
+<section class="easy-hero td-hero">
+  <img src="/static/img/nyang-detect.svg" alt="" class="easy-hero-img">
+  <div class="grow">
+    <div class="crumb">{{ m.icon('toolbox','sm') }} {{ t('navg.knowledge') }}</div>
+    <h1>{{ t('td.hero') }}</h1>
+    <p>{{ t('td.hero.d', n=total) }}</p>
+  </div>
   <form method="post" action="/tools/redetect"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn">{{ m.icon('refresh','sm') }} {{ t('tools.redetect') }}</button></form>
+</section>
+
+<div class="mode-cards" role="list">
+{% for mo in modes %}<a role="listitem" class="mode-card {{ 'on' if mode == mo }} md-{{ mo }}" href="{{ link(mode='' if mode == mo else mo) }}">
+  <span class="md-ico">{{ m.icon({'run':'play','import':'file','external':'external','learn':'book'}[mo]) }}</span>
+  <div><b>{{ t('mode.' ~ mo) }} <span class="md-n">{{ mcount[mo] }}</span></b><span>{{ t('mode.' ~ mo ~ '.d') }}</span></div></a>{% endfor %}
 </div>
-<div class="grid g3" style="margin-bottom:1rem">
-  {% for g in 'ABC' %}<div class="card"><div class="row">{{ m.grade(g) }}</div><p class="help" style="margin:.5rem 0 0">{{ t('grade.' ~ g ~ '.desc') }}</p></div>{% endfor %}
+
+<nav class="area-chips" aria-label="{{ t('tools.cat') }}">
+  <a class="chip {{ 'on' if not area }}" href="{{ link(area='') }}">{{ t('td.all') }} <b>{{ total }}</b></a>
+  {% for a in areas %}<a class="chip {{ 'on' if area == a }}" href="{{ link(area=a) }}">{{ m.icon(area_icon.get(a, 'toolbox'),'sm') }} {{ t('nav.' ~ a) }} <b>{{ counts[a] }}</b></a>{% endfor %}
+</nav>
+
+<form class="row td-filter" method="get">
+  {% if area %}<input type="hidden" name="area" value="{{ area }}">{% endif %}{% if mode %}<input type="hidden" name="mode" value="{{ mode }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ t('td.search') }}" class="grow" aria-label="{{ t('td.search') }}">
+  <select name="status" aria-label="{{ t('tools.status') }}"><option value="">{{ t('td.any_status') }}</option>{% for st in ('installed','missing','windows','service','source') %}<option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ t('tst.' ~ st) }}</option>{% endfor %}</select>
+  <select name="env" aria-label="{{ t('td.env') }}"><option value="">{{ t('td.any_env') }}</option>{% for e in ('kali','windows','service','source','hardware','dataset') %}<option value="{{ e }}" {% if env == e %}selected{% endif %}>{{ t('env.' ~ e) }}</option>{% endfor %}</select>
+  <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
+  {% if q or area or mode or status or env %}<a class="btn ghost" href="/tools">{{ m.icon('x','sm') }} {{ t('td.reset') }}</a>{% endif %}
+</form>
+<p class="help">{{ t('td.showing', n=rows | length) }}</p>
+
+<div class="tool-grid">
+{% for tl in rows %}{% include '_tool_card.html' %}{% else %}{{ m.empty(t('td.none'), t('td.none.d'), 'detect', t('td.reset'), '/tools') }}{% endfor %}
 </div>
-<div class="card">
-  <form class="row" method="get" style="margin-bottom:.9rem">
-    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('tools.search') }}" class="grow" style="max-width:300px">
-    <select name="grade" style="max-width:170px"><option value="">{{ t('tools.all_grades') }}</option>{% for g in 'ABC' %}<option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ t('grade.' ~ g) }}</option>{% endfor %}</select>
-    <select name="cat" style="max-width:170px"><option value="">{{ t('tools.all_cats') }}</option>{% for c in cats %}<option value="{{ c }}" {% if cat == c %}selected{% endif %}>{{ t('cat.' ~ c) }}</option>{% endfor %}</select>
-    <select name="inst" style="max-width:150px"><option value="">{{ t('tools.all_inst') }}</option><option value="1" {% if inst == '1' %}selected{% endif %}>{{ t('tools.installed') }}</option><option value="0" {% if inst == '0' %}selected{% endif %}>{{ t('tools.not_installed') }}</option></select>
-    <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
-  </form>
-  <div class="table-wrap"><table>
-    <thead><tr><th>{{ t('tools.name') }}</th><th>{{ t('tools.grade') }}</th><th>{{ t('tools.cat') }}</th><th>{{ t('tools.kind') }}</th><th>{{ t('tools.status') }}</th><th>{{ t('tools.version') }}</th><th>{{ t('tools.purpose') }}</th></tr></thead>
-    <tbody>{% for tl in rows %}<tr>
-      <td class="nowrap"><a href="/tools/{{ tl.id }}"><b>{{ tl.name }}</b></a>{% if tl.id in easy_tools %} <a class="chip" href="/easy" title="{{ t('tool.try') }}">{{ m.icon('spark','sm') }} Easy</a>{% endif %}</td><td>{{ m.grade(tl.grade) }}</td><td class="nowrap">{{ t('cat.' ~ tl.cat) }}</td><td><span class="chip">{{ tl.kind }}</span></td>
-      <td>{% if tl.installed %}<span class="badge ok">{{ t('tools.installed') }}</span>{% elif tl.bin %}<span class="badge sev-info">{{ t('tools.not_installed') }}</span>{% else %}<span class="badge sev-info plain">{{ t('tools.external') }}</span>{% endif %}
-        {% if tl.planned %}<div class="help">{{ t('tools.integration_planned', m=tl.planned) }}</div>{% endif %}</td>
-      <td class="mono help">{{ tl.version or '-' }}</td><td>{{ L(tl.purpose) }}</td></tr>{% endfor %}</tbody>
-  </table></div>
-</div>
+
+<section class="card" style="margin-top:1.4rem">
+  <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('td.compare') }}</h2><span class="spacer"></span><span class="help" style="margin:0">{{ t('td.compare.d') }}</span></div>
+  <div class="comp-grid">{% for c in comps %}<a class="comp" href="/tools/compare/{{ c.id }}"><b>{{ L(c.title) }}</b><span>{{ L(c.summary) | truncate(110) }}</span></a>{% endfor %}</div>
+</section>
 {% endblock %}

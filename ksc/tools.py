@@ -36,7 +36,7 @@ def detect(force=False) -> dict:
     if force or time.time() - _cache["ts"] > 300:
         data = {}
         for t in registry():
-            path = shutil.which(t["bin"]) if t["bin"] else None
+            path = shutil.which(t["bin"]) if t["bin"] else (t["path"] if t.get("path") and Path(t["path"]).exists() else None)
             data[t["id"]] = {"installed": bool(path), "path": path or "",
                              "version": _version(t["pkg"]) if path else ""}
         _cache.update(ts=time.time(), data=data)
@@ -51,8 +51,42 @@ def get(tid: str) -> dict | None:
 
 
 def install_cmd(t: dict) -> str:
-    return t.get("install") or (f"sudo apt install -y {t['pkg']}" if t.get("pkg") else "")
+    """Only commands backed by a real Kali/Debian package (or an explicit official command) are offered."""
+    return t.get("install") or (f"sudo apt install -y {t['pkg']}" if t.get("pkg") and t.get("env", "kali") in ("kali", "dataset", "hardware", "service") else "")
 
 
 def installed(tid: str) -> bool:
     return detect().get(tid, {}).get("installed", False)
+
+
+# What the user can do with a tool in KSC (independent of whether it is installed).
+MODES = ("run", "import", "external", "learn")
+
+
+def mode(t: dict) -> str:
+    return t.get("mode") or {"A": "run", "B": "import"}.get(t["grade"], "learn")
+
+
+def status(t: dict) -> str:
+    """installed | missing | windows | service | source | unknown — measured on this host, then by environment."""
+    if t.get("installed"):
+        return "installed"
+    env = t.get("env", "kali")
+    if env in ("windows", "service", "source"):
+        return env
+    return "missing" if t.get("bin") or t.get("path") else "unknown"
+
+
+def catalog() -> list[dict]:
+    """Registry + detection + derived fields; the one source for Tool Center, area pages and Easy Center."""
+    det = detect()
+    out = []
+    for t in registry():
+        t = {**t, **det.get(t["id"], {})}
+        t.update(mode=mode(t), status=status(t), install_cmd=install_cmd(t))
+        out.append(t)
+    return out
+
+
+def for_area(area: str) -> list[dict]:
+    return [t for t in catalog() if area in t.get("areas", [])]

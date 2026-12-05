@@ -1,0 +1,872 @@
+[
+ {
+  "id": "nmap-netdiscover",
+  "tools": [
+   "nmap",
+   "netdiscover"
+  ],
+  "title": {
+   "ko": "Nmap vs Netdiscover",
+   "en": "Nmap vs Netdiscover"
+  },
+  "summary": {
+   "ko": "둘 다 장비를 찾지만, Netdiscover는 같은 네트워크의 ARP만, Nmap은 장비 발견부터 포트·서비스 식별까지 합니다.",
+   "en": "Both find devices, but Netdiscover only does ARP on the local network while Nmap goes from discovery to ports and services."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "호스트 발견·포트 스캔·서비스/버전·OS 식별·NSE 스크립트",
+     "en": "Host discovery, port scanning, service/version and OS detection, NSE scripts"
+    },
+    "b": {
+     "ko": "ARP 요청(능동) 또는 ARP 트래픽 관찰(수동)로 같은 네트워크의 장비 발견",
+     "en": "Finds local-network devices by ARP requests (active) or by listening to ARP (passive)"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "어느 네트워크든(라우터 너머 포함). raw 스캔은 권한 필요",
+     "en": "Any network, including beyond routers; raw scans need privileges"
+    },
+    "b": {
+     "ko": "같은 L2 네트워크만. raw 소켓 권한(보통 sudo) 필요",
+     "en": "Same L2 network only; needs raw sockets (usually sudo)"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "IP·포트·서비스 배너",
+     "en": "IPs, ports, service banners"
+    },
+    "b": {
+     "ko": "ARP 응답(IP↔MAC)",
+     "en": "ARP replies (IP↔MAC)"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "화면, XML(-oX) 등 — KSC가 XML을 파싱",
+     "en": "Screen, XML (-oX) etc. — KSC parses the XML"
+    },
+    "b": {
+     "ko": "화면의 IP·MAC·제조사 목록",
+     "en": "On-screen list of IP, MAC and vendor"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "자산 식별과 공격 표면 파악",
+     "en": "Asset identification and attack surface"
+    },
+    "b": {
+     "ko": "VM·IoT 등 같은 망의 장비를 빠르게 찾기",
+     "en": "Quickly spotting devices such as VMs and IoT on the same LAN"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "TCP 핸드셰이크와 포트 상태",
+     "en": "TCP handshake and port states"
+    },
+    "b": {
+     "ko": "ARP와 MAC 주소, L2/L3의 차이",
+     "en": "ARP and MAC addresses; L2 vs L3"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC의 'nmap -sn'도 같은 네트워크에서는 ARP를 씁니다. Easy Center 네트워크 탐험에서 확인해 보세요.",
+   "en": "KSC's 'nmap -sn' also uses ARP on the local network — see it in Easy Center's Network exploration."
+  }
+ },
+ {
+  "id": "wireshark-tcpdump",
+  "tools": [
+   "wireshark",
+   "tcpdump"
+  ],
+  "title": {
+   "ko": "Wireshark vs tcpdump",
+   "en": "Wireshark vs tcpdump"
+  },
+  "summary": {
+   "ko": "같은 libpcap 형식으로 패킷을 잡지만, tcpdump는 가벼운 명령줄 캡처, Wireshark는 깊이 있는 GUI 분석에 강합니다.",
+   "en": "Both capture to the same libpcap format; tcpdump is a light CLI capturer, Wireshark excels at deep GUI analysis."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "프로토콜 해석·스트림 추적·통계를 GUI로",
+     "en": "Protocol dissection, stream following and statistics in a GUI"
+    },
+    "b": {
+     "ko": "명령줄 캡처와 간단한 출력",
+     "en": "Command-line capture and simple output"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "데스크톱 GUI(같은 엔진의 CLI: tshark)",
+     "en": "Desktop GUI (same engine on the CLI: tshark)"
+    },
+    "b": {
+     "ko": "서버·원격 SSH 세션에서도 쉽게 사용",
+     "en": "Easy on servers and over SSH"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "PCAP/PCAPNG 읽기·캡처",
+     "en": "Reads and captures PCAP/PCAPNG"
+    },
+    "b": {
+     "ko": "캡처해 PCAP로 저장(-w)",
+     "en": "Captures and writes PCAP (-w)"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "화면 분석, 다양한 내보내기",
+     "en": "Interactive analysis, many export formats"
+    },
+    "b": {
+     "ko": "한 줄 요약 출력 또는 파일",
+     "en": "One-line summaries or a file"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "원인 분석·교육·프로토콜 학습",
+     "en": "Root-cause analysis, teaching, protocol study"
+    },
+    "b": {
+     "ko": "현장에서 빠르게 잡아 두기",
+     "en": "Grabbing traffic quickly in the field"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "디섹터로 계층 구조 이해",
+     "en": "Understanding layers through dissectors"
+    },
+    "b": {
+     "ko": "BPF 캡처 필터(host, port)",
+     "en": "BPF capture filters (host, port)"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "흔한 흐름: 서버에서 tcpdump로 저장 → Wireshark나 KSC 패킷 분석으로 열기.",
+   "en": "A common flow: capture with tcpdump on the server → open in Wireshark or KSC's packet analysis."
+  }
+ },
+ {
+  "id": "burp-zap",
+  "tools": [
+   "burpsuite",
+   "zap"
+  ],
+  "title": {
+   "ko": "Burp Suite vs OWASP ZAP",
+   "en": "Burp Suite vs OWASP ZAP"
+  },
+  "summary": {
+   "ko": "둘 다 브라우저와 서버 사이에서 요청을 가로채는 웹 프록시입니다. ZAP은 오픈소스, Burp는 무료 Community와 상용 Professional이 있습니다.",
+   "en": "Both are intercepting web proxies between browser and server. ZAP is open source; Burp has a free Community and a commercial Professional edition."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "가로채기·반복 전송·(Pro) 자동 스캔",
+     "en": "Intercept, replay, (Pro) automated scanning"
+    },
+    "b": {
+     "ko": "가로채기·자동 스캔·API 자동화",
+     "en": "Intercept, automated scanning, API automation"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "Java 데스크톱. Community 무료, Professional 상용",
+     "en": "Java desktop; Community free, Professional commercial"
+    },
+    "b": {
+     "ko": "Java 데스크톱·데몬·Docker. 무료 오픈소스",
+     "en": "Java desktop, daemon or Docker; free and open source"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "HTTP(S) 요청·응답",
+     "en": "HTTP(S) requests and responses"
+    },
+    "b": {
+     "ko": "HTTP(S) 요청·응답",
+     "en": "HTTP(S) requests and responses"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "HTML/XML 보고서(Pro)",
+     "en": "HTML/XML reports (Pro)"
+    },
+    "b": {
+     "ko": "HTML·JSON·XML 보고서, CI 연동",
+     "en": "HTML/JSON/XML reports, CI integration"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "수동 웹 점검의 사실상 표준",
+     "en": "De facto standard for manual web testing"
+    },
+    "b": {
+     "ko": "오픈소스 자동화·CI 파이프라인",
+     "en": "Open-source automation and CI pipelines"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "HTTP 요청을 직접 바꿔 보며 웹 동작 이해",
+     "en": "Learn the web by editing requests yourself"
+    },
+    "b": {
+     "ko": "자동 스캔 규칙과 경보의 의미",
+     "en": "What automated scan rules and alerts mean"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC는 프록시를 실행하지 않습니다. 웹 보안 화면의 헤더·쿠키 점검으로 HTTP 기초를 먼저 익히세요.",
+   "en": "KSC does not run proxies. Learn HTTP basics first with the Web Security header and cookie checks."
+  }
+ },
+ {
+  "id": "john-hashcat",
+  "tools": [
+   "john",
+   "hashcat"
+  ],
+  "title": {
+   "ko": "John the Ripper vs Hashcat",
+   "en": "John the Ripper vs Hashcat"
+  },
+  "summary": {
+   "ko": "둘 다 비밀번호 해시 강도를 시험하는 도구입니다. John은 CPU·다양한 형식, Hashcat은 GPU 가속에 강합니다.",
+   "en": "Both test password-hash strength. John is CPU-friendly with many formats; Hashcat shines with GPU acceleration."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "해시 형식 자동 인식, 사전·규칙·증분 모드",
+     "en": "Auto-detects formats; wordlist, rules, incremental modes"
+    },
+    "b": {
+     "ko": "GPU 가속 대입, 수백 가지 해시 모드(-m)",
+     "en": "GPU-accelerated guessing, hundreds of hash modes (-m)"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "CPU 중심, 어디서나 동작",
+     "en": "CPU-oriented, runs anywhere"
+    },
+    "b": {
+     "ko": "GPU(OpenCL/CUDA)가 있어야 제 성능. VM에서는 제한적",
+     "en": "Needs a GPU (OpenCL/CUDA) to shine; limited inside a VM"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "해시 파일(*2john 변환 도구 제공)",
+     "en": "Hash files (*2john converters included)"
+    },
+    "b": {
+     "ko": "해시 파일 + 모드 번호",
+     "en": "Hash file + mode number"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "john.pot에 결과",
+     "en": "Results in john.pot"
+    },
+    "b": {
+     "ko": "hashcat.potfile에 결과",
+     "en": "Results in hashcat.potfile"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "감사·포렌식에서의 형식 다양성",
+     "en": "Format variety in audits and forensics"
+    },
+    "b": {
+     "ko": "대량·고속 강도 평가",
+     "en": "High-volume, high-speed strength testing"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "Salt·느린 해시가 왜 필요한지",
+     "en": "Why salts and slow hashes matter"
+    },
+    "b": {
+     "ko": "GPU 속도와 비밀번호 길이의 관계",
+     "en": "How GPU speed relates to password length"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC에서는 실행하지 않습니다. 인증·암호 실습의 해시·Salt 계산으로 '왜 느린 해시인가'를 먼저 확인하세요. 자신이 만든 테스트 해시에만 사용합니다.",
+   "en": "KSC does not run these. Try the hash/salt lab first to see why slow hashes matter; use them only on test hashes you created."
+  }
+ },
+ {
+  "id": "openssl-gnupg",
+  "tools": [
+   "openssl",
+   "gnupg"
+  ],
+  "title": {
+   "ko": "OpenSSL vs GnuPG",
+   "en": "OpenSSL vs GnuPG"
+  },
+  "summary": {
+   "ko": "둘 다 암호 도구지만 신뢰 모델이 다릅니다. OpenSSL은 X.509 인증서·TLS(인증기관 계층), GnuPG는 OpenPGP(사용자 간 키 서명)를 다룹니다.",
+   "en": "Both are crypto tools with different trust models: OpenSSL handles X.509 certificates and TLS (CA hierarchy); GnuPG handles OpenPGP (users sign each other's keys)."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "인증서·키 생성, TLS 연결 점검, 해시·암호화",
+     "en": "Certificates and keys, TLS testing, hashing and encryption"
+    },
+    "b": {
+     "ko": "파일·메일 암호화와 서명, 키 관리",
+     "en": "File/mail encryption and signing, key management"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "거의 모든 Linux 기본 설치",
+     "en": "Installed on nearly every Linux"
+    },
+    "b": {
+     "ko": "Kali·Debian 기본 설치",
+     "en": "Installed by default on Kali/Debian"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "PEM/DER 인증서, 키",
+     "en": "PEM/DER certificates and keys"
+    },
+    "b": {
+     "ko": "OpenPGP 키·서명·암호문",
+     "en": "OpenPGP keys, signatures, ciphertext"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "텍스트·PEM·DER",
+     "en": "Text, PEM, DER"
+    },
+    "b": {
+     "ko": "ASCII armor(.asc)·바이너리(.gpg/.sig)",
+     "en": "ASCII armor (.asc) or binary (.gpg/.sig)"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "웹 서버 인증서, TLS 문제 해결",
+     "en": "Web server certificates, TLS troubleshooting"
+    },
+    "b": {
+     "ko": "패키지·릴리스 서명 검증, 이메일 보안",
+     "en": "Verifying package/release signatures, e-mail security"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "인증서 체인과 인증기관",
+     "en": "Certificate chains and CAs"
+    },
+    "b": {
+     "ko": "공개키 서명과 신뢰의 웹",
+     "en": "Public-key signatures and the web of trust"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "인증·암호 실습에서 PEM 인증서를 넣어 보면 KSC가 openssl x509로 해석합니다.",
+   "en": "Paste a PEM certificate in the Auth & Crypto lab — KSC decodes it with openssl x509."
+  }
+ },
+ {
+  "id": "suricata-snort",
+  "tools": [
+   "suricata",
+   "snort"
+  ],
+  "title": {
+   "ko": "Suricata vs Snort",
+   "en": "Suricata vs Snort"
+  },
+  "summary": {
+   "ko": "둘 다 규칙 기반 IDS/IPS입니다. 규칙 문법이 비슷하고, Suricata는 멀티스레드와 EVE JSON 로그, Snort 3는 재설계된 엔진을 갖습니다.",
+   "en": "Both are rule-based IDS/IPS with similar rule syntax; Suricata offers multithreading and EVE JSON logs, Snort 3 a redesigned engine."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "시그니처 탐지·IPS·프로토콜 로그·파일 추출",
+     "en": "Signature detection, IPS, protocol logs, file extraction"
+    },
+    "b": {
+     "ko": "시그니처 탐지·IPS",
+     "en": "Signature detection and IPS"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "센서(미러 포트·인라인), OISF 오픈소스",
+     "en": "Sensor (mirror port or inline); OISF open source"
+    },
+    "b": {
+     "ko": "센서(미러 포트·인라인), Cisco 관리 오픈소스",
+     "en": "Sensor (mirror port or inline); open source maintained by Cisco"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "실시간 트래픽 또는 PCAP",
+     "en": "Live traffic or PCAP"
+    },
+    "b": {
+     "ko": "실시간 트래픽 또는 PCAP",
+     "en": "Live traffic or PCAP"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "eve.json(경보·flow·DNS·HTTP·TLS)",
+     "en": "eve.json (alerts, flows, DNS, HTTP, TLS)"
+    },
+    "b": {
+     "ko": "경보 로그(여러 출력 플러그인)",
+     "en": "Alert logs (various output plugins)"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "규칙(ET Open 등) 기반 탐지와 프로토콜 메타데이터",
+     "en": "Rule-based detection (ET Open, etc.) plus protocol metadata"
+    },
+    "b": {
+     "ko": "규칙(Talos 등) 기반 탐지",
+     "en": "Rule-based detection (Talos, etc.)"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "경보 = 규칙과 일치한 사건",
+     "en": "Alert = an event that matched a rule"
+    },
+    "b": {
+     "ko": "규칙 구조(헤더·옵션)",
+     "en": "Rule structure (header and options)"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC 위협 탐지 화면은 Suricata eve.json을 가져와 시그니처·출발지·시간대별로 정리합니다.",
+   "en": "KSC's Threat Detection page imports Suricata eve.json and groups it by signature, source and time."
+  }
+ },
+ {
+  "id": "suricata-zeek",
+  "tools": [
+   "suricata",
+   "zeek"
+  ],
+  "title": {
+   "ko": "Suricata vs Zeek",
+   "en": "Suricata vs Zeek"
+  },
+  "summary": {
+   "ko": "Suricata는 '규칙과 일치하면 경보', Zeek는 '모든 연결을 기록하고 스크립트로 분석'합니다. 서로 보완 관계입니다.",
+   "en": "Suricata alerts when a rule matches; Zeek logs every connection and analyses it with scripts. They complement each other."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "시그니처 기반 탐지·차단",
+     "en": "Signature-based detection and blocking"
+    },
+    "b": {
+     "ko": "네트워크 활동 기록과 행위 분석",
+     "en": "Recording network activity and behavioural analysis"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "센서",
+     "en": "Sensor"
+    },
+    "b": {
+     "ko": "센서",
+     "en": "Sensor"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "패킷",
+     "en": "Packets"
+    },
+    "b": {
+     "ko": "패킷 → 연결·프로토콜 이벤트",
+     "en": "Packets → connection and protocol events"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "경보 중심 eve.json",
+     "en": "Alert-centric eve.json"
+    },
+    "b": {
+     "ko": "conn.log, dns.log, http.log 등 TSV/JSON",
+     "en": "conn.log, dns.log, http.log… as TSV/JSON"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "알려진 위협 탐지",
+     "en": "Detecting known threats"
+    },
+    "b": {
+     "ko": "헌팅·사고 조사·기준선 파악",
+     "en": "Hunting, incident investigation, baselining"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "시그니처 탐지의 장단점",
+     "en": "Strengths and limits of signatures"
+    },
+    "b": {
+     "ko": "행위 기반 분석과 로그의 가치",
+     "en": "Behavioural analysis and the value of logs"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "교육센터 'IDS/IPS' 카드의 시그니처 vs 행위 기반 설명과 함께 보세요.",
+   "en": "Read alongside the Learning Center's IDS/IPS card on signature vs behaviour-based detection."
+  }
+ },
+ {
+  "id": "pingcastle-bloodhound",
+  "tools": [
+   "pingcastle",
+   "bloodhound"
+  ],
+  "title": {
+   "ko": "PingCastle vs BloodHound",
+   "en": "PingCastle vs BloodHound"
+  },
+  "summary": {
+   "ko": "PingCastle은 AD 건강 검진 보고서(점수·규칙), BloodHound는 권한 관계 그래프(공격 경로)를 보여 줍니다.",
+   "en": "PingCastle produces an AD health-check report (scores and rules); BloodHound shows privilege relationships as a graph (attack paths)."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "AD 설정 위험 평가와 점수",
+     "en": "AD configuration risk assessment with scores"
+    },
+    "b": {
+     "ko": "사용자·그룹·권한 관계의 그래프 분석",
+     "en": "Graph analysis of user/group/permission relationships"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "도메인 가입 Windows에서 실행",
+     "en": "Runs on a domain-joined Windows host"
+    },
+    "b": {
+     "ko": "수집기(SharpHound/bloodhound.py) + DB·웹 UI 서버",
+     "en": "Collectors (SharpHound/bloodhound.py) + database and web UI"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "LDAP 등으로 수집한 도메인 설정",
+     "en": "Domain settings gathered via LDAP etc."
+    },
+    "b": {
+     "ko": "수집기가 만든 JSON/ZIP",
+     "en": "JSON/ZIP from the collectors"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "HTML·XML 보고서",
+     "en": "HTML and XML reports"
+    },
+    "b": {
+     "ko": "그래프와 경로 쿼리",
+     "en": "Graphs and path queries"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "관리자의 정기 점검·개선 우선순위",
+     "en": "Admins' regular checks and fix priorities"
+    },
+    "b": {
+     "ko": "Tier 0까지의 경로 찾기·제거",
+     "en": "Finding and cutting paths to Tier 0"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "AD 보안 모범 사례",
+     "en": "AD security best practices"
+    },
+    "b": {
+     "ko": "권한이 '이어지는' 원리",
+     "en": "How privileges chain together"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC는 PingCastle XML을 가져와 점수와 규칙을 보여 줍니다. 권한 경로는 Easy Center AD 실습의 그림으로 확인하세요.",
+   "en": "KSC imports PingCastle XML for scores and rules; see privilege paths in the Easy Center AD diagram."
+  }
+ },
+ {
+  "id": "trivy-grype",
+  "tools": [
+   "trivy",
+   "grype"
+  ],
+  "title": {
+   "ko": "Trivy vs Grype",
+   "en": "Trivy vs Grype"
+  },
+  "summary": {
+   "ko": "둘 다 이미지의 취약한 패키지를 찾습니다. Trivy는 설정 오류·비밀 정보까지 한 번에, Grype는 Syft SBOM과 짝을 이루는 취약점 전용 스캐너입니다.",
+   "en": "Both find vulnerable packages in images. Trivy also covers misconfigurations and secrets; Grype is a vulnerability-only scanner paired with Syft SBOMs."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "취약점·설정 오류·비밀 정보·SBOM",
+     "en": "Vulnerabilities, misconfigurations, secrets, SBOM"
+    },
+    "b": {
+     "ko": "취약점(SBOM 입력 가능)",
+     "en": "Vulnerabilities (accepts SBOM input)"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "단일 바이너리(Aqua Security)",
+     "en": "Single binary (Aqua Security)"
+    },
+    "b": {
+     "ko": "단일 바이너리(Anchore)",
+     "en": "Single binary (Anchore)"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "이미지·파일시스템·저장소·IaC",
+     "en": "Images, filesystems, repos, IaC"
+    },
+    "b": {
+     "ko": "이미지·파일시스템·SBOM",
+     "en": "Images, filesystems, SBOMs"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "표·JSON·SARIF·CycloneDX",
+     "en": "Table, JSON, SARIF, CycloneDX"
+    },
+    "b": {
+     "ko": "표·JSON·SARIF·CycloneDX",
+     "en": "Table, JSON, SARIF, CycloneDX"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "CI에서 이미지 전반 점검",
+     "en": "Broad image checks in CI"
+    },
+    "b": {
+     "ko": "SBOM 기반 공급망 관리",
+     "en": "SBOM-based supply-chain management"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "'Fixed 버전'과 베이스 이미지 갱신",
+     "en": "'Fixed version' and base-image updates"
+    },
+    "b": {
+     "ko": "SBOM과 취약점 DB의 관계",
+     "en": "How SBOMs relate to vulnerability DBs"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC 컨테이너 화면은 Trivy JSON을 가져옵니다(비밀 값 자체는 저장하지 않음).",
+   "en": "KSC's Container page imports Trivy JSON (secret values are never stored)."
+  }
+ },
+ {
+  "id": "autopsy-volatility",
+  "tools": [
+   "autopsy",
+   "volatility3"
+  ],
+  "title": {
+   "ko": "Autopsy vs Volatility",
+   "en": "Autopsy vs Volatility"
+  },
+  "summary": {
+   "ko": "Autopsy는 디스크(꺼진 상태의 저장 데이터), Volatility는 메모리(실행 중 상태)를 분석합니다.",
+   "en": "Autopsy analyses disks (data at rest); Volatility analyses memory (running state)."
+  },
+  "rows": [
+   {
+    "k": "purpose",
+    "a": {
+     "ko": "디스크 이미지 분석·타임라인·파일 복구",
+     "en": "Disk image analysis, timelines, file recovery"
+    },
+    "b": {
+     "ko": "메모리 덤프의 프로세스·연결·모듈 분석",
+     "en": "Processes, connections and modules in memory dumps"
+    }
+   },
+   {
+    "k": "env",
+    "a": {
+     "ko": "GUI(The Sleuth Kit 기반)",
+     "en": "GUI (built on The Sleuth Kit)"
+    },
+    "b": {
+     "ko": "Python CLI",
+     "en": "Python CLI"
+    }
+   },
+   {
+    "k": "data",
+    "a": {
+     "ko": "E01·raw(dd) 디스크 이미지",
+     "en": "E01 or raw (dd) disk images"
+    },
+    "b": {
+     "ko": "메모리 이미지(raw, LiME 등)",
+     "en": "Memory images (raw, LiME…)"
+    }
+   },
+   {
+    "k": "output",
+    "a": {
+     "ko": "사건(Case)과 보고서",
+     "en": "Cases and reports"
+    },
+    "b": {
+     "ko": "플러그인별 표 출력",
+     "en": "Per-plugin table output"
+    }
+   },
+   {
+    "k": "use",
+    "a": {
+     "ko": "삭제 파일·사용자 활동 조사",
+     "en": "Deleted files and user activity"
+    },
+    "b": {
+     "ko": "악성 프로세스·주입·네트워크 흔적",
+     "en": "Malicious processes, injection, network traces"
+    }
+   },
+   {
+    "k": "edu",
+    "a": {
+     "ko": "파일시스템과 증거 보존",
+     "en": "File systems and evidence preservation"
+    },
+    "b": {
+     "ko": "휘발성 증거의 순서(RFC 3227)",
+     "en": "Order of volatility (RFC 3227)"
+    }
+   }
+  ],
+  "tip": {
+   "ko": "KSC 디지털 포렌식 화면에서 파일 해시·메타데이터·무결성 확인부터 체험해 보세요.",
+   "en": "Start with file hashing, metadata and integrity checks on KSC's Digital Forensics page."
+  }
+ }
+]

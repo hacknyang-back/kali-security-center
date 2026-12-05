@@ -25,6 +25,12 @@ KSC 자체 UI 검증은 시스템 Chromium으로 동작하므로 필수가 아�
 그룹에 없다면: `sudo usermod -aG wireshark $USER` 후 재로그인.
 OpenVAS·Suricata·PingCastle·Trivy·Checkov·Lynis·airodump-ng 결과 가져오기는 도구 설치 없이 동작합니다.
 
+## 도구 탐험 (1.3) — 선택 사항
+- 도구센터의 '미설치' 도구는 상세 화면에 Kali 패키지 설치 명령이 표시됩니다(예: `sudo apt install -y yara clamav aide`). 설치 후 '다시 감지'.
+- Kali 패키지가 없는 도구(kube-bench·Prowler·Falco·Volatility 3·NetworkMiner·Wazuh·MobSF·PingCastle)는 공식 문서의 설치 방법을 따르세요.
+- '외부 프로그램 활용' 도구는 설치해도 KSC가 실행하지 않습니다. 터미널에서 승인된 대상에만 사용하세요.
+- RockYou 목록(`/usr/share/wordlists/rockyou.txt.gz`)은 실제 유출 데이터입니다. 자신이 만든 테스트 해시·정책 점검에만 사용하세요.
+
 ## Easy Center (1.2) — 선택 사항
 - 웹·HTTPS 단계를 실습하려면 VMware 실습망에 웹 서버 노드(HTTP와 HTTPS)를 하나 두세요. 예: 실습용 VM에서 `sudo apt install -y nginx`.
   sslscan 단계는 HTTPS 주소에서만 실행됩니다.

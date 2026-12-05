@@ -24,9 +24,9 @@
    "name": "CVSS",
    "org": "FIRST",
    "version": "v3.1 / v4.0",
-   "url": "https://www.first.org/cvss/",
-   "ko": "취약점의 기술적 심각도를 0.0~10.0으로 표현하는 공개 표준입니다. 기본 지표는 공격 경로(네트워크/인접/로컬/물리), 공격 복잡도, 필요 권한, 사용자 상호작용, 그리고 기밀성·무결성·가용성 영향입니다. 등급: 없음 0.0, 낮음 0.1–3.9, 중간 4.0–6.9, 높음 7.0–8.9, 심각 9.0–10.0.",
-   "en": "An open standard expressing technical severity from 0.0 to 10.0. Base metrics: attack vector (network/adjacent/local/physical), complexity, privileges required, user interaction, and confidentiality/integrity/availability impact. Ratings: None 0.0, Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0."
+   "url": "https://www.first.org/cvss/v4.0/specification-document",
+   "ko": "취약점의 기술적 심각도를 0.0~10.0으로 표현하는 공개 표준입니다. 현재 판은 v4.0이며 지표는 Base·Threat·Environmental·Supplemental 네 그룹입니다. Base 지표는 공격 경로(네트워크/인접/로컬/물리), 공격 복잡도, 공격 요구 조건(AT, v4.0 신설), 필요 권한, 사용자 상호작용(v4.0: 없음/수동/능동), 그리고 취약 시스템과 후속 시스템 각각의 기밀성·무결성·가용성 영향입니다(v3.1의 Scope를 대체). Threat 그룹은 악용 성숙도(E), Supplemental은 점수를 바꾸지 않는 참고 정보입니다. 등급(v3.1·v4.0 동일): 없음 0.0, 낮음 0.1–3.9, 중간 4.0–6.9, 높음 7.0–8.9, 심각 9.0–10.0. 도구가 v3.1 점수를 주면 KSC는 그 값을 그대로 표시합니다.",
+   "en": "An open standard expressing technical severity from 0.0 to 10.0. The current version is v4.0, with four metric groups: Base, Threat, Environmental and Supplemental. Base metrics: attack vector (network/adjacent/local/physical), attack complexity, attack requirements (AT, new in v4.0), privileges required, user interaction (v4.0: none/passive/active), and confidentiality/integrity/availability impact on the vulnerable system and on subsequent systems (replacing v3.1's Scope). Threat holds Exploit Maturity (E); Supplemental metrics add context without changing the score. Ratings (same in v3.1 and v4.0): None 0.0, Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0. When a tool reports a v3.1 score KSC shows it as-is."
   },
   {
    "id": "owasp",
@@ -43,8 +43,8 @@
    "org": "한국인터넷진흥원(KISA)",
    "version": "기술적 취약점 분석·평가 방법 상세가이드",
    "url": "https://www.kisa.or.kr/",
-   "ko": "국내 기반시설의 기술적 취약점 점검 기준으로, 대상별(Unix 서버, Windows 서버, 웹 서비스, 보안·네트워크 장비, DBMS, PC 등) 점검 항목과 판단 기준을 제시합니다. KSC는 원문을 복제하지 않고 학습 카드를 대상 범주로만 연결합니다. 항목 번호는 사용하는 기준 문서의 판(연도)에서 직접 확인하세요 — KSC는 확인하지 못한 항목 번호를 표기하지 않습니다.",
-   "en": "Korea's technical vulnerability assessment criteria for critical infrastructure, with check items per target (Unix, Windows, web services, security/network devices, DBMS, PCs…). KSC does not copy the text; lessons are linked by target category only. Look up item numbers in the edition you use — KSC never prints item numbers it could not verify."
+   "ko": "국내 기반시설의 기술적 취약점 점검 기준으로, 대상별(Unix 서버, Windows 서버, 웹 서비스, 보안·네트워크 장비, DBMS, PC 등) 점검 항목과 판단 기준을 제시합니다. KSC는 원문을 복제하지 않고 학습 카드를 대상 범주로만 연결합니다. KISA 홈페이지(법령·가이드라인)에서 사용하는 판(연도)을 직접 확인하세요. 2026-12 점검 시 KSC는 공식 사이트에서 최신 판의 발간 연도를 확인하지 못했습니다 — KSC는 확인하지 못한 항목 번호를 표기하지 않습니다.",
+   "en": "Korea's technical vulnerability assessment criteria for critical infrastructure, with check items per target (Unix, Windows, web services, security/network devices, DBMS, PCs…). KSC does not copy the text; lessons are linked by target category only. Check the edition (year) you use on the KISA website (laws & guidelines); in the 2026-12 review KSC could not confirm the latest edition's year on the official site — KSC never prints item numbers it could not verify."
   }
  ],
  "owasp2021": [

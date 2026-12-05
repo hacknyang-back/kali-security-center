@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ L(c.title) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow"><div class="crumb"><a href="/tools">{{ m.icon('toolbox','sm') }} {{ t('nav.tools') }}</a> {{ m.icon('chevron','sm') }} {{ t('td.compare') }}</div>
+  <h1>{{ L(c.title) }}</h1><p>{{ L(c.summary) }}</p></div></div>
+<div class="vs">
+  {% for tl in (a, b) %}{% include '_tool_card.html' %}{% if loop.first %}<span class="vs-mark" aria-hidden="true">VS</span>{% endif %}{% endfor %}
+</div>
+<section class="card" style="margin-top:1rem">
+  <div class="table-wrap"><table class="cmp-table">
+    <thead><tr><th>{{ t('td.criteria') }}</th><th>{{ a.name }}</th><th>{{ b.name }}</th></tr></thead>
+    <tbody>{% for r in c.rows %}<tr><th scope="row">{{ t('cmp.' ~ r.k) }}</th><td>{{ L(r.a) }}</td><td>{{ L(r.b) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="interpret" style="margin-top:1rem"><h3>{{ m.icon('cap','sm') }} {{ t('td.in_ksc') }}</h3><p>{{ L(c.tip) }}</p></div>
+</section>
+{% endblock %}

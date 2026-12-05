@@ -94,3 +94,13 @@
   → 패킷: dumpcap 30초 + tshark(HTTP 24·평문 HTTP 발견) → 시스템: Lynis(255 점검) — 콘솔·HTTP 오류 0
 - ui_check: 40개 화면 × ko/en × dark/light 통과, 카드 넘침·세로 글자 0, 390/768px 가로 스크롤 0 (첫 실행에서 /forensics 1건 발견→수정)
 - 미실행: Easy Center 안의 sslscan(HTTPS 노드 없음)·Nuclei 단계, 업로드형 시나리오(AD·무선·위협·컨테이너)는 픽스처 기반 테스트만
+
+## 2026-12-05 — 1.3 (Tool Discovery·1차 마무리)
+- 자동: `pytest` 127 passed (tests/test_discovery.py 10건: 레지스트리 무결성(분야·학습 카드·URL·활용 방식, C는 실행 불가, run은 실제 실행 도구만),
+  apt 명령은 Kali 패키지에만, 설치 상태 실측 규칙, 비교 10쌍·6기준, 로캘 키, 88개 상세·10개 비교 ko/en 렌더, 필터 5종 건수, 11개 영역 관련 도구, Easy 다른 도구)
+- 브라우저: ui_check 52개 화면 × ko/en × dark/light 통과(관련 도구 패널을 펼친 상태로 측정), 390/768px 가로 스크롤 0, 콘솔·HTTP 오류 0
+- 실제 실행(픽스처 아님): Trivy 0.76.2 `fs`(구버전 requests/urllib3 requirements.txt) → JSON → KSC 가져오기 파서 18건(high 8, medium 10, CVSS는 도구 값),
+  sslscan 2.1.5 → 로컬 openssl s_server(자체 서명) XML → 파서(프로토콜 6, 암호 100, self-signed 감지)
+- 링크: 참고 URL 250개 중 237개 200, 404 2건 교체(fping 매뉴얼, MS Learn NetBIOS → RFC 1001/1002), MySQL 문서 403(자동 접근 차단으로 추정, 브라우저 확인 안 함 — 유지),
+  나머지 10개는 교육 예시 주소(lab.local 등)
+- 미실행: Easy Center 안의 sslscan 단계(실습망 HTTPS 노드 없음), Suricata·PingCastle·Checkov·airodump·OpenVAS 실제 출력(픽스처만)

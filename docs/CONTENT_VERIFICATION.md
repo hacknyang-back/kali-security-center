@@ -9,7 +9,11 @@ KSC는 강의 보조교재로 쓰이므로 설명마다 **어떻게 확인했는
 | **대조(재확인 필요)** | 표준·공식 문서 내용과 일치한다고 판단했으나, 이번 회차에 원문을 다시 열지는 않음 |
 | **미확인** | 추가 검토 대상 |
 
-갱신: 2026-12-05 (KSC 1.2.0)
+갱신: 2026-12-05 (KSC 1.3.0)
+
+| 구분 | 의미 |
+|---|---|
+| **픽스처 확인** | 공개 출력 형식에 맞춘 테스트 파일로 파서만 확인함(실제 도구 실행 아님) |
 
 ## 1. 원문 확인
 
@@ -73,3 +77,32 @@ KSC는 강의 보조교재로 쓰이므로 설명마다 **어떻게 확인했는
 5. sslscan과 Nuclei 단계
    - 실습망에 HTTPS 노드가 없어 Easy Center 안에서 sslscan 단계를 실행해 보지 못했다.
    - Nuclei는 M2 때 실행해 확인했고, 이번 Easy Center 흐름에서는 다시 실행하지 않았다.
+
+## 6. 1.3 검증 (2026-12-05)
+
+### 6.1 원문 확인
+| 항목 | 출처 | 결과·조치 |
+|---|---|---|
+| CVSS v4.0 구조 | https://www.first.org/cvss/v4.0/specification-document | 지표 그룹 Base·Threat·Environmental·Supplemental, Base에 Attack Requirements 신설, User Interaction 수동/능동, 취약 시스템·후속 시스템 영향(Scope 대체), Threat=Exploit Maturity. 등급표(Table 22) 없음 0.0 · 낮음 0.1–3.9 · 중간 4.0–6.9 · 높음 7.0–8.9 · 심각 9.0–10.0 — v3.1과 같음. **조치:** KB CVSS 설명을 v4.0 기준으로 바꾸고 v3.1 점수는 도구 값 그대로 표시한다고 명시. |
+| 새 도구 패키지명 | https://pkg.kali.org/pkg/{name}, Debian sid 파일 목록 | arp-scan·fping·traceroute·hashid·gnupg·openscap-scanner(oscap)·aide·auditd(auditctl)·clamav(clamscan)·rkhunter·chkrootkit·ldap-utils·smbclient·krb5-user(kinit)·snort·yara·sigma-cli·grype·syft·autopsy·sleuthkit(fls)·binwalk·foremost·binutils(strings)·androguard·jadx·apktool·wordlists 확인. kube-bench·prowler·falco·volatility3(Kali 페이지 없음)·networkminer·wazuh·mobsf는 Kali 패키지로 확인되지 않아 설치 명령을 만들지 않고 공식 문서만 연결. |
+| 비교 10쌍 | 각 도구 공식 홈·문서(tools.json `home`/`docs`) | 목적·환경·출력 형식은 공식 문서의 기능 설명 범위에서 작성(대조, 원문 문장 단위 재확인은 하지 않음). |
+
+### 6.2 참고 링크 전수 접속 (자동, 2026-12-05)
+- 대상: tools.json·kb.json·compare.json·easy.json·learn/*.json의 URL 250개
+- 200: 237 · 404: 2 → 교체(fping 매뉴얼 → fping.8.html, MS Learn NetBIOS 문서 → RFC 1001/1002) · 403: 1(dev.mysql.com, 자동 접근 차단으로 추정, 유지)
+- 나머지 10개는 교육 예시 주소(lab.local, 127.0.0.1 등)로 참고 자료가 아님
+- 접속 확인은 '링크가 살아 있음'만 뜻하며, 카드 본문과 원문 내용 대조는 아님
+
+### 6.3 실제 실행으로 확인한 출력 형식
+| 도구 | 실행 | 결과 |
+|---|---|---|
+| Trivy 0.76.2 (Kali) | `trivy fs --scanners vuln --format json`, requests 2.19.0·urllib3 1.24.1 requirements.txt | SchemaVersion 2, Results 1 → KSC 파서 18건(high 8·medium 10). CVSS 원본에 V3·V40·V2 점수가 함께 있으며 KSC는 V3Score만 표시(도구 값, 생성하지 않음) |
+| sslscan 2.1.5 | 로컬 `openssl s_server`(자체 서명, 127.0.0.1:8443), `--xml` | 파서: 프로토콜 6, 암호 100, 인증서 self-signed=true 감지 |
+
+### 6.4 픽스처 확인만 (실제 출력 미확인)
+- Suricata eve.json, PingCastle XML, Checkov JSON, airodump-ng CSV, OpenVAS XML — `tests/fixtures/import`. 실제 센서·도메인·무선 어댑터·Greenbone이 실습 환경에 없음.
+
+### 6.5 여전히 미확인
+1. KISA 상세가이드 최신 판: 공식 사이트(kisa.or.kr 법령·가이드라인)에서 최신 판 발간 연도를 확인하지 못함. 검색에서는 2021년 판과 '2026 가이드라인'을 언급하는 2차 자료만 확인됨 → KSC는 항목 번호를 쓰지 않고 범주만 연결(기존 방침 유지), KB 문구에 확인하지 못했음을 명시.
+2. 학습 카드 본문과 각 원문의 문장 단위 대조(링크 접속은 완료).
+3. RockYou: 항목 수는 이 Kali의 `/usr/share/wordlists/rockyou.txt.gz`를 직접 세어 14,344,392줄로 **실행 확인**(카드의 "약 1,400만 개"와 일치). 2009년 유출 시점은 원문 출처를 열지 않음(대조).
