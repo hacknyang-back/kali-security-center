@@ -60,7 +60,8 @@
   "refs": [
    "https://cisofy.com/lynis/",
    "https://www.cisecurity.org/cis-benchmarks"
-  ]
+  ],
+  "viz": "fix"
  },
  {
   "id": "concept-ad",
@@ -118,7 +119,8 @@
   ],
   "refs": [
    "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory"
-  ]
+  ],
+  "viz": "ad"
  },
  {
   "id": "concept-packet",
@@ -179,7 +181,7 @@
   "refs": [
    "https://www.wireshark.org/docs/wsug_html_chunked/"
   ],
-  "viz": "tcp"
+  "viz": "encap"
  },
  {
   "id": "concept-ids",
@@ -234,9 +236,12 @@
    "concept-open-port"
   ],
   "refs": [
+   "https://docs.suricata.io/en/latest/rules/intro.html",
    "https://docs.suricata.io/en/latest/output/eve/eve-json-format.html",
+   "https://csrc.nist.gov/pubs/sp/800/94/final",
    "https://attack.mitre.org/"
-  ]
+  ],
+  "viz": "ids"
  },
  {
   "id": "concept-container",
@@ -293,7 +298,8 @@
   "refs": [
    "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
    "https://kubernetes.io/docs/concepts/security/"
-  ]
+  ],
+  "viz": "container"
  },
  {
   "id": "concept-forensics",
@@ -345,7 +351,8 @@
   ],
   "refs": [
    "https://csrc.nist.gov/pubs/sp/800/86/final"
-  ]
+  ],
+  "viz": "integrity"
  },
  {
   "id": "concept-wifi",
@@ -392,7 +399,8 @@
   "refs": [
    "https://www.wi-fi.org/discover-wi-fi/security",
    "https://developer.android.com/guide/topics/permissions/overview"
-  ]
+  ],
+  "viz": "wifi"
  },
  {
   "id": "vuln-wifi-weak",

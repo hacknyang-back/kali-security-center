@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import VERSION, auth, content, db, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, webtools
+from . import VERSION, auth, content, db, easy, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, webtools
 
 BASE = Path(__file__).parent
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -28,7 +28,7 @@ runner.PARSERS.update(exiftool=evidence.EXIFTOOL.parse, tshark=evidence.TSHARK.p
 SEVERITIES = ["critical", "high", "medium", "low", "info"]
 # (path, key, icon, milestone-if-not-ready). Unready areas stay visible as "coming (Mx)".
 NAV = [
-    ("overview", [("/", "nav.dashboard", "gauge", None), ("/projects", "nav.projects", "folder", None),
+    ("overview", [("/", "nav.dashboard", "gauge", None), ("/easy", "nav.easy", "spark", None), ("/projects", "nav.projects", "folder", None),
                   ("/assets", "nav.assets", "server", None)]),
     ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", None),
                 ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", None),
@@ -50,8 +50,7 @@ PUBLIC = ("/login", "/static/", "/favicon.ico")
 def prefs(req: Request):
     lang = req.cookies.get("lang", "ko")
     return {"lang": lang if lang in ("ko", "en") else "ko",
-            "theme": "light" if req.cookies.get("theme") == "light" else "dark",
-            "mode": "pro" if req.cookies.get("mode") == "pro" else "learn"}
+            "theme": "light" if req.cookies.get("theme") == "light" else "dark"}
 
 
 def current_project(req: Request):
@@ -268,14 +267,14 @@ def projects(req: Request):
 
 
 @app.post("/projects")
-def project_create(req: Request, name: str = Form(...), purpose: str = Form(""), description: str = Form("")):
+def project_create(req: Request, name: str = Form(...), purpose: str = Form(""), description: str = Form(""), next: str = Form("")):
     name = name.strip()[:100]
     if not name:
         return RedirectResponse("/projects", status_code=303)
     pid = db.run("INSERT INTO projects(name,purpose,description,created) VALUES(?,?,?,?)",
                  name, purpose[:300], description[:2000], time.time())
     db.audit(req.state.sess["username"], "project_create", name)
-    r = RedirectResponse(f"/projects/{pid}", status_code=303)
+    r = RedirectResponse(easy.safe_next(next, f"/projects/{pid}"), status_code=303)
     r.set_cookie("project", str(pid), samesite="strict")
     return r
 
@@ -317,14 +316,14 @@ def project_delete(req: Request, pid: int, confirm: str = Form("")):
 
 @app.post("/projects/{pid}/scope")
 def scope_add(req: Request, pid: int, value: str = Form(...), exclude: str = Form(""),
-              public_ack: str = Form(""), note: str = Form("")):
+              public_ack: str = Form(""), note: str = Form(""), next: str = Form("")):
     try:
         scope.add_entry(pid, value, exclude=bool(exclude), public_ack=bool(public_ack), note=note)
         db.audit(req.state.sess["username"], "scope_add", f"project={pid} {'exclude ' if exclude else ''}{value[:100]}")
     except scope.ScopeError as e:
         from urllib.parse import quote
         return RedirectResponse(f"/projects/{pid}?e={e}&v={quote(value[:100])}#scope", status_code=303)
-    return RedirectResponse(f"/projects/{pid}#scope", status_code=303)
+    return RedirectResponse(easy.safe_next(next, f"/projects/{pid}#scope"), status_code=303)
 
 
 @app.post("/projects/{pid}/scope/{sid}/delete")
@@ -623,15 +622,16 @@ async def evidence_upload(req: Request, f: UploadFile, kind: str = Form(...)):
 
 
 @app.post("/evidence/{eid}/verify")
-def evidence_verify(req: Request, eid: int):
+def evidence_verify(req: Request, eid: int, next: str = Form("")):
     ev = db.one("SELECT * FROM evidence WHERE id=?", eid)
     if ev:
         ok = evidence.verify(ev)
         db.audit(req.state.sess["username"], "evidence_verify", f"#{eid} {ev['name']} {'match' if ok else 'MISMATCH'}")
-    return RedirectResponse(f"/forensics?verified={eid}", status_code=303)
+    dest = easy.safe_next(next, "/forensics")
+    return RedirectResponse(f"{dest}{'&' if '?' in dest else '?'}verified={eid}", status_code=303)
 
 
-@app.post("/api/lynis/run")
+@app.post("/api/local/lynis")
 def lynis_run(req: Request):
     p = current_project(req)
     if not p:
@@ -762,7 +762,8 @@ def tool_center(req: Request, q: str = "", grade: str = "", cat: str = "", inst:
         t["install_cmd"] = tools.install_cmd(t)
         rows.append(t)
     cats = sorted({t["cat"] for t in tools.registry()})
-    return page(req, "tools.html", rows=rows, q=q, grade=grade, cat=cat, inst=inst, cats=cats)
+    return page(req, "tools.html", rows=rows, q=q, grade=grade, cat=cat, inst=inst, cats=cats,
+                easy_tools={x for sc in easy.SCENARIOS for x in sc["tools"]})
 
 
 @app.post("/tools/redetect")
@@ -778,7 +779,8 @@ def tool_detail(req: Request, tid: str):
         return RedirectResponse("/tools", status_code=303)
     t["install_cmd"] = tools.install_cmd(t)
     runs = db.q("SELECT * FROM jobs WHERE tool=? ORDER BY id DESC LIMIT 10", tid)
-    return page(req, "tool.html", tl=t, runs=runs, raw=tools.nmap_raw_capable() if tid == "nmap" else None)
+    return page(req, "tool.html", tl=t, runs=runs, raw=tools.nmap_raw_capable() if tid == "nmap" else None,
+                scens=[sc for sc in easy.SCENARIOS if tid in sc["tools"]])
 
 
 # ---------- learning ----------
@@ -907,6 +909,111 @@ def version():
 @app.get("/favicon.ico")
 def favicon():
     return Response((BASE / "static/img/logo.svg").read_bytes(), media_type="image/svg+xml")
+
+
+# ---------- Easy Center: guided labs over the same engine (scope/run/import/labs), progress kept per project ----------
+@app.get("/easy", response_class=HTMLResponse)
+def easy_hub(req: Request):
+    p = current_project(req)
+    inst = tools.detect()
+    return page(req, "easy.html", scenarios=easy.SCENARIOS, prog=easy.all_progress(p["id"] if p else 0),
+                tinfo={t["id"]: {**t, **inst.get(t["id"], {})} for t in tools.registry()})
+
+
+def _easy_target(st, prog):
+    return {"network": prog.get("net"), "node": prog.get("node"), "url": prog.get("url")}.get(st.get("target"), "")
+
+
+@app.get("/easy/{sid}", response_class=HTMLResponse)
+def easy_scenario(req: Request, sid: str, step: int = -1, job: int = 0):
+    s = easy.BY_ID.get(sid)
+    if not s:
+        return RedirectResponse("/easy", status_code=303)
+    p = current_project(req)
+    pid = p["id"] if p else 0
+    prog = easy.progress(pid, sid)
+    i = min(max(step if step >= 0 else prog["step"], 0), len(s["steps"]) - 1)
+    st = s["steps"][i]
+    if job and p and db.one("SELECT 1 FROM jobs WHERE id=? AND project_id=?", job, pid):  # a job this step just started
+        prog["jobs"][st["id"]] = job
+        prog["done"] = list(dict.fromkeys(prog["done"] + [st["id"]]))
+    if p:
+        prog["step"] = i
+        easy.save(pid, sid, prog)
+    j, jf = None, []
+    if st["id"] in prog["jobs"]:
+        j = db.one("SELECT * FROM jobs WHERE id=? AND project_id=?", prog["jobs"][st["id"]], pid)
+        if j:
+            j["summary"] = json.loads(j["summary"]) if j["summary"] else None
+            nxt = (j["summary"] or {}).get("analysis_job")  # a capture hands its pcap to a tshark job: show that analysis
+            a = db.one("SELECT * FROM jobs WHERE id=? AND project_id=?", nxt, pid) if nxt else None
+            if a:
+                j = {**a, "summary": json.loads(a["summary"]) if a["summary"] else None}
+            jf = db.q("""SELECT DISTINCT f.* FROM finding_events e JOIN findings f ON f.id=e.finding_id WHERE e.job_id=?
+                         AND e.kind IN ('created','seen','reverified','regressed') ORDER BY f.id""", j["id"])
+    ctx = {}
+    if st["kind"] == "network" and p:
+        sc = db.q("SELECT value FROM scope WHERE project_id=? AND exclude=0 AND kind IN ('ip','cidr') ORDER BY id", pid)
+        ctx["nets"] = [r["value"] for r in sc]
+        ctx["suggest"] = [n for n in easy.lab_networks() if n not in ctx["nets"]]
+    if st["kind"] == "pick" and p:
+        ctx["assets"] = db.q("""SELECT a.*, (SELECT COUNT(*) FROM services s WHERE s.asset_id=a.id AND s.state='open') nopen
+                                FROM assets a WHERE a.project_id=? AND a.is_sample=0 ORDER BY a.last_seen DESC, a.ip LIMIT 200""", pid)
+        ctx["assets"] = easy.in_network(ctx["assets"], prog.get("net"))
+    if st["kind"] == "pickurl" and p:
+        ctx["urls"] = web_targets(pid)
+    if (st["kind"] == "services" or st["id"] == "ports") and p:
+        ctx["svcs"] = db.q("""SELECT s.* FROM services s JOIN assets a ON a.id=s.asset_id WHERE a.project_id=? AND a.ip=?
+                              AND s.state='open' ORDER BY s.port""", pid, prog.get("node") or "")
+        easy.service_hints(ctx["svcs"], content.port_card, content.get)
+    if st["kind"] == "verify" and p:
+        eid = (db.one("SELECT options FROM jobs WHERE id=?", prog["jobs"].get("analyse", 0)) or {}).get("options")
+        eid = json.loads(eid or "{}").get("evidence_id")
+        ctx["ev"] = db.one("SELECT * FROM evidence WHERE id=? AND project_id=?", eid, pid) if eid else None
+        if ctx["ev"] and req.query_params.get("verified"):
+            ctx["verified_ok"] = evidence.verify(ctx["ev"])
+    if st["kind"] == "summary" and p:
+        ids = [v for v in prog["jobs"].values()]
+        ctx["sjobs"] = db.q(f"SELECT * FROM jobs WHERE project_id=? AND id IN ({','.join('?' * len(ids))}) ORDER BY id", pid, *ids) if ids else []
+        ctx["sfind"] = db.q(f"""SELECT DISTINCT f.* FROM finding_events e JOIN findings f ON f.id=e.finding_id
+                                WHERE e.job_id IN ({','.join('?' * len(ids))}) ORDER BY f.id""", *ids) if ids else []
+    inst = tools.detect()
+    return page(req, "easy_scenario.html", s=s, st=st, i=i, prog=prog, j=j, jf=jf, target=_easy_target(st, prog),
+                tinfo={t["id"]: {**t, **inst.get(t["id"], {})} for t in tools.registry()},
+                capture=evidence.CAPTURE, **ctx)
+
+
+@app.post("/easy/{sid}/go")
+def easy_go(req: Request, sid: str, step: int = Form(...), key: str = Form(""), value: str = Form("")):
+    """Move to `step`; marks the step being left as done and optionally stores a choice (net/node/url) after validating it."""
+    s, p = easy.BY_ID.get(sid), current_project(req)
+    if not s:
+        return RedirectResponse("/easy", status_code=303)
+    if not p:
+        return RedirectResponse(f"/easy/{sid}?step={step}", status_code=303)
+    prog = easy.progress(p["id"], sid)
+    if key:
+        want = {"net": "host", "node": "host", "url": "url"}.get(key)
+        try:
+            if not want:
+                raise scope.ScopeError("invalid")
+            scope.check(p["id"], value, want=want)  # only in-scope choices are kept
+        except scope.ScopeError as e:
+            return RedirectResponse(f"/easy/{sid}?step={prog['step']}&e={e}", status_code=303)
+        prog[key] = value
+    cur = s["steps"][min(prog["step"], len(s["steps"]) - 1)]["id"]
+    prog["done"] = list(dict.fromkeys(prog["done"] + [cur]))
+    prog["step"] = min(max(step, 0), len(s["steps"]) - 1)
+    easy.save(p["id"], sid, prog)
+    return RedirectResponse(f"/easy/{sid}?step={prog['step']}", status_code=303)
+
+
+@app.post("/easy/{sid}/reset")
+def easy_reset(req: Request, sid: str):
+    p = current_project(req)
+    if p:
+        db.run("DELETE FROM easy_progress WHERE project_id=? AND scenario=?", p["id"], sid)
+    return RedirectResponse(f"/easy/{sid}?step=0", status_code=303)
 
 
 # ---------- not-yet-built areas: visible, honest placeholders ----------

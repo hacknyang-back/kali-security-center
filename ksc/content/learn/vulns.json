@@ -251,7 +251,8 @@
   "owasp": "A02:2021",
   "kisa": [
    "web"
-  ]
+  ],
+  "viz": "plaintls"
  },
  {
   "id": "vuln-dir-listing",
@@ -570,7 +571,8 @@
    "web",
    "unix",
    "windows"
-  ]
+  ],
+  "viz": "fix"
  },
  {
   "id": "vuln-info-disclosure",

@@ -1,0 +1,1126 @@
+[
+ {
+  "id": "network",
+  "area": "/discovery",
+  "icon": "radar",
+  "nyang": "hack",
+  "level": 1,
+  "minutes": 5,
+  "title": {
+   "ko": "네트워크 탐험",
+   "en": "Network exploration"
+  },
+  "tagline": {
+   "ko": "실습망에 어떤 장비가 살고 있고, 어떤 문이 열려 있는지 찾아봐요.",
+   "en": "Find out which devices live on your lab network and which doors are open."
+  },
+  "learn": [
+   "concept-tcp-udp",
+   "concept-open-port",
+   "tool-nmap"
+  ],
+  "tools": [
+   "nmap"
+  ],
+  "steps": [
+   {
+    "id": "net",
+    "kind": "network",
+    "title": {
+     "ko": "실습 네트워크 고르기",
+     "en": "Choose your lab network"
+    },
+    "goal": {
+     "ko": "KSC가 탐색해도 되는 실습망을 정합니다. 여기서 정한 범위 밖으로는 어떤 도구도 실행되지 않아요.",
+     "en": "Pick the lab network KSC may explore. No tool ever runs outside the range you set here."
+    },
+    "viz": "discover",
+    "cards": [
+     "concept-ip"
+    ]
+   },
+   {
+    "id": "sweep",
+    "kind": "run",
+    "title": {
+     "ko": "장비 찾기",
+     "en": "Find devices"
+    },
+    "goal": {
+     "ko": "네트워크의 모든 주소에 '거기 누구 있나요?'를 물어 응답한 장비를 찾습니다.",
+     "en": "Ask every address on the network 'anyone there?' and list the devices that answer."
+    },
+    "tool": "nmap",
+    "target": "network",
+    "options": {
+     "scan": "sn"
+    },
+    "viz": "discover",
+    "cards": [
+     "tool-nmap"
+    ],
+    "read": {
+     "ko": "응답한 장비가 자산 목록에 저장됩니다. 같은 네트워크(같은 스위치) 안에서는 ARP로, 밖에서는 ping·TCP 탐침으로 확인해요.",
+     "en": "Devices that answered are saved as assets. On the same local network nmap uses ARP; beyond it, ping and TCP probes."
+    }
+   },
+   {
+    "id": "pick",
+    "kind": "pick",
+    "title": {
+     "ko": "실습 노드 고르기",
+     "en": "Pick a lab node"
+    },
+    "goal": {
+     "ko": "발견한 장비 중 하나를 골라 자세히 살펴봅니다.",
+     "en": "Pick one of the discovered devices to look at closely."
+    },
+    "save": "node",
+    "cards": [
+     "concept-open-port"
+    ]
+   },
+   {
+    "id": "ports",
+    "kind": "run",
+    "title": {
+     "ko": "포트와 서비스 확인",
+     "en": "Check ports and services"
+    },
+    "goal": {
+     "ko": "고른 노드의 자주 쓰는 포트 1000개에 연결해 보고, 열린 포트에서 어떤 프로그램이 응답하는지 확인합니다.",
+     "en": "Try the 1,000 most common ports on the node and identify which program answers on each open one."
+    },
+    "tool": "nmap",
+    "target": "node",
+    "options": {
+     "scan": "sT",
+     "ports": "top1000",
+     "sV": true
+    },
+    "viz": "tcp",
+    "cards": [
+     "concept-tcp-udp",
+     "concept-open-port"
+    ],
+    "read": {
+     "ko": "open은 '듣고 있는 프로그램이 있다'는 사실이에요. 그 자체가 취약점은 아니고, 필요 없는 서비스인지·안전하게 설정됐는지를 다음에 확인합니다.",
+     "en": "'open' is a fact: a program is listening. That is not a vulnerability by itself — next you check whether it is needed and safely configured."
+    }
+   },
+   {
+    "id": "services",
+    "kind": "services",
+    "title": {
+     "ko": "서비스의 역할 알아보기",
+     "en": "Understand each service"
+    },
+    "goal": {
+     "ko": "열린 포트마다 어떤 서비스이고 무엇을 조심해야 하는지 카드로 확인하고, 이어서 해 볼 점검을 고릅니다.",
+     "en": "See what each open port is for and what to watch out for, then choose the next check."
+    }
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "탐험 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "이번 실습에서 실제로 찾은 것과 다음에 해 볼 것을 정리합니다.",
+     "en": "What you actually found, and what to try next."
+    }
+   }
+  ]
+ },
+ {
+  "id": "vuln",
+  "area": "/vulns",
+  "icon": "bug",
+  "nyang": "detect",
+  "level": 2,
+  "minutes": 12,
+  "title": {
+   "ko": "취약점 분석",
+   "en": "Vulnerability analysis"
+  },
+  "tagline": {
+   "ko": "스캐너가 무엇을 근거로 '취약하다'고 말하는지 직접 확인하고, 고친 뒤 다시 검증해요.",
+   "en": "See exactly what evidence a scanner uses to call something vulnerable, fix it, and verify again."
+  },
+  "learn": [
+   "tool-nuclei",
+   "vuln-outdated-version",
+   "vuln-missing-headers"
+  ],
+  "tools": [
+   "nuclei",
+   "nikto"
+  ],
+  "steps": [
+   {
+    "id": "net",
+    "kind": "network",
+    "title": {
+     "ko": "실습 네트워크 고르기",
+     "en": "Choose your lab network"
+    },
+    "goal": {
+     "ko": "KSC가 탐색해도 되는 실습망을 정합니다. 여기서 정한 범위 밖으로는 어떤 도구도 실행되지 않아요.",
+     "en": "Pick the lab network KSC may explore. No tool ever runs outside the range you set here."
+    },
+    "viz": "discover",
+    "cards": [
+     "concept-ip"
+    ]
+   },
+   {
+    "id": "url",
+    "kind": "pickurl",
+    "title": {
+     "ko": "살펴볼 웹 서비스 고르기",
+     "en": "Pick a web service"
+    },
+    "goal": {
+     "ko": "노드에서 발견한 웹 서비스(HTTP/HTTPS) 중 하나를 고릅니다.",
+     "en": "Pick one of the web services (HTTP/HTTPS) found on your nodes."
+    },
+    "save": "url",
+    "cards": [
+     "concept-http"
+    ]
+   },
+   {
+    "id": "scan",
+    "kind": "run",
+    "title": {
+     "ko": "템플릿 기반 점검 실행",
+     "en": "Run template-based checks"
+    },
+    "goal": {
+     "ko": "Nuclei가 수천 개의 검사 템플릿으로 웹 서비스를 점검합니다. 침투·서비스 거부·무차별 대입 템플릿은 제외돼요. (몇 분 걸려요)",
+     "en": "Nuclei checks the service with thousands of templates — intrusive, DoS and brute-force ones excluded. (Takes a few minutes.)"
+    },
+    "tool": "nuclei",
+    "target": "url",
+    "options": {},
+    "viz": "fix",
+    "cards": [
+     "tool-nuclei"
+    ],
+    "read": {
+     "ko": "각 결과에는 근거(일치한 응답)가 붙어 있어요. 버전 정보만으로 나온 결과는 '의심'으로 표시되고, 직접 확인해야 '확인됨'이 됩니다.",
+     "en": "Every result carries evidence (the matching response). Results based only on version strings are marked 'suspected' until you confirm them."
+    }
+   },
+   {
+    "id": "learnv",
+    "kind": "learn",
+    "title": {
+     "ko": "왜 위험한지 이해하기",
+     "en": "Understand the risk"
+    },
+    "goal": {
+     "ko": "발견된 항목의 원인, 위험, 고치는 방법을 학습 카드로 확인합니다.",
+     "en": "Read the cause, risk and fix for what was found."
+    },
+    "viz": "fix",
+    "cards": [
+     "vuln-missing-headers",
+     "vuln-outdated-version",
+     "concept-open-port"
+    ],
+    "from_findings": true
+   },
+   {
+    "id": "rescan",
+    "kind": "run",
+    "title": {
+     "ko": "조치 후 다시 점검",
+     "en": "Re-check after fixing"
+    },
+    "goal": {
+     "ko": "설정을 고친 뒤 같은 점검을 다시 실행하면, 사라진 항목은 자동으로 '재검증 완료'가 됩니다.",
+     "en": "After fixing, run the same check again — items that disappeared are automatically marked 're-verified'."
+    },
+    "tool": "nuclei",
+    "target": "url",
+    "options": {},
+    "viz": "fix",
+    "cards": [],
+    "optional": true
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "분석 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "발견·근거·조치·재검증 상태를 한눈에 봅니다.",
+     "en": "Findings, evidence, fixes and re-verification at a glance."
+    }
+   }
+  ]
+ },
+ {
+  "id": "web",
+  "area": "/web",
+  "icon": "globe",
+  "nyang": "learn",
+  "level": 1,
+  "minutes": 4,
+  "title": {
+   "ko": "웹 보안",
+   "en": "Web security"
+  },
+  "tagline": {
+   "ko": "웹 서버가 보내는 헤더·쿠키·인증서를 열어 보고, 보안 설정이 어떻게 동작하는지 봐요.",
+   "en": "Open up the headers, cookies and certificate a web server sends and see how security settings work."
+  },
+  "learn": [
+   "concept-http",
+   "concept-tls",
+   "vuln-missing-headers"
+  ],
+  "tools": [
+   "curl",
+   "sslscan",
+   "whatweb"
+  ],
+  "steps": [
+   {
+    "id": "net",
+    "kind": "network",
+    "title": {
+     "ko": "실습 네트워크 고르기",
+     "en": "Choose your lab network"
+    },
+    "goal": {
+     "ko": "KSC가 탐색해도 되는 실습망을 정합니다. 여기서 정한 범위 밖으로는 어떤 도구도 실행되지 않아요.",
+     "en": "Pick the lab network KSC may explore. No tool ever runs outside the range you set here."
+    },
+    "viz": "discover",
+    "cards": [
+     "concept-ip"
+    ]
+   },
+   {
+    "id": "url",
+    "kind": "pickurl",
+    "title": {
+     "ko": "살펴볼 웹 서비스 고르기",
+     "en": "Pick a web service"
+    },
+    "goal": {
+     "ko": "노드에서 발견한 웹 서비스(HTTP/HTTPS) 중 하나를 고릅니다.",
+     "en": "Pick one of the web services (HTTP/HTTPS) found on your nodes."
+    },
+    "save": "url",
+    "cards": [
+     "concept-http"
+    ]
+   },
+   {
+    "id": "headers",
+    "kind": "run",
+    "title": {
+     "ko": "응답 헤더와 쿠키 보기",
+     "en": "Read headers and cookies"
+    },
+    "goal": {
+     "ko": "curl로 요청을 한 번 보내고, 돌아온 보안 헤더와 쿠키 속성을 확인합니다. 리다이렉트는 따라가지 않아요.",
+     "en": "Send one request with curl and check the security headers and cookie flags that come back. Redirects are not followed."
+    },
+    "tool": "webcheck",
+    "target": "url",
+    "options": {},
+    "viz": "http",
+    "cards": [
+     "concept-http",
+     "vuln-missing-headers",
+     "vuln-cookie-flags"
+    ],
+    "read": {
+     "ko": "'없음'으로 표시된 헤더가 하나하나 근거예요. 헤더 한 줄로 막을 수 있는 공격(클릭재킹, MIME 스니핑 등)이 무엇인지 카드에서 확인해 보세요.",
+     "en": "Each header marked 'absent' is one piece of evidence. The cards show which attacks one header line prevents (clickjacking, MIME sniffing…)."
+    }
+   },
+   {
+    "id": "tls",
+    "kind": "run",
+    "title": {
+     "ko": "HTTPS 설정 점검",
+     "en": "Check HTTPS settings"
+    },
+    "goal": {
+     "ko": "sslscan으로 서버가 허용하는 TLS 버전과 인증서를 확인합니다. HTTPS 주소일 때만 실행돼요.",
+     "en": "Use sslscan to see which TLS versions and certificate the server offers. Runs on HTTPS addresses only."
+    },
+    "tool": "sslscan",
+    "target": "url",
+    "options": {},
+    "viz": "tls",
+    "cards": [
+     "concept-tls",
+     "vuln-weak-tls"
+    ],
+    "optional": true,
+    "need_https": true
+   },
+   {
+    "id": "tech",
+    "kind": "run",
+    "title": {
+     "ko": "웹 기술 알아내기",
+     "en": "Identify the technology"
+    },
+    "goal": {
+     "ko": "WhatWeb으로 서버·프레임워크·CMS를 식별합니다. 요청은 한 번만 보내요.",
+     "en": "Identify server, framework and CMS with WhatWeb, using a single request."
+    },
+    "tool": "whatweb",
+    "target": "url",
+    "options": {},
+    "viz": "http",
+    "cards": [
+     "tool-whatweb",
+     "vuln-info-disclosure"
+    ]
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "웹 점검 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "발견된 설정 문제와 고치는 방법을 정리합니다.",
+     "en": "The configuration issues found and how to fix them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "system",
+  "area": "/system",
+  "icon": "terminal",
+  "nyang": "guard",
+  "level": 2,
+  "minutes": 6,
+  "title": {
+   "ko": "시스템 보안",
+   "en": "System security"
+  },
+  "tagline": {
+   "ko": "내 Kali의 계정·서비스·권한 설정을 점검하고, 하드닝이 무엇인지 체험해요.",
+   "en": "Audit your own Kali's accounts, services and permissions, and see what hardening means."
+  },
+  "learn": [
+   "concept-hardening",
+   "tool-lynis"
+  ],
+  "tools": [
+   "lynis"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "하드닝이란?",
+     "en": "What is hardening?"
+    },
+    "goal": {
+     "ko": "쓰지 않는 기능을 끄고, 권한을 줄이고, 기준과 다른 설정을 찾는 일이에요.",
+     "en": "Turning off what you don't use, reducing privileges, and finding settings that differ from a baseline."
+    },
+    "viz": "fix",
+    "cards": [
+     "concept-hardening",
+     "concept-authn-authz"
+    ]
+   },
+   {
+    "id": "audit",
+    "kind": "local",
+    "title": {
+     "ko": "내 Kali 점검하기",
+     "en": "Audit this Kali"
+    },
+    "goal": {
+     "ko": "Lynis가 일반 사용자 권한으로 이 시스템의 보안 설정 수백 가지를 확인합니다. 설정은 바꾸지 않아요.",
+     "en": "Lynis checks hundreds of security settings on this system as a normal user. It changes nothing."
+    },
+    "tool": "lynis",
+    "endpoint": "/api/local/lynis",
+    "viz": "fix",
+    "cards": [
+     "tool-lynis"
+    ],
+    "alt_upload": "lynis",
+    "read": {
+     "ko": "경고(warning)부터 보세요. Hardening index는 참고 지표이고, 일반 사용자 실행은 root가 필요한 항목을 건너뜁니다.",
+     "en": "Start with warnings. The hardening index is a guide; non-root runs skip root-only checks."
+    }
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "점검 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "경고·제안과 조치 방법을 정리합니다.",
+     "en": "Warnings, suggestions and how to fix them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ad",
+  "area": "/ad",
+  "icon": "sitemap",
+  "nyang": "guard",
+  "level": 3,
+  "minutes": 5,
+  "title": {
+   "ko": "Active Directory",
+   "en": "Active Directory"
+  },
+  "tagline": {
+   "ko": "회사 계정이 모이는 AD의 구조와, 권한 관계가 어떻게 위험이 되는지 봐요.",
+   "en": "See how AD — where company accounts live — is structured, and how privilege relationships become risk."
+  },
+  "learn": [
+   "concept-ad",
+   "port-kerberos",
+   "port-ldap"
+  ],
+  "tools": [
+   "pingcastle"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "도메인과 권한 관계",
+     "en": "Domains and privilege paths"
+    },
+    "goal": {
+     "ko": "사용자 → 그룹 → 권한이 연결된 길을 따라가면 '누가 관리자가 될 수 있는지'가 보여요.",
+     "en": "Follow user → group → permission links and you see who could become an admin."
+    },
+    "viz": "ad",
+    "cards": [
+     "concept-ad",
+     "port-kerberos",
+     "port-ldap"
+    ]
+   },
+   {
+    "id": "import",
+    "kind": "upload",
+    "title": {
+     "ko": "PingCastle 결과 불러오기",
+     "en": "Load a PingCastle report"
+    },
+    "goal": {
+     "ko": "실습 도메인에서 만든 PingCastle 보고서(XML)를 불러와 위험 규칙을 분석합니다.",
+     "en": "Load a PingCastle XML report from your lab domain and analyse its risk rules."
+    },
+    "upload": "pingcastle",
+    "viz": "ad",
+    "cards": [
+     "tool-bloodhound"
+    ],
+    "read": {
+     "ko": "점수가 높은 범주부터, 특히 권한 있는 계정 규칙부터 조치합니다. 점수는 낮을수록 좋아요.",
+     "en": "Fix the highest category first, especially privileged-account rules. Lower scores are better."
+    }
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "AD 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "위험 규칙과 조치 우선순위를 정리합니다.",
+     "en": "Risk rules and what to fix first."
+    }
+   }
+  ]
+ },
+ {
+  "id": "packet",
+  "area": "/traffic",
+  "icon": "activity",
+  "nyang": "detect",
+  "level": 2,
+  "minutes": 5,
+  "title": {
+   "ko": "패킷 분석",
+   "en": "Packet analysis"
+  },
+  "tagline": {
+   "ko": "실제로 오가는 패킷을 잡아서, 평문과 암호화 통신이 어떻게 다르게 보이는지 확인해요.",
+   "en": "Capture real packets and see how plaintext and encrypted traffic look different."
+  },
+  "learn": [
+   "concept-packet",
+   "concept-plaintext",
+   "tool-tshark"
+  ],
+  "tools": [
+   "dumpcap",
+   "tshark"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "패킷은 봉투 속 봉투",
+     "en": "A packet is envelopes in envelopes"
+    },
+    "goal": {
+     "ko": "Ethernet·IP·TCP·HTTP 헤더가 겹겹이 감싸고 있어요. 각 층이 '누구에게·어느 프로그램에·무엇을'을 담당합니다.",
+     "en": "Ethernet, IP, TCP and HTTP headers wrap each other — who, which program, and what."
+    },
+    "viz": "encap",
+    "cards": [
+     "concept-packet",
+     "concept-tcp-udp"
+    ]
+   },
+   {
+    "id": "net",
+    "kind": "network",
+    "title": {
+     "ko": "실습 네트워크 고르기",
+     "en": "Choose your lab network"
+    },
+    "goal": {
+     "ko": "KSC가 탐색해도 되는 실습망을 정합니다. 여기서 정한 범위 밖으로는 어떤 도구도 실행되지 않아요.",
+     "en": "Pick the lab network KSC may explore. No tool ever runs outside the range you set here."
+    },
+    "viz": "discover",
+    "cards": [
+     "concept-ip"
+    ]
+   },
+   {
+    "id": "pick",
+    "kind": "pick",
+    "title": {
+     "ko": "실습 노드 고르기",
+     "en": "Pick a lab node"
+    },
+    "goal": {
+     "ko": "발견한 장비 중 하나를 골라 자세히 살펴봅니다.",
+     "en": "Pick one of the discovered devices to look at closely."
+    },
+    "save": "node",
+    "cards": [
+     "concept-open-port"
+    ]
+   },
+   {
+    "id": "capture",
+    "kind": "run",
+    "title": {
+     "ko": "패킷 캡처",
+     "en": "Capture packets"
+    },
+    "goal": {
+     "ko": "고른 노드와 주고받는 패킷만 30초 동안 잡습니다. 캡처하는 동안 브라우저나 터미널에서 노드의 웹페이지를 열어 보세요.",
+     "en": "Capture only packets to/from the node for 30 seconds. While it runs, open the node's web page in a browser or terminal."
+    },
+    "tool": "dumpcap",
+    "target": "node",
+    "options": {
+     "iface": "any",
+     "duration": "30"
+    },
+    "viz": "plaintls",
+    "cards": [
+     "tool-tshark"
+    ],
+    "alt_upload": "pcap",
+    "read": {
+     "ko": "노란 막대는 평문 프로토콜이에요. HTTP는 주소와 내용이 그대로 보이지만, HTTPS는 접속한 호스트 이름(SNI)만 보입니다.",
+     "en": "Yellow bars are plaintext. HTTP shows the path and content; HTTPS shows only the host name (SNI)."
+    }
+   },
+   {
+    "id": "compare",
+    "kind": "learn",
+    "title": {
+     "ko": "평문 vs 암호화",
+     "en": "Plaintext vs encrypted"
+    },
+    "goal": {
+     "ko": "같은 로그인 요청이 HTTP와 HTTPS에서 어떻게 보이는지 비교해요.",
+     "en": "Compare how the same login request looks over HTTP and HTTPS."
+    },
+    "viz": "plaintls",
+    "cards": [
+     "concept-plaintext",
+     "vuln-plain-http",
+     "concept-tls"
+    ]
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "패킷 분석 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "캡처 증거와 발견 사항을 정리합니다.",
+     "en": "Capture evidence and findings."
+    }
+   }
+  ]
+ },
+ {
+  "id": "crypto",
+  "area": "/crypto",
+  "icon": "key",
+  "nyang": "learn",
+  "level": 1,
+  "minutes": 5,
+  "title": {
+   "ko": "인증과 암호화",
+   "en": "Authentication & crypto"
+  },
+  "tagline": {
+   "ko": "비밀번호가 어떻게 저장되는지, 해시와 암호화·서명이 어떻게 다른지 직접 계산해 봐요.",
+   "en": "Compute it yourself: how passwords are stored, and how hashing, encryption and signatures differ."
+  },
+  "learn": [
+   "concept-hash",
+   "concept-encryption",
+   "concept-pubkey",
+   "concept-mfa"
+  ],
+  "tools": [
+   "openssl",
+   "sha256sum"
+  ],
+  "steps": [
+   {
+    "id": "hash",
+    "kind": "lab",
+    "title": {
+     "ko": "해시와 Salt",
+     "en": "Hashes and salt"
+    },
+    "goal": {
+     "ko": "같은 비밀번호도 Salt가 다르면 저장값이 완전히 달라져요. 직접 입력해 확인해 보세요.",
+     "en": "The same password with a different salt stores a completely different value. Try it."
+    },
+    "lab": "hash",
+    "viz": "hash",
+    "cards": [
+     "concept-hash",
+     "concept-authn-authz"
+    ]
+   },
+   {
+    "id": "file",
+    "kind": "lab",
+    "title": {
+     "ko": "파일 무결성",
+     "en": "File integrity"
+    },
+    "goal": {
+     "ko": "파일의 SHA-256 지문을 계산합니다. 한 글자만 바뀌어도 지문이 완전히 달라져요.",
+     "en": "Compute a file's SHA-256 fingerprint — change one byte and it changes completely."
+    },
+    "lab": "file",
+    "viz": "integrity",
+    "cards": [
+     "tool-sha256sum",
+     "concept-hash"
+    ]
+   },
+   {
+    "id": "cert",
+    "kind": "lab",
+    "title": {
+     "ko": "인증서와 서명",
+     "en": "Certificates and signatures"
+    },
+    "goal": {
+     "ko": "PEM 인증서를 붙여 넣으면 누가 누구를 보증했는지(서명) 풀어서 보여 줍니다.",
+     "en": "Paste a PEM certificate to see who vouches for whom (the signature)."
+    },
+    "lab": "cert",
+    "viz": "tls",
+    "cards": [
+     "concept-pubkey",
+     "concept-tls"
+    ]
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "암호 실습 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "해시·암호화·서명의 차이를 정리합니다.",
+     "en": "Hash vs encryption vs signature."
+    }
+   }
+  ]
+ },
+ {
+  "id": "wireless",
+  "area": "/wireless",
+  "icon": "wifi",
+  "nyang": "detect",
+  "level": 2,
+  "minutes": 4,
+  "title": {
+   "ko": "무선과 모바일",
+   "en": "Wireless & mobile"
+  },
+  "tagline": {
+   "ko": "주변 Wi-Fi가 어떤 암호화를 쓰는지 읽어 보고, 왜 WEP·Open이 위험한지 알아봐요.",
+   "en": "Read which encryption nearby Wi-Fi uses and learn why WEP and open networks are risky."
+  },
+  "learn": [
+   "concept-wifi",
+   "vuln-wifi-weak",
+   "tool-kismet"
+  ],
+  "tools": [
+   "aircrack-ng",
+   "kismet"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "무선은 모두가 듣는 방송",
+     "en": "Wireless is a broadcast"
+    },
+    "goal": {
+     "ko": "전파는 벽을 넘어가요. 그래서 암호화 방식이 곧 보안입니다.",
+     "en": "Radio goes through walls, so the encryption is the security."
+    },
+    "viz": "wifi",
+    "cards": [
+     "concept-wifi"
+    ]
+   },
+   {
+    "id": "import",
+    "kind": "upload",
+    "title": {
+     "ko": "무선 조사 결과 불러오기",
+     "en": "Load a wireless survey"
+    },
+    "goal": {
+     "ko": "airodump-ng가 저장한 CSV를 불러와 AP별 암호화를 분석합니다. (이 VM에는 무선 어댑터가 없어 결과 파일을 사용해요)",
+     "en": "Load the CSV airodump-ng saved and analyse each AP's encryption. (This VM has no wireless adapter, so a saved survey is used.)"
+    },
+    "upload": "airodump",
+    "viz": "wifi",
+    "cards": [
+     "vuln-wifi-weak"
+    ],
+    "read": {
+     "ko": "OPN·WEP·TKIP는 위험 표시가 됩니다. WPA2-CCMP 이상, 가능하면 WPA3가 기준이에요.",
+     "en": "OPN, WEP and TKIP are flagged. The baseline is WPA2-CCMP, ideally WPA3."
+    }
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "무선 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "약한 AP와 조치 방법을 정리합니다.",
+     "en": "Weak APs and how to fix them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "threat",
+  "area": "/threat",
+  "icon": "alert",
+  "nyang": "guard",
+  "level": 2,
+  "minutes": 5,
+  "title": {
+   "ko": "위협 탐지",
+   "en": "Threat detection"
+  },
+  "tagline": {
+   "ko": "IDS가 공격 흔적을 어떻게 알아채는지, 경보와 실제 침해가 어떻게 다른지 봐요.",
+   "en": "See how an IDS notices traces of attack, and how an alert differs from an actual compromise."
+  },
+  "learn": [
+   "concept-ids",
+   "tool-suricata"
+  ],
+  "tools": [
+   "suricata"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "IDS는 규칙으로 본다",
+     "en": "An IDS watches with rules"
+    },
+    "goal": {
+     "ko": "패킷이 규칙(시그니처)과 일치하면 경보, IPS라면 차단까지 합니다.",
+     "en": "When a packet matches a rule (signature) it alerts — an IPS also blocks."
+    },
+    "viz": "ids",
+    "cards": [
+     "concept-ids"
+    ]
+   },
+   {
+    "id": "import",
+    "kind": "upload",
+    "title": {
+     "ko": "Suricata 경보 불러오기",
+     "en": "Load Suricata alerts"
+    },
+    "goal": {
+     "ko": "실습 센서의 eve.json을 불러와 시그니처·출발지·시간대별로 정리합니다.",
+     "en": "Load eve.json from your lab sensor and group alerts by signature, source and time."
+    },
+    "upload": "suricata",
+    "viz": "ids",
+    "cards": [
+     "tool-suricata"
+    ],
+    "read": {
+     "ko": "한 출발지에서 SCAN 경보가 몰려 있다면 KSC의 스캔일 수도 있어요. 경보는 '사건'이고, 침해 여부는 대상 시스템에서 확인합니다.",
+     "en": "A burst of SCAN alerts from one source may be your own KSC scan. An alert is an event; whether anything was compromised is checked on the target."
+    }
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "탐지 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "오탐·미탐을 구분해 정리합니다.",
+     "en": "Sort out false positives and negatives."
+    }
+   }
+  ]
+ },
+ {
+  "id": "container",
+  "area": "/container",
+  "icon": "box",
+  "nyang": "guard",
+  "level": 2,
+  "minutes": 5,
+  "title": {
+   "ko": "컨테이너와 클라우드",
+   "en": "Containers & cloud"
+  },
+  "tagline": {
+   "ko": "컨테이너 이미지 안의 취약한 패키지와 위험한 설정을 찾아봐요.",
+   "en": "Find vulnerable packages and risky settings inside container images."
+  },
+  "learn": [
+   "concept-container",
+   "tool-trivy"
+  ],
+  "tools": [
+   "trivy",
+   "checkov"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "컨테이너 격리",
+     "en": "Container isolation"
+    },
+    "goal": {
+     "ko": "컨테이너는 커널을 공유하는 격리된 프로세스예요. 격리를 약하게 하는 설정이 위험의 핵심입니다.",
+     "en": "Containers are isolated processes sharing one kernel; settings that weaken isolation are the core risk."
+    },
+    "viz": "container",
+    "cards": [
+     "concept-container"
+    ]
+   },
+   {
+    "id": "trivy",
+    "kind": "upload",
+    "title": {
+     "ko": "이미지 점검 결과 불러오기",
+     "en": "Load an image scan"
+    },
+    "goal": {
+     "ko": "Trivy JSON 결과를 불러와 패키지 취약점·설정 오류·비밀 정보를 확인합니다. 비밀 값 자체는 저장하지 않아요.",
+     "en": "Load Trivy JSON to see package CVEs, misconfigurations and secrets. Secret values are never stored."
+    },
+    "upload": "trivy",
+    "viz": "container",
+    "cards": [
+     "tool-trivy"
+    ],
+    "read": {
+     "ko": "Fixed 버전이 있으면 베이스 이미지를 갱신해 다시 빌드하는 것이 가장 빠른 조치예요.",
+     "en": "If a fixed version exists, rebuilding on an updated base image is the quickest fix."
+    }
+   },
+   {
+    "id": "iac",
+    "kind": "upload",
+    "title": {
+     "ko": "IaC 점검 결과 불러오기",
+     "en": "Load an IaC scan"
+    },
+    "goal": {
+     "ko": "Checkov JSON으로 배포 전 클라우드 설정 실수를 찾습니다.",
+     "en": "Use Checkov JSON to catch cloud misconfigurations before deployment."
+    },
+    "upload": "checkov",
+    "viz": "container",
+    "cards": [
+     "concept-container"
+    ],
+    "optional": true
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "컨테이너 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "이미지와 설정의 위험을 정리합니다.",
+     "en": "Image and configuration risks."
+    }
+   }
+  ]
+ },
+ {
+  "id": "forensics",
+  "area": "/forensics",
+  "icon": "search",
+  "nyang": "detect",
+  "level": 1,
+  "minutes": 3,
+  "title": {
+   "ko": "디지털 포렌식",
+   "en": "Digital forensics"
+  },
+  "tagline": {
+   "ko": "파일 하나에 숨어 있는 정보를 꺼내고, 증거가 바뀌지 않았음을 증명해요.",
+   "en": "Pull the hidden details out of a file and prove the evidence was not changed."
+  },
+  "learn": [
+   "concept-forensics",
+   "tool-exiftool",
+   "tool-file"
+  ],
+  "tools": [
+   "file",
+   "exiftool",
+   "sha256sum"
+  ],
+  "steps": [
+   {
+    "id": "intro",
+    "kind": "learn",
+    "title": {
+     "ko": "원본은 건드리지 않는다",
+     "en": "Never touch the original"
+    },
+    "goal": {
+     "ko": "받자마자 지문(해시)을 기록하고, 사본으로 분석하고, 끝나면 지문을 다시 비교해요.",
+     "en": "Fingerprint it on arrival, analyse a copy, and compare fingerprints at the end."
+    },
+    "viz": "integrity",
+    "cards": [
+     "concept-forensics",
+     "concept-hash"
+    ]
+   },
+   {
+    "id": "analyse",
+    "kind": "upload",
+    "title": {
+     "ko": "증거 파일 분석",
+     "en": "Analyse an evidence file"
+    },
+    "goal": {
+     "ko": "사진·문서 등 아무 파일이나 올려 보세요. 형식·메타데이터·해시를 확인합니다.",
+     "en": "Upload any photo or document to see its type, metadata and hash."
+    },
+    "upload": "forensics",
+    "viz": "integrity",
+    "cards": [
+     "tool-exiftool",
+     "tool-file"
+    ],
+    "read": {
+     "ko": "작성자·GPS·편집 프로그램 같은 메타데이터는 포렌식에서는 근거, 공개 문서에서는 정보 노출이에요.",
+     "en": "Metadata such as author, GPS and editing software is evidence in forensics — and a leak in published documents."
+    }
+   },
+   {
+    "id": "verify",
+    "kind": "verify",
+    "title": {
+     "ko": "무결성 증명",
+     "en": "Prove integrity"
+    },
+    "goal": {
+     "ko": "분석 후 원본의 해시를 다시 계산해 접수 때와 같은지 확인합니다.",
+     "en": "Re-hash the original after analysis and confirm it matches the intake hash."
+    },
+    "viz": "integrity",
+    "cards": [
+     "tool-sha256sum"
+    ]
+   },
+   {
+    "id": "done",
+    "kind": "summary",
+    "title": {
+     "ko": "포렌식 정리",
+     "en": "Wrap-up"
+    },
+    "goal": {
+     "ko": "증거·해시·분석 기록을 정리합니다.",
+     "en": "Evidence, hashes and analysis record."
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ L(s.title) }} · {{ t('nav.easy') }}{% endblock %}
+{% block content %}
+{% set n = s.steps | length %}{% set here = '/easy/' ~ s.id ~ '?step=' ~ i %}
+<div class="page-head"><div class="grow"><div class="crumb"><a href="/easy">{{ m.icon('spark','sm') }} {{ t('nav.easy') }}</a></div><h1>{{ L(s.title) }}</h1><p>{{ L(s.tagline) }}</p></div>
+  {% if project %}<form method="post" action="/easy/{{ s.id }}/reset"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm ghost">{{ m.icon('refresh','sm') }} {{ t('easy.reset') }}</button></form>{% endif %}</div>
+
+<nav class="stepper" aria-label="{{ t('easy.progress') }}"><ol>
+{% for x in s.steps %}<li class="{{ 'cur' if loop.index0 == i }} {{ 'done' if x.id in prog.done }}"><a href="/easy/{{ s.id }}?step={{ loop.index0 }}" {% if loop.index0 == i %}aria-current="step"{% endif %}><span class="dot">{% if x.id in prog.done and loop.index0 != i %}✓{% else %}{{ loop.index }}{% endif %}</span><span class="lbl">{{ L(x.title) }}</span></a></li>{% endfor %}
+</ol></nav>
+
+{% if request.query_params.get('e') %}<div class="alert error">{{ m.icon('alert') }}<span>{{ t('err.scope.' ~ request.query_params.get('e')) }}</span></div>{% endif %}
+
+<div class="easy-layout">
+<div class="easy-main">
+<section class="card step-card">
+  <div class="step-head">
+    <img src="/static/img/nyang-{{ s.nyang if st.kind != 'summary' else 'ok' }}.svg" alt="">
+    <div class="grow"><span class="step-no">{{ t('easy.step_of', i=i + 1, n=n) }}{% if st.optional %} · {{ t('easy.optional') }}{% endif %}</span>
+      <h2>{{ L(st.title) }}</h2><p class="goal">{{ L(st.goal) }}</p></div>
+  </div>
+
+  {# ---------------- step bodies (Level 1: the action and the key result) ---------------- #}
+  {% if st.kind in ('run','local','upload','network','pick','pickurl','verify') and not project %}
+    <div class="start-lab">
+      <p>{{ t('easy.need_project') }}</p>
+      <form method="post" action="/projects"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="name" value="{{ t('easy.lab_name') }}"><input type="hidden" name="purpose" value="{{ t('easy.lab_purpose') }}"><input type="hidden" name="next" value="{{ here }}"><button class="btn primary">{{ m.icon('play','sm') }} {{ t('easy.start_lab') }}</button></form>
+    </div>
+  {% endif %}
+
+  {% if st.kind == 'network' and project %}
+    {% if nets %}<p class="lead">{{ t('easy.net.choose') }}</p>
+    <div class="choices">{% for v in nets %}<form method="post" action="/easy/{{ s.id }}/go"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="step" value="{{ i + 1 }}"><input type="hidden" name="key" value="net"><input type="hidden" name="value" value="{{ v }}">
+      <button class="choice {{ 'sel' if prog.net == v }}">{{ m.icon('radar') }}<b class="mono">{{ v }}</b><span>{{ t('easy.net.in_scope') }}</span></button></form>{% endfor %}</div>{% endif %}
+    {% if suggest %}<p class="lead" style="margin-top:1rem">{{ t('easy.net.found') }}</p>
+    <div class="choices">{% for v in suggest %}<form method="post" action="/projects/{{ project.id }}/scope"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="value" value="{{ v }}"><input type="hidden" name="note" value="Easy Center"><input type="hidden" name="next" value="{{ here }}">
+      <button class="choice add">{{ m.icon('plus') }}<b class="mono">{{ v }}</b><span>{{ t('easy.net.add') }}</span></button></form>{% endfor %}</div>{% endif %}
+    {% if not nets and not suggest %}{{ m.empty(t('easy.net.none'), t('easy.net.none.d'), 'detect', t('easy.net.manual'), '/projects/' ~ project.id ~ '#scope') }}{% endif %}
+    <p class="help" style="margin-top:.8rem">{{ t('easy.net.why') }} <a href="/projects/{{ project.id }}#scope">{{ t('easy.net.manual') }} →</a></p>
+  {% endif %}
+
+  {% if st.kind == 'pick' and project %}
+    {% if assets %}<div class="nodes">{% for a in assets %}<form method="post" action="/easy/{{ s.id }}/go"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="step" value="{{ i + 1 }}"><input type="hidden" name="key" value="node"><input type="hidden" name="value" value="{{ a.ip }}">
+      <button class="node {{ 'sel' if prog.node == a.ip }}">{{ m.icon('server') }}<b class="mono">{{ a.ip }}</b><span>{{ a.hostname or a.vendor or a.os or '—' }}</span>{% if a.nopen %}<em>{{ t('easy.open_n', n=a.nopen) }}</em>{% endif %}</button></form>{% endfor %}</div>
+    {% else %}{{ m.empty(t('easy.pick.none'), t('easy.pick.none.d'), 'detect', t('easy.find_devices'), ('/easy/' ~ s.id ~ '?step=' ~ (i - 1)) if s.id == 'network' else '/easy/network?step=1') }}{% endif %}
+  {% endif %}
+
+  {% if st.kind == 'pickurl' and project %}
+    {% if urls %}<div class="choices">{% for u in urls %}<form method="post" action="/easy/{{ s.id }}/go"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="step" value="{{ i + 1 }}"><input type="hidden" name="key" value="url"><input type="hidden" name="value" value="{{ u }}">
+      <button class="choice {{ 'sel' if prog.url == u }}">{{ m.icon('globe') }}<b class="mono">{{ u }}</b><span>{{ 'HTTPS' if u.startswith('https') else 'HTTP' }}</span></button></form>{% endfor %}</div>
+    {% else %}{{ m.empty(t('easy.url.none'), t('easy.url.none.d'), 'detect', t('nav.easy') ~ ': ' ~ t('easy.s.network'), '/easy/network') }}{% endif %}
+  {% endif %}
+
+  {% if st.kind == 'run' %}{% set ti = tinfo.get(st.tool) %}
+    {% if project and st.target and not target %}
+      <div class="alert warn">{{ m.icon('alert') }}<span>{{ t('easy.need_prev') }}</span></div>
+    {% elif project and st.need_https and not target.startswith('https') %}
+      <div class="alert">{{ m.icon('info') }}<span>{{ t('easy.https_only') }}</span></div>
+    {% else %}
+    <form class="easy-run" data-tool-form="{{ st.tool }}" data-placeholder="—" data-return="{{ here }}&job=" {% if j and j.status in ('queued','running') %}data-busy{% endif %} autocomplete="off">
+      <input type="hidden" name="target" value="{{ target if project else ('https://192.0.2.10/' if st.target == 'url' else '192.0.2.10') }}">
+      {% for k, v in st.options.items() %}<input type="hidden" name="{{ k }}" value="{{ 'true' if v is sameas true else v }}">{% endfor %}
+      <div class="run-line">
+        <div class="grow"><span class="label-tag">{{ t('easy.target') }}</span><div class="target-val mono">{{ target if project else (t('easy.demo_target')) }}</div></div>
+        {% if project %}<button class="btn primary lg" data-run disabled>{{ m.icon('refresh' if j else 'play','sm') }} {{ t('easy.rerun') if j else t('easy.run') }}</button>{% else %}<button class="btn primary" data-run disabled hidden>{{ t('run') }}</button>{% endif %}
+      </div>
+      {% if ti and not ti.installed and (ti.install or ti.pkg) %}<div class="alert warn">{{ m.icon('alert') }}<span>{{ t('easy.install_first', name=ti.name) }} <code>{{ ti.install or ('sudo apt install -y ' ~ ti.pkg) }}</code></span></div>{% endif %}
+      <div class="alert error" data-cmd-error hidden>{{ m.icon('lock') }}<span></span></div>
+      {# Level 2: the real command and what it means #}
+      <span class="label-tag">{{ t('easy.cmd') }}</span>{{ m.cmd('', attr='data-cmd-preview') }}
+      {# Level 3: every option, from the same server-side builder that executes #}
+      <details class="lvl3"><summary>{{ t('easy.l3') }}</summary><ul class="explain" data-cmd-explain></ul></details>
+    </form>
+    {% endif %}
+  {% endif %}
+
+  {% if st.kind == 'local' and project %}{% set ti = tinfo.get(st.tool) %}
+    <form data-run-local="{{ st.endpoint }}" data-return="{{ here }}&job=">
+      <div class="run-line"><div class="grow"><span class="label-tag">{{ t('easy.target') }}</span><div class="target-val mono">localhost ({{ t('easy.this_kali') }})</div></div>
+        <button class="btn primary lg" {% if not (ti and ti.installed) %}disabled{% endif %}>{{ m.icon('refresh' if j else 'play','sm') }} {{ t('easy.rerun') if j else t('easy.run') }}</button></div>
+      {% if not (ti and ti.installed) %}<div class="alert warn">{{ m.icon('alert') }}<span>{{ t('easy.install_first', name=ti.name) }} <code>sudo apt install -y {{ ti.pkg }}</code></span></div>{% endif %}
+      <div class="alert error" data-err hidden>{{ m.icon('alert') }}<span></span></div>
+      <span class="label-tag">{{ t('easy.cmd') }}</span>{{ m.cmd('lynis audit system --quick --no-colors --pentest --report-file lynis-report.dat --logfile lynis.log') }}
+    </form>
+  {% endif %}
+
+  {% if st.kind == 'upload' or (st.alt_upload and project and not j) %}
+    {% if st.alt_upload and st.kind != 'upload' %}<details class="alt"><summary>{{ t('easy.alt_upload') }}</summary>{% endif %}
+    {% with kind = st.upload or st.alt_upload, ret = here ~ '&job=' %}{% include '_upload.html' %}{% endwith %}
+    {% if st.alt_upload and st.kind != 'upload' %}</details>{% endif %}
+  {% endif %}
+
+  {% if st.kind == 'lab' %}<div class="lab-embed">{% include '_lab_' ~ st.lab ~ '.html' %}</div>{% endif %}
+
+  {% if st.kind == 'verify' and project %}
+    {% if ev %}
+      <dl class="kv"><dt>{{ t('crypto.file.name') }}</dt><dd class="mono">{{ ev.name }}</dd><dt>SHA-256 ({{ t('evd.at_intake') }})</dt><dd class="mono" style="overflow-wrap:anywhere">{{ ev.sha256 }}</dd></dl>
+      {% if verified_ok is defined %}<div class="alert {{ '' if verified_ok else 'error' }} result-pop" data-verify-result>{{ m.icon('check' if verified_ok else 'alert') }}<span>{{ t('evd.verify_ok') if verified_ok else t('evd.verify_bad') }}</span></div>{% endif %}
+      <form method="post" action="/evidence/{{ ev.id }}/verify" class="row end" style="margin-top:.8rem"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="next" value="{{ here }}"><button class="btn primary lg">{{ m.icon('shield','sm') }} {{ t('easy.verify_now') }}</button></form>
+    {% else %}{{ m.empty(t('easy.verify.none'), '', 'detect', t('easy.back'), '/easy/' ~ s.id ~ '?step=' ~ (i - 1)) }}{% endif %}
+  {% endif %}
+
+  {% if st.kind == 'learn' %}
+    <div class="concept-cards">{% for cid in st.cards %}{% set c = card(cid) %}{% if c %}<a class="concept" href="/learn/{{ c.id }}"><b>{{ L(c.title) }}</b><span>{{ L(c.summary) }}</span></a>{% endif %}{% endfor %}</div>
+  {% endif %}
+
+  {% if st.kind == 'services' %}
+    {% if project and svcs %}
+    <div class="svc-cards">{% for sv in svcs %}{% set c = sv.card %}{% set nx = sv.next %}
+      <div class="svc"><div class="row"><span class="port-big mono">{{ sv.port }}</span><div class="grow"><b>{{ sv.name or '?' }}</b><span class="help" style="margin:0;display:block">{{ sv.product }} {{ sv.version }}</span></div></div>
+        {% if c %}<p>{{ L(c.summary) }}</p><a href="/learn/{{ c.id }}">{{ L(c.title) }} →</a>{% else %}<p class="help">{{ t('easy.svc.nocard') }}</p>{% endif %}
+        {% if nx %}<a class="btn sm" href="/easy/{{ nx }}">{{ m.icon('spark','sm') }} {{ t('easy.try') }}: {{ t('easy.s.' ~ nx) }}</a>{% endif %}</div>{% endfor %}</div>
+    {% elif project %}{{ m.empty(t('easy.svc.none'), t('easy.svc.none.d'), 'detect', t('easy.back'), '/easy/' ~ s.id ~ '?step=' ~ (i - 1)) }}
+    {% else %}{% with tool = 'nmap' %}{% include '_sample.html' %}{% endwith %}{% endif %}
+  {% endif %}
+
+  {% if st.kind == 'summary' %}
+    {% if project and sjobs %}
+    <div class="kpis">
+      <div class="kpi"><b>{{ sjobs | length }}</b><span>{{ t('easy.sum.jobs') }}</span></div>
+      <div class="kpi"><b>{{ sfind | length }}</b><span>{{ t('easy.sum.findings') }}</span></div>
+      <div class="kpi"><b>{{ prog.done | length }}/{{ n }}</b><span>{{ t('easy.sum.steps') }}</span></div>
+    </div>
+    <div class="table-wrap"><table class="compact"><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th></tr></thead><tbody>
+    {% for x in sjobs %}<tr><td><a href="/jobs/{{ x.id }}">#{{ x.id }}</a></td><td>{{ x.tool }}</td><td class="mono">{{ x.target }}</td><td>{{ m.status(x.status) }}</td></tr>{% endfor %}</tbody></table></div>
+    {% if sfind %}<h3 style="margin-top:1rem">{{ t('findings.title') }}</h3><ul class="flist">{% for f in sfind[:12] %}<li>{{ m.sev(f.severity) }} <a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a> <span class="help mono" style="margin:0">{{ f.target }}</span> {{ m.fstatus(f.status) }}</li>{% endfor %}</ul>{% endif %}
+    {% else %}<p class="lead">{{ t('easy.sum.empty') }}</p>{% endif %}
+    <h3 style="margin-top:1.2rem">{{ t('easy.sum.next') }}</h3>
+    <div class="row wrap">
+      <a class="btn" href="{{ s.area }}">{{ m.icon('layers','sm') }} {{ t('easy.pro_view') }}</a>
+      {% if project %}<a class="btn" href="/remediation">{{ m.icon('wrench','sm') }} {{ t('nav.remediation') }}</a><a class="btn" href="/reports">{{ m.icon('file','sm') }} {{ t('nav.reports') }}</a>{% endif %}
+      <a class="btn primary" href="/easy">{{ m.icon('spark','sm') }} {{ t('easy.other') }}</a>
+    </div>
+  {% endif %}
+
+  {# ---------------- real result of this step ---------------- #}
+  {% if j %}
+  <div class="step-result">
+    <div class="row"><h3 style="margin:0">{{ t('easy.result') }}</h3><span class="badge ok plain">{{ t('real_data') }}</span><span class="spacer"></span><a class="help" style="margin:0" href="/jobs/{{ j.id }}">#{{ j.id }} · {{ j.tool }}</a></div>
+    {% if j.status in ('queued','running') %}
+    <section data-job="{{ j.id }}" data-reload-on-done data-l-running="{{ t('job.running') }}" data-l-queued="{{ t('job.queued') }}" class="live-job">
+      <div class="row"><span class="badge st-{{ j.status }}" data-job-status>{{ t('job.' ~ j.status) }}</span><span class="help mono" style="margin:0" data-job-elapsed></span><span class="spacer"></span><button class="btn sm danger" type="button" data-job-cancel>{{ m.icon('stop','sm') }} {{ t('cancel') }}</button></div>
+      <p class="help">{{ t('easy.running') }}</p>
+      <pre class="term" style="max-height:220px"></pre>
+    </section>
+    {% elif j.status != 'success' %}
+      <div class="alert error">{{ m.icon('alert') }}<span>{{ m.status(j.status) }} {{ j.error or '' }} — <a href="/jobs/{{ j.id }}">{{ t('easy.see_log') }}</a></span></div>
+    {% elif j.tool == 'nmap' %}{% set hs = j.summary.hosts if j.summary else [] %}
+      <p class="lead">{{ t('easy.nmap.hosts', n=hs | length) }}{% if st.id == 'ports' %} · {{ t('easy.nmap.open', n=(svcs or []) | length) }}{% endif %}</p>
+      {% if st.id != 'ports' %}<div class="nodes found">{% for h in hs %}<div class="node static">{{ m.icon('server') }}<b class="mono">{{ h.ip }}</b><span>{{ h.hostname or '—' }}</span></div>{% endfor %}</div>
+      {% else %}<div class="table-wrap"><table class="compact"><thead><tr><th>{{ t('asset.port') }}</th><th>{{ t('asset.service') }}</th><th>{{ t('asset.version') }}</th></tr></thead><tbody>
+      {% for sv in svcs or [] %}<tr><td>{{ m.port_chip(sv.port, sv.proto) }}</td><td class="mono">{{ sv.name }}</td><td>{{ sv.product }} {{ sv.version }}</td></tr>{% else %}<tr><td colspan="3" class="help">{{ t('easy.nmap.none') }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    {% else %}
+      {% with s = j.summary or {}, jid = j.id %}{% include '_sum_' ~ j.tool ~ '.html' ignore missing %}{% endwith %}
+    {% endif %}
+    {% if jf %}<h3 style="margin-top:.9rem">{{ t('findings.title') }}</h3><ul class="flist">{% for f in jf[:10] %}<li>{{ m.sev(f.severity) }} <a href="/findings/{{ f.id }}">{{ ftitle(f) }}</a> {{ m.fstatus(f.status) }}</li>{% endfor %}</ul>{% endif %}
+    {% if st.read and j.status == 'success' %}<div class="interpret"><h3>{{ m.icon('cap','sm') }} {{ t('easy.read') }}</h3><p>{{ L(st.read) }}</p></div>{% endif %}
+  </div>
+  {% elif st.tool and not project and st.kind in ('run','local') %}
+    {% with tool = st.tool if st.tool != 'dumpcap' else 'tshark' %}{% include '_sample.html' %}{% endwith %}
+  {% elif st.kind == 'upload' and not project %}
+    {% with tool = st.upload if st.upload != 'forensics' else 'exiftool' %}{% include '_sample.html' %}{% endwith %}
+  {% endif %}
+
+  {# ---------------- Level 4 and 5: picture, principle, raw output, official references ---------------- #}
+  {% if st.viz and st.kind != 'learn' %}<details class="lvl4"><summary>{{ m.icon('play','sm') }} {{ t('easy.l4') }}</summary>{% include '_viz_' ~ st.viz ~ '.html' %}</details>{% endif %}
+  {% if st.viz and st.kind == 'learn' %}{% include '_viz_' ~ st.viz ~ '.html' %}{% endif %}
+  {% set refs = [] %}{% for cid in st.cards %}{% set c = card(cid) %}{% if c %}{% for r in c.refs or [] %}{% if r not in refs %}{% set _ = refs.append(r) %}{% endif %}{% endfor %}{% endif %}{% endfor %}
+  {% if j or refs %}<details class="lvl5"><summary>{{ m.icon('external','sm') }} {{ t('easy.l5') }}</summary>
+    <ul class="refs">{% if j %}<li><a href="/jobs/{{ j.id }}">{{ t('easy.raw') }} (#{{ j.id }})</a></li>{% endif %}{% for r in refs %}<li><a href="{{ r }}" target="_blank" rel="noopener noreferrer">{{ r }}</a></li>{% endfor %}</ul></details>{% endif %}
+
+  <div class="step-nav">
+    {% if i > 0 %}<a class="btn" href="/easy/{{ s.id }}?step={{ i - 1 }}">← {{ t('easy.prev') }}</a>{% endif %}
+    <span class="spacer"></span>
+    {% if i < n - 1 %}<form method="post" action="/easy/{{ s.id }}/go"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="step" value="{{ i + 1 }}">
+      <button class="btn {{ 'primary' if j or st.kind in ('learn','lab','services') or st.optional else '' }}">{{ t('easy.next') }}: {{ L(s.steps[i + 1].title) }} →</button></form>{% endif %}
+  </div>
+</section>
+</div>
+
+<aside class="easy-side">
+  <section class="card">
+    <div class="card-head">{{ m.icon('toolbox') }}<h2>{{ t('easy.kit') }}</h2></div>
+    <ul class="kit">{% for tid in s.tools %}{% set ti = tinfo.get(tid) %}{% if ti %}
+      <li><span class="kdot {{ 'ok' if ti.installed else 'no' }}"></span><div class="grow"><a href="/tools/{{ ti.id }}"><b>{{ ti.name }}</b></a> {% if ti.installed %}<span class="help mono" style="margin:0">{{ ti.version }}</span>{% endif %}
+        <span class="help" style="margin:0;display:block">{{ L(ti.purpose) }}</span>
+        {% if not ti.installed %}{% if ti.install or ti.pkg %}{{ m.cmd(ti.install or ('sudo apt install -y ' ~ ti.pkg)) }}{% elif ti.home %}<a class="help" style="margin:0" href="{{ ti.home }}" target="_blank" rel="noopener noreferrer">{{ m.icon('external','sm') }} {{ t('easy.get_official') }}</a>{% endif %}{% endif %}</div></li>{% endif %}{% endfor %}</ul>
+    <form method="post" action="/tools/redetect"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm">{{ m.icon('refresh','sm') }} {{ t('easy.redetect') }}</button></form>
+  </section>
+  <section class="card">
+    <div class="card-head">{{ m.icon('book') }}<h2>{{ t('easy.learn_more') }}</h2></div>
+    <ul class="side-cards">{% for cid in (st.cards or []) + s.learn %}{% set c = card(cid) %}{% if c and loop.index0 == (((st.cards or []) + s.learn).index(cid)) %}
+      <li><a href="/learn/{{ c.id }}">{{ L(c.title) }}</a><span>{{ L(c.summary) | truncate(90) }}</span></li>{% endif %}{% endfor %}</ul>
+  </section>
+  <a class="card pro-link" href="{{ s.area }}">{{ m.icon('layers') }}<div><b>{{ t('easy.pro_view') }}</b><span>{{ t('easy.pro_view.d') }}</span></div></a>
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,730 @@
+{
+"viz.prev": [
+"이전 단계",
+"Previous step"
+],
+"viz.next": [
+"다음 단계",
+"Next step"
+],
+"viz.replay": [
+"다시 보기",
+"Replay"
+],
+"viz.pause": [
+"일시정지",
+"Pause"
+],
+"viz.discover.title": [
+"네트워크 장비 발견",
+"Discovering devices on a network"
+],
+"viz.disc.ask": [
+"\"거기 누구 있나요?\" (ARP / ping / TCP)",
+"\"Anyone there?\" (ARP / ping / TCP)"
+],
+"viz.disc.silent": [
+"응답 없음",
+"no reply"
+],
+"viz.disc.next": [
+"응답한 3대만 다음 단계(포트 스캔)로 넘어갑니다",
+"Only the 3 that answered go on to the port scan"
+],
+"viz.discover.s0": [
+"KSC와 실습망(192.168.56.0/24)이 있습니다. 이 대역 안에는 주소가 256개 있어요.",
+"KSC and a lab network (192.168.56.0/24) holding 256 addresses."
+],
+"viz.discover.s1": [
+"① nmap -sn이 모든 주소에 짧은 질문을 보냅니다. 같은 네트워크라면 ARP, 아니면 ping과 TCP 탐침을 씁니다.",
+"① nmap -sn sends each address a short question — ARP on the same network, otherwise ping and TCP probes."
+],
+"viz.discover.s2": [
+"② 응답한 주소가 '살아 있는(up)' 장비입니다. 이 단계에서는 포트를 스캔하지 않아요.",
+"② Addresses that reply are live ('up') devices. No ports are scanned in this step."
+],
+"viz.discover.s3": [
+"③ 응답이 없다고 장비가 없다는 뜻은 아닙니다. 방화벽이 탐침을 막고 있을 수도 있어요.",
+"③ No reply does not prove nothing is there — a firewall may be dropping the probes."
+],
+"viz.discover.s4": [
+"④ 찾은 장비만 다음 단계로 넘기면 스캔 시간이 크게 줄어듭니다.",
+"④ Passing only live hosts to the next step makes scanning much faster."
+],
+"viz.encap.title": [
+"패킷 캡슐화(봉투 속 봉투)",
+"Packet encapsulation (envelopes in envelopes)"
+],
+"viz.enc.app": [
+"애플리케이션 데이터",
+"Application data"
+],
+"viz.enc.unwrap": [
+"받는 쪽은 바깥 봉투부터 하나씩 엽니다",
+"The receiver opens the envelopes from the outside in"
+],
+"viz.encap.s0": [
+"브라우저가 보낼 내용(HTTP 요청)이 있습니다.",
+"The browser has something to send: an HTTP request."
+],
+"viz.encap.s1": [
+"① TCP 헤더가 붙습니다: 어느 프로그램(포트)에게 가는지, 순서번호는 무엇인지.",
+"① A TCP header is added: which program (port) it is for, and sequence numbers."
+],
+"viz.encap.s2": [
+"② IP 헤더가 붙습니다: 어느 장비(IP 주소)에게 가는지.",
+"② An IP header is added: which device (IP address) it is for."
+],
+"viz.encap.s3": [
+"③ Ethernet 헤더가 붙습니다: 같은 네트워크에서 다음에 받을 장비의 MAC 주소.",
+"③ An Ethernet header is added: the MAC address of the next device on the local network."
+],
+"viz.encap.s4": [
+"④ tshark·Wireshark는 이 겹을 하나씩 풀어 각 층의 필드를 보여 줍니다.",
+"④ tshark and Wireshark peel these layers and show each layer's fields."
+],
+"viz.plaintls.title": [
+"평문 통신과 암호화 통신",
+"Plaintext vs encrypted traffic"
+],
+"viz.pt.seen": [
+"다 보여요!",
+"Fully visible!"
+],
+"viz.pt.sni": [
+"HTTPS에서도 접속한 호스트 이름(SNI)과 IP·포트는 보입니다",
+"Even over HTTPS, the host name (SNI), IPs and ports are visible"
+],
+"viz.plaintls.s0": [
+"같은 사용자가 HTTP와 HTTPS로 각각 로그인합니다.",
+"The same user logs in over HTTP and over HTTPS."
+],
+"viz.plaintls.s1": [
+"① HTTP: 아이디와 비밀번호가 글자 그대로 네트워크를 지나갑니다.",
+"① HTTP: the username and password cross the network as plain text."
+],
+"viz.plaintls.s2": [
+"② HTTPS: 같은 내용이 TLS로 암호화되어 의미 없는 바이트로 보입니다.",
+"② HTTPS: the same content is TLS-encrypted and looks like meaningless bytes."
+],
+"viz.plaintls.s3": [
+"③ 중간에서 패킷을 보는 사람(같은 Wi-Fi, 미러 포트)은 HTTP 내용을 그대로 읽을 수 있어요.",
+"③ Anyone watching packets in between (same Wi-Fi, a mirror port) can read the HTTP content."
+],
+"viz.plaintls.s4": [
+"④ 암호화는 '내용'을 숨깁니다. 누가 어디에 접속했는지(메타데이터)는 여전히 남아요.",
+"④ Encryption hides the content; who connected to where (metadata) is still visible."
+],
+"viz.integrity.title": [
+"파일 무결성 검증",
+"Verifying file integrity"
+],
+"viz.fi.original": [
+"원본",
+"original"
+],
+"viz.fi.intake": [
+"접수",
+"Intake"
+],
+"viz.fi.analyse": [
+"사본으로 분석",
+"analyse a copy"
+],
+"viz.fi.same": [
+"같으면 ✓ 변경 없음 · 다르면 ✗ 변경됨",
+"Equal ✓ unchanged · different ✗ changed"
+],
+"viz.integrity.s0": [
+"증거 파일을 받았습니다.",
+"An evidence file arrives."
+],
+"viz.integrity.s1": [
+"① 받자마자 SHA-256 지문을 기록하고 원본을 읽기 전용으로 둡니다.",
+"① Record its SHA-256 fingerprint at once and keep the original read-only."
+],
+"viz.integrity.s2": [
+"② 분석은 사본으로 합니다. 원본을 열기만 해도 시간 정보가 바뀔 수 있어요.",
+"② Analyse a copy — even opening an original can change its timestamps."
+],
+"viz.integrity.s3": [
+"③ 분석이 끝나면 원본의 지문을 다시 계산합니다.",
+"③ When done, recompute the original's fingerprint."
+],
+"viz.integrity.s4": [
+"④ 두 지문이 같으면 원본이 바뀌지 않았다는 근거가 됩니다. 1비트만 바뀌어도 지문은 완전히 달라져요.",
+"④ Matching fingerprints are evidence the original is unchanged — one flipped bit changes the whole fingerprint."
+],
+"viz.ids.title": [
+"IDS/IPS의 탐지와 차단",
+"How an IDS/IPS detects and blocks"
+],
+"viz.ids.pass": [
+"통과 + 경보",
+"pass + alert"
+],
+"viz.ids.event": [
+"경보는 '규칙과 일치한 사건'이지 침해의 증거는 아닙니다",
+"An alert is 'an event that matched a rule', not proof of compromise"
+],
+"viz.ids.s0": [
+"공격자, 센서(Suricata), 서버가 있습니다.",
+"An attacker, a sensor (Suricata) and a server."
+],
+"viz.ids.s1": [
+"① SQL 인젝션처럼 보이는 요청이 센서를 지나갑니다.",
+"① A request that looks like SQL injection passes the sensor."
+],
+"viz.ids.s2": [
+"② 센서는 패킷을 규칙(시그니처)과 비교합니다. 이 규칙의 content와 일치했어요.",
+"② The sensor compares the packet with rules (signatures); it matches this rule's content."
+],
+"viz.ids.s3": [
+"③ IDS는 요청을 통과시키고 eve.json에 경보를 남깁니다.",
+"③ An IDS lets it through and writes an alert to eve.json."
+],
+"viz.ids.s4": [
+"④ IPS(인라인)라면 같은 일치에서 패킷을 버립니다. 시그니처는 알려진 패턴만, 행위 기반 탐지는 평소와 다른 양상을 봅니다.",
+"④ An inline IPS drops the packet on the same match. Signatures catch known patterns; behaviour-based detection looks for deviations from normal."
+],
+"viz.fix.title": [
+"취약점의 발견부터 재검증까지",
+"From finding to re-verification"
+],
+"viz.vuln.st1": [
+"발견",
+"Detect"
+],
+"viz.vuln.st1d": [
+"도구가 근거와 함께",
+"tool + evidence"
+],
+"viz.vuln.st2": [
+"검토",
+"Review"
+],
+"viz.vuln.st2d": [
+"사람이 확인/오탐",
+"person confirms"
+],
+"viz.vuln.st3": [
+"위험 판단",
+"Assess"
+],
+"viz.vuln.st3d": [
+"CVSS + 환경",
+"CVSS + context"
+],
+"viz.vuln.st4": [
+"조치",
+"Fix"
+],
+"viz.vuln.st4d": [
+"설정·패치",
+"config / patch"
+],
+"viz.vuln.st5": [
+"재검증",
+"Re-verify"
+],
+"viz.vuln.st5d": [
+"같은 도구로",
+"same tool again"
+],
+"viz.vuln.regress": [
+"다시 발견되면 '검토 필요'로 돌아갑니다",
+"If it reappears, it goes back to review"
+],
+"viz.fix.s0": [
+"① 스캐너가 응답에서 근거(헤더, 배너, 일치한 패턴)를 찾아 결과를 만듭니다.",
+"① A scanner turns evidence in a response (headers, banners, matched patterns) into a result."
+],
+"viz.fix.s1": [
+"② 사람이 근거를 보고 확인하거나 오탐으로 표시합니다. 버전 문자열만으로는 확정하지 않아요.",
+"② A person reviews the evidence: confirm or false positive. A version string alone never confirms it."
+],
+"viz.fix.s2": [
+"③ CVSS는 취약점 자체의 심각도입니다. 실제 위험은 노출 범위·자산 중요도와 함께 판단합니다.",
+"③ CVSS rates the flaw itself; real risk also depends on exposure and how important the asset is."
+],
+"viz.fix.s3": [
+"④ 설정 변경·패치·서비스 중지로 조치합니다.",
+"④ Fix it: change configuration, patch, or stop the service."
+],
+"viz.fix.s4": [
+"⑤ 같은 도구로 다시 점검해 사라졌는지 확인합니다. 다시 나타나면 자동으로 검토 단계로 돌아가요.",
+"⑤ Re-check with the same tool. If it shows up again it returns to review automatically."
+],
+"viz.ad.title": [
+"Active Directory 권한 경로",
+"An Active Directory privilege path"
+],
+"viz.ad.path": [
+"alice → Helpdesk → IT-Admins → Domain Admins: 권한이 '이어져' 관리자가 됩니다",
+"alice → Helpdesk → IT-Admins → Domain Admins: chained rights make an admin"
+],
+"viz.ad.s0": [
+"도메인에는 사용자 계정이 있습니다. 둘 다 평범한 사용자예요.",
+"The domain has user accounts — two ordinary users here."
+],
+"viz.ad.s1": [
+"① alice는 Helpdesk 그룹의 구성원입니다(MemberOf).",
+"① alice is a member of the Helpdesk group (MemberOf)."
+],
+"viz.ad.s2": [
+"② Helpdesk 그룹이 IT-Admins 그룹에 GenericAll(전체 제어) 권한을 가지고 있습니다. 구성원을 바꿀 수 있다는 뜻이에요.",
+"② Helpdesk has GenericAll (full control) over IT-Admins — it can change its members."
+],
+"viz.ad.s3": [
+"③ IT-Admins는 Domain Admins의 구성원입니다.",
+"③ IT-Admins is a member of Domain Admins."
+],
+"viz.ad.s4": [
+"④ 하나하나는 사소해 보여도 이어 붙이면 alice가 도메인 관리자가 될 수 있습니다. PingCastle·BloodHound는 이런 경로를 찾아 줍니다.",
+"④ Each link looks minor, but chained together alice can become a domain admin. PingCastle and BloodHound find such paths."
+],
+"viz.wifi.title": [
+"무선 통신과 암호화",
+"Wireless and encryption"
+],
+"viz.wifi.anyone": [
+"범위 안이면 누구나 수신",
+"anyone in range hears it"
+],
+"viz.wifi.weak": [
+"위험",
+"risky"
+],
+"viz.wifi.ok": [
+"권장",
+"recommended"
+],
+"viz.wifi.s0": [
+"AP(공유기)는 전파로 주변 모든 방향에 신호를 보냅니다.",
+"An access point broadcasts radio in every direction."
+],
+"viz.wifi.s1": [
+"① 단말은 WPA2/WPA3 4-way handshake로 암호화 키를 맞춥니다.",
+"① A client agrees encryption keys with the AP in the WPA2/WPA3 4-way handshake."
+],
+"viz.wifi.s2": [
+"② 같은 전파는 범위 안 누구나 수신할 수 있어요. 그래서 암호화 방식이 곧 보안입니다.",
+"② Anyone in range receives the same radio, so the encryption scheme is the security."
+],
+"viz.wifi.s3": [
+"③ Open(OPN)과 WEP는 내용이 노출되거나 쉽게 풀립니다. WPA2-CCMP 이상, 가능하면 WPA3를 씁니다.",
+"③ Open (OPN) and WEP expose or easily break content. Use WPA2-CCMP or better, ideally WPA3."
+],
+"viz.wifi.s4": [
+"④ airodump-ng 조사 결과(CSV)를 KSC로 가져오면 AP별 암호화를 자동으로 분류합니다.",
+"④ Import an airodump-ng survey (CSV) and KSC classifies each AP's encryption."
+],
+"viz.container.title": [
+"컨테이너 격리",
+"Container isolation"
+],
+"viz.ct.shared": [
+"모든 컨테이너가 공유",
+"shared by every container"
+],
+"viz.ct.fix": [
+"조치: 베이스 이미지 갱신 → 재빌드 · 불필요한 권한 제거",
+"Fix: update the base image → rebuild · drop unneeded privileges"
+],
+"viz.container.s0": [
+"컨테이너들은 호스트의 Linux 커널 하나를 함께 씁니다(VM과 다른 점).",
+"Containers share the host's single Linux kernel — unlike VMs."
+],
+"viz.container.s1": [
+"① 네임스페이스와 cgroup이 각 컨테이너에게 '나만의 시스템'처럼 보이게 격리합니다.",
+"① Namespaces and cgroups isolate each container so it looks like its own system."
+],
+"viz.container.s2": [
+"② 이미지 안의 오래된 패키지는 그대로 위험이 됩니다. Trivy가 이것을 찾습니다.",
+"② Old packages inside the image become risk; Trivy finds them."
+],
+"viz.container.s3": [
+"③ --privileged 같은 설정은 격리를 크게 약하게 해 호스트까지 위험해질 수 있어요. Checkov·Trivy 설정 점검이 찾습니다.",
+"③ Settings such as --privileged weaken isolation enough to endanger the host. Checkov/Trivy config checks catch them."
+],
+"viz.container.s4": [
+"④ 대부분의 조치는 이미지 재빌드와 설정 한 줄 수정입니다.",
+"④ Most fixes are an image rebuild and a one-line config change."
+],
+"nav.easy": [
+"Easy Center",
+"Easy Center"
+],
+"easy.hero": [
+"버튼 하나로 시작하는 보안 실습",
+"Security labs that start with one button"
+],
+"easy.hero.d": [
+"관심 있는 분야를 고르면 해킹냥이가 단계마다 안내해요. 실제 Kali 도구를 실행하고, 결과를 보고, 궁금한 원리는 그때그때 펼쳐 보세요.",
+"Pick a topic and HackNyang guides you step by step. Run real Kali tools, look at real results, and open up the principles whenever you get curious."
+],
+"easy.journey": [
+"학습 여정",
+"Learning journey"
+],
+"easy.j.discover": [
+"발견",
+"Discover"
+],
+"easy.j.discover.d": [
+"새로운 도구와 기술 만나기",
+"meet new tools and techniques"
+],
+"easy.j.experience": [
+"체험",
+"Experience"
+],
+"easy.j.experience.d": [
+"버튼을 눌러 실제로 실행",
+"press the button, run it for real"
+],
+"easy.j.understand": [
+"이해",
+"Understand"
+],
+"easy.j.understand.d": [
+"결과와 원리를 연결",
+"connect results to principles"
+],
+"easy.j.master": [
+"숙달",
+"Master"
+],
+"easy.j.master.d": [
+"전문 화면에서 직접 응용",
+"apply it in the expert views"
+],
+"easy.noproj": [
+"실습 프로젝트를 하나 만들면 바로 실행할 수 있어요",
+"Create a lab project and you can run things right away"
+],
+"easy.noproj.d": [
+"프로젝트가 없어도 모든 단계의 설명·그림·명령어·샘플 결과를 둘러볼 수 있습니다.",
+"Without one you can still browse every step's explanation, diagrams, commands and sample results."
+],
+"easy.lab_name": [
+"Easy Center 실습",
+"Easy Center lab"
+],
+"easy.lab_purpose": [
+"VMware 실습망에서 진행하는 교육용 실습",
+"Training lab on a VMware practice network"
+],
+"easy.start_lab": [
+"실습 프로젝트 만들기",
+"Create a lab project"
+],
+"easy.level": [
+"난이도",
+"Difficulty"
+],
+"easy.lvl.1": [
+"입문",
+"Beginner"
+],
+"easy.lvl.2": [
+"기초",
+"Basic"
+],
+"easy.lvl.3": [
+"도전",
+"Challenge"
+],
+"easy.minutes": [
+"약 {n}분",
+"~{n} min"
+],
+"easy.steps": [
+"단계",
+"steps"
+],
+"easy.installed": [
+"설치됨",
+"Installed"
+],
+"easy.progress": [
+"진행 상황",
+"Progress"
+],
+"easy.continue": [
+"이어서 하기",
+"Continue"
+],
+"easy.begin": [
+"시작하기",
+"Start"
+],
+"easy.footer": [
+"실행은 모두 선택한 프로젝트의 승인 범위 안에서만 이루어지고, 결과는 기존 자산·발견 사항·보고서에 그대로 쌓입니다.",
+"Everything runs only inside the selected project's authorized scope, and results flow into the same assets, findings and reports."
+],
+"easy.reset": [
+"처음부터",
+"Start over"
+],
+"easy.step_of": [
+"{i} / {n} 단계",
+"Step {i} of {n}"
+],
+"easy.optional": [
+"선택",
+"optional"
+],
+"easy.need_project": [
+"이 단계는 실제로 실행되는 단계예요. 실습 프로젝트를 만들면 바로 이어서 진행됩니다.",
+"This step runs for real. Create a lab project and you'll continue right here."
+],
+"easy.net.choose": [
+"어느 실습망을 탐험할까요?",
+"Which lab network shall we explore?"
+],
+"easy.net.in_scope": [
+"프로젝트 범위",
+"in project scope"
+],
+"easy.net.found": [
+"이 Kali가 연결된 사설 네트워크를 찾았어요. 실습망이 맞다면 눌러서 범위에 추가하세요.",
+"These private networks are attached to this Kali. If one is your lab, click to add it to the scope."
+],
+"easy.net.add": [
+"범위에 추가",
+"add to scope"
+],
+"easy.net.none": [
+"아직 실습망이 없어요",
+"No lab network yet"
+],
+"easy.net.none.d": [
+"프로젝트 화면에서 실습망 대역(예: 192.168.56.0/24)을 범위로 등록하세요.",
+"Register your lab range (e.g. 192.168.56.0/24) as scope on the project page."
+],
+"easy.net.manual": [
+"범위 직접 관리",
+"Manage scope"
+],
+"easy.net.why": [
+"범위는 KSC의 안전벨트예요. 등록한 대역 밖으로는 어떤 도구도 실행되지 않습니다.",
+"Scope is KSC's seatbelt: no tool ever runs outside the ranges you register."
+],
+"easy.open_n": [
+"열린 포트 {n}",
+"{n} open ports"
+],
+"easy.pick.none": [
+"아직 발견한 장비가 없어요",
+"No devices found yet"
+],
+"easy.pick.none.d": [
+"고른 네트워크에서 아직 장비를 찾지 않았어요. '장비 찾기'를 먼저 실행하면 여기에 나타납니다.",
+"No devices found in the chosen network yet. Run 'Find devices' first and they appear here."
+],
+"easy.url.none": [
+"아직 웹 서비스를 찾지 못했어요",
+"No web services found yet"
+],
+"easy.url.none.d": [
+"네트워크 탐험에서 포트를 확인하면 HTTP/HTTPS 서비스가 여기에 나타납니다.",
+"Check ports in Network exploration and HTTP/HTTPS services appear here."
+],
+"easy.s.network": [
+"네트워크 탐험",
+"Network exploration"
+],
+"easy.s.web": [
+"웹 보안",
+"Web security"
+],
+"easy.s.ad": [
+"Active Directory",
+"Active Directory"
+],
+"easy.back": [
+"이전 단계로",
+"Back to the previous step"
+],
+"easy.need_prev": [
+"이 단계의 대상은 앞 단계에서 고릅니다. 이전 단계를 먼저 진행해 주세요.",
+"This step's target is chosen in an earlier step — please do that first."
+],
+"easy.https_only": [
+"고른 주소가 HTTP라서 이 단계는 건너뛰어도 됩니다. HTTPS 서비스가 있다면 앞 단계에서 다시 고를 수 있어요.",
+"The chosen address is plain HTTP, so you can skip this step — or go back and pick an HTTPS service."
+],
+"easy.target": [
+"실행 대상",
+"Target"
+],
+"easy.demo_target": [
+"192.0.2.10 (교육용 예시 주소)",
+"192.0.2.10 (documentation example)"
+],
+"easy.run": [
+"실행",
+"Run"
+],
+"easy.rerun": [
+"다시 실행",
+"Run again"
+],
+"easy.install_first": [
+"{name}이(가) 설치되어 있지 않아요. 설치 후 '도구 다시 감지'를 누르세요:",
+"{name} is not installed. Install it, then press 'Re-detect tools':"
+],
+"easy.cmd": [
+"KSC가 실행할 명령어",
+"The command KSC will run"
+],
+"easy.l3": [
+"옵션 하나하나의 의미",
+"What each option means"
+],
+"easy.l4": [
+"그림으로 이해하기",
+"See it as a picture"
+],
+"easy.l5": [
+"원본 결과와 공식 레퍼런스",
+"Raw output and official references"
+],
+"easy.this_kali": [
+"이 Kali",
+"this Kali"
+],
+"easy.alt_upload": [
+"실행 대신 결과 파일을 불러올 수도 있어요",
+"You can also load a result file instead"
+],
+"easy.verify_now": [
+"지금 무결성 확인",
+"Verify integrity now"
+],
+"easy.verify.none": [
+"먼저 앞 단계에서 증거 파일을 분석해 주세요",
+"Analyse an evidence file in the previous step first"
+],
+"easy.svc.nocard": [
+"이 포트의 학습 카드는 아직 없어요. 서비스 이름으로 교육센터를 검색해 보세요.",
+"No learning card for this port yet — search the Learning Center by service name."
+],
+"easy.svc.none": [
+"열린 포트가 없어요",
+"No open ports"
+],
+"easy.svc.none.d": [
+"포트 스캔을 먼저 실행하거나 다른 노드를 골라 보세요.",
+"Run the port scan first, or pick another node."
+],
+"easy.try": [
+"이어서 해 보기",
+"Try next"
+],
+"easy.sum.jobs": [
+"실행한 작업",
+"jobs run"
+],
+"easy.sum.findings": [
+"발견 사항",
+"findings"
+],
+"easy.sum.steps": [
+"완료한 단계",
+"steps done"
+],
+"easy.sum.empty": [
+"아직 실행한 작업이 없어요. 단계를 따라 실행하면 여기에 이번 실습의 실제 결과가 모입니다.",
+"Nothing run yet. Follow the steps and this lab's real results gather here."
+],
+"easy.sum.next": [
+"다음으로 해 볼 것",
+"What to try next"
+],
+"easy.pro_view": [
+"전문 화면에서 보기",
+"Open the expert view"
+],
+"easy.pro_view.d": [
+"모든 옵션과 이력, 결과 비교를 직접 다룹니다.",
+"All options, history and result comparison, hands-on."
+],
+"easy.other": [
+"다른 실습 고르기",
+"Pick another lab"
+],
+"easy.result": [
+"실제 결과",
+"Real result"
+],
+"easy.running": [
+"실행 중이에요. 끝나면 결과가 자동으로 나타납니다. 다른 화면에 다녀와도 진행은 유지돼요.",
+"Running — results appear automatically when it finishes. You can visit other pages; progress is kept."
+],
+"easy.see_log": [
+"실행 기록 보기",
+"see the run log"
+],
+"easy.nmap.hosts": [
+"응답한 장비 {n}대",
+"{n} devices answered"
+],
+"easy.nmap.open": [
+"열린 포트 {n}개",
+"{n} open ports"
+],
+"easy.nmap.none": [
+"열린 포트가 없습니다.",
+"No open ports."
+],
+"easy.read": [
+"결과 읽는 법",
+"How to read this"
+],
+"easy.prev": [
+"이전",
+"Back"
+],
+"easy.next": [
+"다음",
+"Next"
+],
+"easy.kit": [
+"이 실습의 준비물",
+"What this lab uses"
+],
+"easy.redetect": [
+"도구 다시 감지",
+"Re-detect tools"
+],
+"easy.learn_more": [
+"더 알아보기",
+"Learn more"
+],
+"easy.raw": [
+"원본 실행 기록",
+"Raw run log"
+],
+"easy.s.vuln": [
+"취약점 분석",
+"Vulnerability analysis"
+],
+"ex.nmap.sn": [
+"호스트 탐색만: 응답한 장비를 찾고 포트는 스캔하지 않음 (같은 네트워크면 ARP, 아니면 ICMP·TCP 탐침)",
+"Host discovery only: find devices that answer, no port scan (ARP on the local network, otherwise ICMP/TCP probes)"
+],
+"tool.try": [
+"Easy Center에서 체험하기",
+"Try it in Easy Center"
+],
+"easy.get_official": [
+"공식 사이트에서 받기 (Kali 패키지 없음)",
+"Get it from the official site (no Kali package)"
+],
+"easy.find_devices": [
+"장비 찾기 실행하러 가기",
+"Go to 'Find devices'"
+]
+}

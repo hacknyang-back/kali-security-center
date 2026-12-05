@@ -19,7 +19,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>{{ t('tools.name') }}</th><th>{{ t('tools.grade') }}</th><th>{{ t('tools.cat') }}</th><th>{{ t('tools.kind') }}</th><th>{{ t('tools.status') }}</th><th>{{ t('tools.version') }}</th><th>{{ t('tools.purpose') }}</th></tr></thead>
     <tbody>{% for tl in rows %}<tr>
-      <td><a href="/tools/{{ tl.id }}"><b>{{ tl.name }}</b></a></td><td>{{ m.grade(tl.grade) }}</td><td class="nowrap">{{ t('cat.' ~ tl.cat) }}</td><td><span class="chip">{{ tl.kind }}</span></td>
+      <td class="nowrap"><a href="/tools/{{ tl.id }}"><b>{{ tl.name }}</b></a>{% if tl.id in easy_tools %} <a class="chip" href="/easy" title="{{ t('tool.try') }}">{{ m.icon('spark','sm') }} Easy</a>{% endif %}</td><td>{{ m.grade(tl.grade) }}</td><td class="nowrap">{{ t('cat.' ~ tl.cat) }}</td><td><span class="chip">{{ tl.kind }}</span></td>
       <td>{% if tl.installed %}<span class="badge ok">{{ t('tools.installed') }}</span>{% elif tl.bin %}<span class="badge sev-info">{{ t('tools.not_installed') }}</span>{% else %}<span class="badge sev-info plain">{{ t('tools.external') }}</span>{% endif %}
         {% if tl.planned %}<div class="help">{{ t('tools.integration_planned', m=tl.planned) }}</div>{% endif %}</td>
       <td class="mono help">{{ tl.version or '-' }}</td><td>{{ L(tl.purpose) }}</td></tr>{% endfor %}</tbody>

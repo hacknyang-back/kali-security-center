@@ -8,7 +8,7 @@
 <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/app.css?v={{ version }}">
 </head>
-<body data-mode="{{ mode }}">
+<body>
 <div class="app">
   <aside class="sidebar" aria-label="{{ t('nav.main') }}">
     <a class="brand" href="/"><img src="/static/img/logo.svg" alt=""><span><b>Kali Security Center</b><small>Assessment &amp; Education</small></span></a>
@@ -34,10 +34,6 @@
         {% else %}<a href="/projects">{{ t('project.create_first') }}</a>{% endif %}
       </div>
       <div class="spacer"></div>
-      <div class="seg" role="group" aria-label="{{ t('mode') }}">
-        <button data-pref="mode" data-value="learn" aria-pressed="{{ 'true' if mode == 'learn' else 'false' }}" title="{{ t('learning_mode_desc') }}">{{ m.icon('cap', 'sm') }}<span class="hide-sm"> {{ t('mode.learn') }}</span></button>
-        <button data-pref="mode" data-value="pro" aria-pressed="{{ 'true' if mode == 'pro' else 'false' }}">{{ t('mode.pro') }}</button>
-      </div>
       <div class="seg" role="group" aria-label="{{ t('language') }}">
         <button data-pref="lang" data-value="ko" aria-pressed="{{ 'true' if lang == 'ko' else 'false' }}">KO</button>
         <button data-pref="lang" data-value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">EN</button>

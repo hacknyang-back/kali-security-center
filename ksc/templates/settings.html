@@ -10,7 +10,6 @@
       <dl class="kv">
         <dt>{{ t('language') }}</dt><dd><div class="seg"><button data-pref="lang" data-value="ko" aria-pressed="{{ 'true' if lang == 'ko' else 'false' }}">한국어</button><button data-pref="lang" data-value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">English</button></div></dd>
         <dt>{{ t('theme') }}</dt><dd><div class="seg"><button data-pref="theme" data-value="dark" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">Dark</button><button data-pref="theme" data-value="light" aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">Light</button></div></dd>
-        <dt>{{ t('mode') }}</dt><dd><div class="seg"><button data-pref="mode" data-value="learn" aria-pressed="{{ 'true' if mode == 'learn' else 'false' }}">{{ t('mode.learn') }}</button><button data-pref="mode" data-value="pro" aria-pressed="{{ 'true' if mode == 'pro' else 'false' }}">{{ t('mode.pro') }}</button></div><div class="help">{{ t('learning_mode_desc') }}</div></dd>
       </dl>
     </section>
     <form class="card" method="post" action="/settings">

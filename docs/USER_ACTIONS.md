@@ -24,3 +24,9 @@ KSC 자체 UI 검증은 시스템 Chromium으로 동작하므로 필수가 아�
 패킷 캡처(/traffic)도 추가 권한이 필요 없습니다: Kali의 `/usr/bin/dumpcap`에 `cap_net_raw,cap_net_admin`이 있고 현재 사용자가 `wireshark` 그룹입니다.
 그룹에 없다면: `sudo usermod -aG wireshark $USER` 후 재로그인.
 OpenVAS·Suricata·PingCastle·Trivy·Checkov·Lynis·airodump-ng 결과 가져오기는 도구 설치 없이 동작합니다.
+
+## Easy Center (1.2) — 선택 사항
+- 웹·HTTPS 단계를 실습하려면 VMware 실습망에 웹 서버 노드(HTTP와 HTTPS)를 하나 두세요. 예: 실습용 VM에서 `sudo apt install -y nginx`.
+  sslscan 단계는 HTTPS 주소에서만 실행됩니다.
+- PingCastle(Windows)·Suricata 센서·무선 어댑터가 없으면 AD·위협·무선 시나리오는 결과 파일 가져오기로 진행됩니다.
+- 모든 실행은 프로젝트 범위 안에서만 이루어집니다. Easy Center의 '범위에 추가'는 이 Kali가 연결된 사설 대역만 제안합니다.

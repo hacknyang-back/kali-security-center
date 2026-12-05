@@ -116,12 +116,12 @@
 "open"
 ],
 "start.title": [
-"진단 프로젝트로 시작하거나, 먼저 둘러보세요",
-"Start a project — or look around first"
+"Easy Center로 시작하거나, 원하는 기능부터 둘러보세요",
+"Start with Easy Center — or explore any feature"
 ],
 "start.desc": [
-"실제 진단은 승인 범위가 등록된 프로젝트에서만 실행됩니다. 프로젝트가 없어도 모든 기능 화면에서 도구 설명, 명령어 미리보기, 교육용 샘플 결과를 볼 수 있습니다.",
-"Real assessments run only inside a project with an authorized scope. Without one, every function page still shows tool explanations, command previews and educational sample results."
+"모든 기능 화면에서 도구 설명, 실제 명령어, 샘플 결과 읽는 법을 바로 볼 수 있어요. 실습 프로젝트를 하나 만들면 같은 화면에서 실제 실습망에 실행할 수 있습니다.",
+"Every feature page shows the tool, its real command and how to read a sample result. Create a lab project and the same pages run against your real lab network."
 ],
 "start.s1": [
 "프로젝트와 승인 범위 만들기",
@@ -144,36 +144,36 @@
 "Learn the principles"
 ],
 "start.s3.d": [
-"포트, 프로토콜, 취약점, 도구 카드 79종.",
-"79 cards on ports, protocols, vulnerabilities and tools."
+"포트, 프로토콜, 취약점, 도구 카드 80종.",
+"80 cards on ports, protocols, vulnerabilities and tools."
 ],
 "demo.title": [
-"교육 모드 — 프로젝트 없이 둘러보는 중",
-"Education mode — browsing without a project"
+"둘러보기 중 — 명령어와 결과 읽는 법을 먼저 익혀 보세요",
+"Exploring — get to know the commands and results first"
 ],
 "demo.desc": [
-"화면 구성과 명령어를 그대로 확인할 수 있습니다. 명령어는 문서용 예시 주소(192.0.2.10, RFC 5737)로 표시되며 실행되지 않습니다. 실제 진단·저장·보고서는 프로젝트와 승인 범위가 있어야 합니다.",
-"Explore the interface and commands as they are. Commands use a documentation-only address (192.0.2.10, RFC 5737) and never run. Real scans, storage and reports need a project with an authorized scope."
+"화면의 명령어는 실제와 똑같이 만들어지고, 대상만 교육용 예시 주소(192.0.2.10)로 표시됩니다. 실습 프로젝트를 만들면 내 실습망에서 바로 실행할 수 있어요.",
+"Commands are built exactly as they would run, with a documentation example address (192.0.2.10) as the target. Create a lab project to run them on your own lab network."
 ],
 "demo.target": [
-"교육용 예시 대상: 192.0.2.10은 문서 전용 주소(RFC 5737)로 실제 네트워크에 존재하지 않습니다.",
-"Example target: 192.0.2.10 is a documentation-only address (RFC 5737) that never exists on a real network."
+"192.0.2.10은 문서용 예시 주소(RFC 5737)예요. 실습 프로젝트에서는 내 실습망 주소가 들어갑니다.",
+"192.0.2.10 is a documentation example address (RFC 5737). In a lab project your own lab address goes here."
 ],
 "demo.run_locked": [
-"실행은 프로젝트의 승인 범위 안에서만 가능합니다.",
-"Running is only possible within a project's authorized scope."
+"실습 프로젝트를 만들면 이 버튼으로 바로 실행됩니다.",
+"Create a lab project and this button runs it."
 ],
 "demo.create": [
-"프로젝트 만들고 실행",
-"Create a project to run"
+"실습 프로젝트 만들기",
+"Create a lab project"
 ],
 "demo.upload_locked": [
-"가져온 결과는 프로젝트에 저장되므로 프로젝트가 필요합니다.",
-"Imported results are stored in a project, so one is required."
+"실습 프로젝트를 만들면 결과 파일을 불러와 분석할 수 있어요.",
+"Create a lab project to load and analyse result files."
 ],
 "demo.report_locked": [
-"보고서는 프로젝트의 실제 데이터로만 생성합니다.",
-"Reports are generated only from a project's real data."
+"실습을 진행하면 실제 결과로 보고서가 만들어집니다.",
+"Run some labs and the report is built from your real results."
 ],
 "sample.title": [
 "교육용 샘플 결과",
@@ -184,8 +184,8 @@
 "SAMPLE · not real"
 ],
 "sample.note": [
-"이 결과는 해석 연습을 위한 예시입니다. 실제 진단 데이터와 저장되거나 섞이지 않으며, 대시보드·보고서에 포함되지 않습니다. 주소는 모두 문서용 예약 주소입니다.",
-"This is an example for practising interpretation. It is never stored with or mixed into real assessment data, dashboards or reports. All addresses are reserved documentation addresses."
+"해석 연습용 예시예요. 실제 결과와 따로 보관되며 대시보드·보고서에는 들어가지 않습니다. 주소는 모두 문서용 예약 주소입니다.",
+"An example for practising interpretation. It is kept apart from real results and never appears in dashboards or reports. All addresses are documentation addresses."
 ],
 "sample.findings": [
 "이런 결과는 다음 발견 사항으로 정리됩니다",

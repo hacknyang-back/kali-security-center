@@ -1,0 +1,13 @@
+<form class="card" data-crypto="file" autocomplete="off">
+    <div class="card-head">{{ m.icon('file') }}<h2>{{ t('crypto.file.title') }}</h2></div>
+    <p class="help" style="margin-top:-.4rem">{{ t('crypto.file.desc') }}</p>
+    <div class="field"><label for="ff">{{ t('crypto.file.input') }}</label><input id="ff" type="file" name="f" required></div>
+    <button class="btn primary">{{ m.icon('play','sm') }} {{ t('crypto.compute') }}</button>
+    <div data-out hidden style="margin-top:1rem">
+      <dl class="kv" style="font-size:.82rem;overflow-wrap:anywhere"><dt>{{ t('crypto.file.name') }}</dt><dd data-k="name"></dd><dt>{{ t('crypto.file.size') }}</dt><dd data-k="size"></dd>
+        <dt>SHA-256</dt><dd class="mono" data-k="sha256"></dd><dt>file</dt><dd data-k="magic"></dd><dt>MIME</dt><dd class="mono" data-k="mime"></dd>
+        <dt>{{ t('crypto.file.first') }}</dt><dd class="mono" data-k="first"></dd></dl>
+      <span class="label-tag">{{ t('crypto.same_cmd') }}</span><div class="cmd"><code data-k="cmd"></code></div>
+      <p class="help learn-only">{{ t('crypto.file.help') }}</p>
+    </div>
+  </form>

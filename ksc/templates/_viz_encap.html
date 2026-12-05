@@ -1,0 +1,14 @@
+{# encap: educational concept drawing, not real data. #}
+<div class="viz-box">
+  <span class="edu-label">{{ t('edu_diagram') }}</span>
+  <svg class="viz" viewBox="0 0 520 250" role="img" aria-label="{{ t('viz.encap.title') }}" data-steps data-captions='{{ [t("viz.encap.s0"), t("viz.encap.s1"), t("viz.encap.s2"), t("viz.encap.s3"), t("viz.encap.s4")] | tojson }}'>
+    <defs><marker id="ena" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--primary)"/></marker><marker id="eng" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker><marker id="enr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--crit)"/></marker></defs>
+    <g data-step="0"><rect x="200" y="20" width="120" height="34" rx="7" fill="var(--surface-3)" stroke="var(--primary)"/><text x="260.0" y="41.0" text-anchor="middle" style="font:11px var(--mono)">GET /login</text><text x="16" y="42" style="font-size:11px;font-weight:600">{{ t('viz.enc.app') }}</text></g>
+    <g data-step="1"><rect x="165.0" y="114" width="190" height="34" rx="7" fill="var(--surface-3)" stroke="var(--accent)" stroke-width="2"/><rect x="165.0" y="114" width="62" height="34" rx="7" fill="var(--accent)" opacity=".22"/><text x="196.0" y="135" text-anchor="middle" style="font-size:10.5px;font-weight:650">TCP</text><text x="288.0" y="135" text-anchor="middle" style="font:10px var(--mono)">port 80 + ▢</text></g>
+    <g data-step="2"><rect x="130.0" y="158" width="260" height="34" rx="7" fill="var(--surface-3)" stroke="var(--warn,#d29922)" stroke-width="2"/><rect x="130.0" y="158" width="62" height="34" rx="7" fill="var(--warn,#d29922)" opacity=".22"/><text x="161.0" y="179" text-anchor="middle" style="font-size:10.5px;font-weight:650">IP</text><text x="288.0" y="179" text-anchor="middle" style="font:10px var(--mono)">192.168.56.20 + ▢</text></g>
+    <g data-step="3"><rect x="95.0" y="202" width="330" height="34" rx="7" fill="var(--surface-3)" stroke="var(--crit)" stroke-width="2"/><rect x="95.0" y="202" width="62" height="34" rx="7" fill="var(--crit)" opacity=".22"/><text x="126.0" y="223" text-anchor="middle" style="font-size:10.5px;font-weight:650">Ethernet</text><text x="288.0" y="223" text-anchor="middle" style="font:10px var(--mono)">MAC + ▢</text></g>
+    <g data-step="4"><rect x="110" y="226" width="300" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260.0" y="242.0" text-anchor="middle" style="font-size:10.5px">{{ t('viz.enc.unwrap') }}</text></g>
+  </svg>
+  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  {{ m.viz_controls() }}
+</div>

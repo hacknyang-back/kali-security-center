@@ -1,3 +1,9 @@
 <dl class="kv"><dt>{{ t('ad.domain') }}</dt><dd class="mono">{{ s.domain }}</dd><dt>{{ t('ad.generated') }}</dt><dd>{{ s.generated }}</dd></dl>
-<div class="grid g4" style="margin:.6rem 0">{% for k, v in s.scores.items() %}<div class="card kpi"><span class="label">{{ k | replace('Score','') }}</span><span class="value">{{ v }}</span><span class="sub">/100 · {{ t('ad.lower_better') }}</span></div>{% endfor %}</div>
+<div class="scorebars" role="list" aria-label="PingCastle">
+{% for k, v in s.scores.items() %}{% set n = v | int %}
+  <div class="scorebar {{ 'total' if k == 'GlobalScore' }}" role="listitem"><span>{{ t('ad.score.' ~ k) if t('ad.score.' ~ k) != 'ad.score.' ~ k else k }}</span>
+    <div class="meter" data-level="{{ 'crit' if n >= 50 else ('warn' if n >= 20 else '') }}"><i style="width:{{ n }}%"></i></div><b>{{ n }} / 100</b></div>
+{% endfor %}
+</div>
+<p class="help">{{ t('ad.lower_better') }}</p>
 <p class="help learn-only">{{ t('ad.help') }}</p>

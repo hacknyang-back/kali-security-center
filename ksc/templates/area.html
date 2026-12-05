@@ -12,7 +12,7 @@
         {{ m.toolform('dumpcap', capture, inst.dumpcap, targets) }}
       {% endif %}
       {% if area == 'system' %}
-      <form class="card" data-run-local="/api/lynis/run">
+      <form class="card" data-run-local="/api/local/lynis">
         <div class="card-head">{{ m.icon('terminal') }}<h2>{{ t('tf.lynis') }}</h2><span class="spacer"></span>
           {% if inst.lynis and inst.lynis.installed %}<span class="badge ok plain mono">lynis {{ inst.lynis.version }}</span>{% else %}<span class="badge st-failed">{{ t('tools.not_installed') }}</span>{% endif %}</div>
         <p class="help" style="margin-top:-.4rem">{{ t('tf.lynis.desc') }}</p>

@@ -1,5 +1,5 @@
 {# expects `kind`: forensics | pcap | an imports.KINDS key #}
-<form class="card" data-upload="{{ kind }}" autocomplete="off">
+<form class="card" data-upload="{{ kind }}" {% if ret %}data-return="{{ ret }}"{% endif %} autocomplete="off">
   <div class="card-head">{{ m.icon('file') }}<h2>{{ t('up.' ~ kind) }}</h2><span class="spacer"></span><span class="chip">{{ t('a.import') if kind not in ('forensics','pcap') else t('a.analyse') }}</span></div>
   <p class="help" style="margin-top:-.4rem">{{ t('up.' ~ kind ~ '.desc') }}</p>
   <div class="field"><label for="up-{{ kind }}">{{ t('crypto.file.input') }}</label><input id="up-{{ kind }}" type="file" name="f" required {% if not project %}disabled{% endif %}></div>

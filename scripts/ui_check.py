@@ -18,7 +18,30 @@ OUT.mkdir(parents=True, exist_ok=True)
 PAGES = ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/nmap", "/learn", "/learn/port-ssh",
          "/learn/tool-nmap", "/learn/concept-hash", "/settings", "/about", "/vulns", "/web", "/remediation", "/reports", "/kb", "/crypto",
          "/learn/vuln-cookie-flags", "/learn/concept-tls", "/learn/concept-dns",
-         "/system", "/ad", "/traffic", "/wireless", "/threat", "/container", "/forensics"]
+         "/system", "/ad", "/traffic", "/wireless", "/threat", "/container", "/forensics",
+         "/easy", "/easy/network", "/easy/network?step=1", "/easy/web?step=2", "/easy/packet?step=0", "/easy/crypto?step=0",
+         "/easy/forensics?step=1", "/easy/vuln?step=4", "/easy/ad?step=0", "/easy/network?step=5", "/tools/nuclei"]
+
+# Layout defects a person would see: content spilling out of its card, and text squeezed into a 1-2 character column.
+LAYOUT_JS = """() => {
+  const bad = [];
+  const skip = el => el.closest('.table-wrap, pre, .cmd, svg, .stepper, details:not([open])');
+  for (const card of document.querySelectorAll('.card')) {
+    const r = card.getBoundingClientRect();
+    for (const el of card.querySelectorAll('*')) {
+      if (skip(el) || !el.getClientRects().length) continue;
+      const e = el.getBoundingClientRect();
+      if (e.width && e.right > r.right + 2) { bad.push('spills out of card: ' + (el.className || el.tagName) + ' ' + (el.textContent || '').trim().slice(0, 40)); break; }
+    }
+  }
+  for (const el of document.querySelectorAll('li, td, th, p, span, h2, h3, dd')) {
+    const tx = (el.textContent || '').trim();
+    if (tx.length < 8 || el.closest('svg') || !el.getClientRects().length) continue;
+    const e = el.getBoundingClientRect();
+    if (e.width > 0 && e.width < 34 && e.height > 70) bad.push('vertical text: ' + tx.slice(0, 40));
+  }
+  return [...new Set(bad)].slice(0, 5);
+}"""
 errors = []
 
 
@@ -172,17 +195,21 @@ def main():
                 ctx.add_cookies([{"name": "lang", "value": lang, "url": URL}, {"name": "theme", "value": theme, "url": URL}])
                 for path in PAGES:
                     pg.goto(URL + path)
-                    name = (path.strip("/").replace("/", "_") or "dashboard")
+                    pg.wait_for_timeout(350)  # let the entry animation settle before measuring
+                    for problem in pg.evaluate(LAYOUT_JS):
+                        errors.append(f"{path} [{lang}/{theme}] {problem}")
+                    name = (path.strip("/").replace("/", "_").replace("?", "_").replace("=", "") or "dashboard")
                     if theme == "dark" or path in ("/", "/discovery", "/learn/port-ssh"):
                         pg.screenshot(path=OUT / f"{name}-{lang}-{theme}.png", full_page=True)
         ctx.add_cookies([{"name": "lang", "value": "ko", "url": URL}, {"name": "theme", "value": "dark", "url": URL}])
         for w, h in ((768, 1024), (390, 844)):
             pg.set_viewport_size({"width": w, "height": h})
-            pg.goto(URL + "/")
-            pg.screenshot(path=OUT / f"dashboard-{w}.png", full_page=True)
-            overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
-            if overflow:
-                errors.append(f"horizontal overflow at {w}px")
+            for path in PAGES:
+                pg.goto(URL + path)
+                if path in ("/", "/easy", "/easy/network?step=1"):
+                    pg.screenshot(path=OUT / f"{(path.strip('/').replace('/', '_').replace('?', '_').replace('=', '') or 'dashboard')}-{w}.png", full_page=True)
+                if pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"):
+                    errors.append(f"horizontal overflow at {w}px: {path}")
         b.close()
     print("screenshots:", OUT.resolve())
     if errors:

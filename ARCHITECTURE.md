@@ -24,3 +24,10 @@ returns `demo: true`, the run button stays disabled and `/run` still rejects `no
 `content/samples.json` via the same `_sum_<tool>.html` partials inside a dashed "SAMPLE" card (`_sample.html`).
 Dashboard monitor: `GET /api/system` polled every 2 s (paused when hidden or by the user), 60-sample SVG sparklines.
 Analysis pipeline (kept separable for future AI): collect (runner) → normalize (parsers) → rule analysis → display.
+
+Easy Center (`ksc/easy.py`, `content/easy.json`, `/easy`, `/easy/{sid}`): scenarios are data — steps of kind
+network | run | pick | pickurl | services | local | upload | lab | verify | learn | summary. Nothing new executes:
+run steps post to the same `/api/{tool}/preview|run` (forms carry `data-return` so the job id comes back as `?job=`),
+uploads use `/api/evidence`, labs include `_lab_*.html`. Choices (net/node/url) are stored only after `scope.check`;
+progress lives in `easy_progress(project_id, scenario)`. Post-action redirects accept only `/easy…` (`easy.safe_next`).
+Step-through diagrams: `_viz_<name>.html` (`data-steps`, shared `m.viz_controls()`), reused by cards and Easy steps.

@@ -10,10 +10,11 @@ Version: see `VERSION` · Updated: 2026-12-05
 | M3 교육 | ✅ 완료·검증 (카드 71: 취약점 13·포트 25·개념 11·도구 22, 시각화 5, KB, 인증·암호 실습) |
 | 1.1 UI/UX·교육 접근성 | ✅ 완료·검증 (Kali 시스템 대시보드, 프로젝트 없는 교육 모드·샘플, 디자인 개선) |
 | M4 확장 영역 | ✅ 완료·검증 (7개 영역 실제 실행/가져오기 + 증거 보관소 + 교육 카드 8) |
+| 1.2 Easy Center·교육 경험 | ✅ 완료·검증 (가이드 실습 11종, 학습/Pro 통합, 시각화 14종, 콘텐츠 검증 기록) |
 
 ## 구현됨 (실제 동작)
 - 로그인(scrypt, 최초 1회 비밀번호 출력·강제 변경, 실패 rate limit), 세션 쿠키 HttpOnly+SameSite=Strict, CSRF, 보안 헤더/CSP
-- 한/영, Light/Dark, 학습/Pro 모드, 반응형(사이드바 오프캔버스), About(VERSION 연동)
+- 한/영, Light/Dark, (1.2: 학습/Pro 전환 제거 — 교육 정보는 항상 표시), 반응형(사이드바 오프캔버스), About(VERSION 연동)
 - 작업 엔진: argv 실행, 프로세스 그룹 취소, 타임아웃, 출력 상한, 동시 실행 제한, 재시작 시 interrupted 처리
 - 프로젝트·범위(IP/CIDR/호스트/URL, 제외, 공인 IP 확인, 호스트 IP 고정), 감사 로그
 - Network Discovery(Nmap 허용 옵션 목록, 실시간 명령어 미리보기=실행 argv, 옵션 설명, 실시간 출력, 스캔 비교)
@@ -44,11 +45,27 @@ Version: see `VERSION` · Updated: 2026-12-05
 - 디자인: 지표 카드·스파크라인·미터, 위험도 도넛, 진행 단계 스테퍼, 시작 카드, 샘플 카드(점선·SAMPLE 배지), 교육센터 유형별 섹션,
   학습 패널 sticky, 표 헤더 줄바꿈 방지, 페이지 진입 애니메이션(감소된 동작 설정 존중), 모바일 가로 스크롤 제거
 
+## 1.2 추가 (2026-12-05)
+- Easy Center(/easy): `content/easy.json`의 11개 시나리오(48단계)를 기존 엔진 위에서 진행. 단계 종류:
+  network(범위 대역 선택·이 Kali의 사설 대역 원클릭 범위 추가) · run(기존 /api/{tool}/preview·run, 같은 argv) · pick/pickurl(이전 단계 실제 자산·HTTP 서비스 재사용)
+  · services(포트 카드 + 다음 시나리오 추천) · local(Lynis) · upload(기존 가져오기) · lab(인증·암호 실습 재사용) · verify(증거 무결성) · learn · summary
+- 진행 상태 `easy_progress`(프로젝트별) — 다른 화면에 다녀와도 유지, 작업은 `?job=`으로 단계에 연결(같은 프로젝트 작업만), 처음부터 버튼
+- 정보 점진 공개: L1 실행 버튼·핵심 결과 → L2 실제 명령어 → L3 옵션 의미(펼침) → L4 그림(펼침) → L5 원본 실행 기록·공식 레퍼런스
+- Nmap `-sn` 호스트 탐색 옵션 추가(포트·버전·스크립트·OS 옵션 자동 제외). 캡처 단계는 이어지는 tshark 분석 결과를 바로 표시
+- 시각화 9종 추가(장비 발견, 캡슐화, 평문 vs TLS, 무결성, IDS/IPS, 취약점 생애주기, AD 권한 경로, 무선, 컨테이너 격리) + 재생/일시정지/이전/다음/다시 보기/단계 표시
+- 도구 발견: 시나리오별 준비물(설치 여부·버전·설치 명령/공식 사이트·다시 감지), 도구 상세에 'Easy Center에서 체험하기', 도구센터 Easy 배지, Aircrack-ng 등록
+- 학습/Pro 전환 제거, 안내 문구를 '무엇을 체험하는지' 중심으로 재작성
+- 레이아웃 수정: 옵션 설명 세로 글자, PingCastle 점수(막대형으로 교체), 명령어 토큰 중간 줄바꿈, KB 표 전체 폭, 카드 제목·배지 줄바꿈, 문장형 배지 모바일 넘침
+- 버그 수정: `/api/lynis/run`이 범용 `/api/{tid}/run`에 가려져 Lynis 실행이 안 되던 문제 → `/api/local/lynis`
+- 콘텐츠: OWASP Top 10 2025 매핑, concept-ip 카드, 공개키 설명 오류 수정, 참고 자료 보강 → docs/CONTENT_VERIFICATION.md
+- ui_check: Easy Center 화면 추가, 카드 밖 넘침·세로 글자 검사, 390/768px 전 화면 가로 스크롤 검사
+
 ## 준비 중 (이유)
 - Lynis/Trivy/Checkov/Suricata 직접 실행: 미설치(USER_ACTIONS) — 결과 가져오기는 동작
 - BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
 
 ## 다음 작업
-1. 다음 세션 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시 목록, Lynis·Trivy 설치 후 로컬 실행 검증(USER_ACTIONS), 서명 정책 → GitHub Release
-2. 디자인 후보: 자산 상세·Finding 상세 화면의 차트화, 인쇄용 보고서 스타일 정리
-- 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분(3,266 템플릿, -rl 20); 시스템 모니터는 이 KSC가 실행 중인 호스트만 표시
+1. 콘텐츠: CONTENT_VERIFICATION.md '미확인' 항목(KISA 최신 판, 카드 80장 참고 링크 전수 확인, CVSS v4 문구, 가져오기 도구 실제 출력)
+2. Easy Center: HTTPS 실습 노드에서 sslscan 단계·Nuclei 재검증 단계 실제 확인, 시나리오 추가(Trivy 로컬 이미지 직접 실행, DNS 탐색)
+3. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 증거 해시·Easy Center 실습 요약, 인쇄용 보고서 스타일
+- 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분; 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음

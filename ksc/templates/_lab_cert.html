@@ -1,0 +1,10 @@
+<form class="card" data-crypto="cert" autocomplete="off">
+    <div class="card-head">{{ m.icon('shield') }}<h2>{{ t('crypto.cert.title') }}</h2></div>
+    <p class="help" style="margin-top:-.4rem">{{ t('crypto.cert.desc') }}</p>
+    <div class="field"><label for="pem">PEM</label><textarea id="pem" name="pem" rows="6" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----" style="font-family:var(--mono);font-size:.75rem"></textarea></div>
+    <button class="btn primary">{{ m.icon('play','sm') }} {{ t('crypto.cert.decode') }}</button>
+    <div class="alert error" data-err hidden style="margin-top:.6rem">{{ m.icon('alert') }}<span></span></div>
+    <div data-out hidden style="margin-top:1rem"><pre class="term" data-k="out"></pre>
+      <span class="label-tag">{{ t('crypto.same_cmd') }}</span><div class="cmd"><code data-k="cmd"></code></div>
+      <p class="help learn-only">{{ t('crypto.cert.help') }}</p></div>
+  </form>

@@ -11,7 +11,7 @@
 "nav.jobs": ["작업 이력·감사", "Audit & History"], "nav.settings": ["설정", "Settings"], "nav.about": ["정보", "About"],
 "menu": ["메뉴", "Menu"], "project": ["프로젝트", "Project"], "project.create_first": ["프로젝트 만들기", "Create a project"],
 "mode": ["모드", "Mode"], "mode.learn": ["학습", "Learning"], "mode.pro": ["Pro", "Pro"],
-"learning_mode": ["학습 모드", "Learning mode"], "learning_mode_desc": ["학습 모드: 원리·명령어·해석·검증 설명 패널을 함께 표시합니다. Pro 모드는 진단 결과에 집중합니다.", "Learning mode shows panels explaining principles, commands, interpretation and verification. Pro mode focuses on results."],
+"learning_mode": ["원리 알아보기", "How it works"], "learning_mode_desc": ["학습 모드: 원리·명령어·해석·검증 설명 패널을 함께 표시합니다. Pro 모드는 진단 결과에 집중합니다.", "Learning mode shows panels explaining principles, commands, interpretation and verification. Pro mode focuses on results."],
 "language": ["언어", "Language"], "theme": ["테마", "Theme"], "theme.light": ["라이트 테마", "Light theme"], "theme.dark": ["다크 테마", "Dark theme"],
 "logout": ["로그아웃", "Log out"], "login": ["로그인", "Log in"], "username": ["사용자", "Username"], "password": ["비밀번호", "Password"],
 "login.help": ["최초 실행 시 터미널에 한 번 출력된 초기 비밀번호로 로그인합니다. 잊었다면 ./run.sh --reset-password", "Use the one-time password printed in the terminal on first run. Forgot it? ./run.sh --reset-password"],

@@ -20,5 +20,5 @@
     <g data-step="4"><rect x="140" y="222" width="240" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260" y="238" text-anchor="middle" style="font-size:11px">closed → RST/ACK · filtered → {{ t('viz.tcp.noreply') }}</text></g>
   </svg>
   <p class="help" data-step-caption style="min-height:2.6em"></p>
-  <div class="row"><button class="btn sm" type="button" data-step-prev>←</button><button class="btn sm" type="button" data-step-play>{{ m.icon('play','sm') }} {{ t('viz.play') }}</button><button class="btn sm" type="button" data-step-next>→</button></div>
+  {{ m.viz_controls() }}
 </div>

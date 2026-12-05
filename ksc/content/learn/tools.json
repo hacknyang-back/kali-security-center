@@ -732,7 +732,8 @@
   ],
   "refs": [
    "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html"
-  ]
+  ],
+  "viz": "integrity"
  },
  {
   "id": "tool-c-grade",
@@ -933,7 +934,8 @@
   "refs": [
    "https://docs.suricata.io/",
    "https://docs.zeek.org/"
-  ]
+  ],
+  "viz": "ids"
  },
  {
   "id": "tool-kismet",

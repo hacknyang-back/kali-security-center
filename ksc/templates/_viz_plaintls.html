@@ -1,0 +1,14 @@
+{# plaintls: educational concept drawing, not real data. #}
+<div class="viz-box">
+  <span class="edu-label">{{ t('edu_diagram') }}</span>
+  <svg class="viz" viewBox="0 0 520 250" role="img" aria-label="{{ t('viz.plaintls.title') }}" data-steps data-captions='{{ [t("viz.plaintls.s0"), t("viz.plaintls.s1"), t("viz.plaintls.s2"), t("viz.plaintls.s3"), t("viz.plaintls.s4")] | tojson }}'>
+    <defs><marker id="pta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--primary)"/></marker><marker id="ptg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker><marker id="ptr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--crit)"/></marker></defs>
+    <g data-step="0"><image href="/static/img/nyang-learn.svg" x="4" y="30" width="60" height="47"/><image href="/static/img/nyang-learn.svg" x="4" y="150" width="60" height="47"/><rect x="430" y="36" width="80" height="44" rx="7" fill="var(--surface-3)" stroke="var(--border)"/><text x="470.0" y="62.0" text-anchor="middle" style="font-size:11px">{{ t('viz.server') }}</text><rect x="430" y="156" width="80" height="44" rx="7" fill="var(--surface-3)" stroke="var(--border)"/><text x="470.0" y="182.0" text-anchor="middle" style="font-size:11px">{{ t('viz.server') }}</text><text x="260" y="24" text-anchor="middle" style="font-size:11px;font-weight:650">HTTP :80</text><text x="260" y="144" text-anchor="middle" style="font-size:11px;font-weight:650">HTTPS :443</text></g>
+    <g data-step="1"><line x1="70" y1="58" x2="426" y2="58" stroke="var(--primary)" stroke-width="2" marker-end="url(#pta)"/><rect x="150" y="66" width="220" height="22" rx="5" fill="var(--term-bg)"/><text x="160" y="81" style="font:10px var(--mono);fill:#ffd479">POST /login user=nyang&amp;pw=meow1</text></g>
+    <g data-step="2"><line x1="70" y1="178" x2="426" y2="178" stroke="var(--accent)" stroke-width="2" marker-end="url(#ptg)"/><rect x="150" y="186" width="220" height="22" rx="5" fill="var(--term-bg)"/><text x="160" y="201" style="font:10px var(--mono);fill:#cfe3f7">17 03 03 00 4a 9c e1 7f 02 b8 …</text></g>
+    <g data-step="3"><image href="/static/img/nyang-detect.svg" x="230" y="90" width="56" height="44"/><text x="400" y="112" style="font-size:10.5px;fill:var(--crit)">{{ t('viz.pt.seen') }}</text></g>
+    <g data-step="4"><rect x="110" y="222" width="300" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260.0" y="238.0" text-anchor="middle" style="font-size:10.5px">{{ t('viz.pt.sni') }}</text></g>
+  </svg>
+  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  {{ m.viz_controls() }}
+</div>

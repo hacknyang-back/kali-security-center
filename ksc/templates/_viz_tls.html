@@ -17,5 +17,5 @@
     <g data-step="5"><line x1="67" y1="235" x2="451" y2="235" stroke="var(--ok)" stroke-width="3"/><line x1="453" y1="247" x2="69" y2="247" stroke="var(--ok)" stroke-width="3"/><text x="260" y="228" text-anchor="middle" style="font-size:11px;fill:var(--ok)">{{ t('viz.tls.data') }}</text></g>
   </svg>
   <p class="help" data-step-caption style="min-height:2.6em"></p>
-  <div class="row"><button class="btn sm" type="button" data-step-prev aria-label="prev">←</button><button class="btn sm" type="button" data-step-play>{{ m.icon('play','sm') }} {{ t('viz.play') }}</button><button class="btn sm" type="button" data-step-next aria-label="next">→</button></div>
+  {{ m.viz_controls() }}
 </div>

@@ -71,3 +71,5 @@
 <div class="alert demo">{{ icon('cap') }}<div class="grow"><b>{{ t('demo.title') }}</b><span>{{ t('demo.desc') }}</span></div><a class="btn sm" href="/projects">{{ icon('plus','sm') }} {{ t('project.new') }}</a></div>
 {% endif %}{% endmacro %}
 
+
+{% macro viz_controls() %}<div class="row viz-ctl"><button class="btn sm" type="button" data-step-prev aria-label="{{ t('viz.prev') }}">←</button><button class="btn sm" type="button" data-step-play data-pause="{{ t('viz.pause') }}">{{ icon('play','sm') }} <span>{{ t('viz.play') }}</span></button><button class="btn sm" type="button" data-step-next aria-label="{{ t('viz.next') }}">→</button><button class="btn sm ghost" type="button" data-step-replay aria-label="{{ t('viz.replay') }}">↺ {{ t('viz.replay') }}</button><span class="spacer"></span><span class="help mono" data-step-count aria-live="polite"></span></div>{% endmacro %}

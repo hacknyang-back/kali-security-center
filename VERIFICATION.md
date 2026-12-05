@@ -85,3 +85,12 @@
   데모 미리보기 5종이 192.0.2.10만 사용·실행 거부·작업 0건, 샘플은 문서용 주소만·DB 미저장)
 - 브라우저: 프로젝트 있는 인스턴스 ui_check 통과(29개 화면 × ko/en × dark/light, 미리보기==실행), 빈 인스턴스 116개 화면 콘솔/HTTP 오류 0,
   스파크라인 누적·일시정지 유지 확인, 390px 폭 15개 화면 가로 스크롤 없음
+
+## 2026-12-05 — 1.2 (Easy Center)
+- 자동: `pytest` 117 passed (Easy Center 11건: 시나리오→카드·도구·시각화 참조, 전 단계 ko/en 렌더, 범위 밖 선택 거부, 진행 저장·작업 연결·초기화,
+  next 리다이렉트 제한, 사설 대역만 제안, -sn 옵션 제거, 서비스 힌트, 노드 대역 필터, Lynis 경로)
+- 브라우저(Chromium, 실제 도구, 192.168.111.0/24 VMware 실습망): 프로젝트 원클릭 생성 → 대역 범위 추가 → nmap -sn(4대, arp-response)
+  → 노드 선택 → -sT -sV(8088 SimpleHTTPServer) → 서비스 카드 → 웹: curl 헤더(발견 5) · WhatWeb → 암호 실습 → 포렌식 업로드·무결성 확인
+  → 패킷: dumpcap 30초 + tshark(HTTP 24·평문 HTTP 발견) → 시스템: Lynis(255 점검) — 콘솔·HTTP 오류 0
+- ui_check: 40개 화면 × ko/en × dark/light 통과, 카드 넘침·세로 글자 0, 390/768px 가로 스크롤 0 (첫 실행에서 /forensics 1건 발견→수정)
+- 미실행: Easy Center 안의 sslscan(HTTPS 노드 없음)·Nuclei 단계, 업로드형 시나리오(AD·무선·위협·컨테이너)는 픽스처 기반 테스트만

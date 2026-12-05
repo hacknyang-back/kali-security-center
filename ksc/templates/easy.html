@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.easy') }}{% endblock %}
+{% block content %}
+<section class="easy-hero">
+  <img src="/static/img/nyang-learn.svg" alt="" class="easy-hero-img">
+  <div class="grow">
+    <div class="crumb">{{ m.icon('spark','sm') }} {{ t('nav.easy') }}</div>
+    <h1>{{ t('easy.hero') }}</h1>
+    <p>{{ t('easy.hero.d') }}</p>
+    <ol class="journey" aria-label="{{ t('easy.journey') }}">{% for k in ('discover','experience','understand','master') %}<li><b>{{ t('easy.j.' ~ k) }}</b><span>{{ t('easy.j.' ~ k ~ '.d') }}</span></li>{% endfor %}</ol>
+  </div>
+</section>
+
+{% if not project %}
+<div class="alert demo">{{ m.icon('cap') }}<div class="grow"><b>{{ t('easy.noproj') }}</b><span>{{ t('easy.noproj.d') }}</span></div>
+  <form method="post" action="/projects"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><input type="hidden" name="name" value="{{ t('easy.lab_name') }}"><input type="hidden" name="purpose" value="{{ t('easy.lab_purpose') }}"><input type="hidden" name="next" value="/easy/network"><button class="btn primary sm">{{ m.icon('play','sm') }} {{ t('easy.start_lab') }}</button></form></div>
+{% endif %}
+
+<div class="easy-grid">
+{% for s in scenarios %}{% set pg = prog.get(s.id) %}{% set ndone = (pg.done | length) if pg else 0 %}
+  <a class="card scen" href="/easy/{{ s.id }}">
+    <div class="scen-top"><span class="scen-ico">{{ m.icon(s.icon) }}</span><img src="/static/img/nyang-{{ s.nyang }}.svg" alt="" class="scen-nyang"></div>
+    <h2>{{ L(s.title) }}</h2>
+    <p>{{ L(s.tagline) }}</p>
+    <div class="scen-meta">
+      <span class="lvl" title="{{ t('easy.level') }}">{% for n in range(3) %}<i class="{{ 'on' if n < s.level }}"></i>{% endfor %} {{ t('easy.lvl.' ~ s.level) }}</span>
+      <span>{{ m.icon('history','sm') }} {{ t('easy.minutes', n=s.minutes) }}</span>
+      <span>{{ s.steps | length }} {{ t('easy.steps') }}</span>
+    </div>
+    <div class="scen-tools">{% for tid in s.tools %}{% set ti = tinfo.get(tid) %}<span class="chip {{ 'ok' if ti and ti.installed else 'missing' }}" title="{{ t('easy.installed') if ti and ti.installed else t('tools.not_installed') }}">{{ '●' if ti and ti.installed else '○' }} {{ ti.name if ti else tid }}</span>{% endfor %}</div>
+    {% if pg %}<div class="meter" aria-label="{{ t('easy.progress') }}"><i style="width:{{ (ndone * 100 / (s.steps | length)) | round | int }}%"></i></div>
+    <span class="scen-cta">{{ t('easy.continue') }} · {{ ndone }}/{{ s.steps | length }} →</span>
+    {% else %}<span class="scen-cta">{{ t('easy.begin') }} →</span>{% endif %}
+  </a>
+{% endfor %}
+</div>
+<p class="help" style="margin-top:1rem">{{ m.icon('info','sm') }} {{ t('easy.footer') }}</p>
+{% endblock %}

@@ -54,7 +54,7 @@ function watchJob(root) {
     const j = await api(`/api/jobs/${id}?offset=${offset}`);
     if (j.output) { const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 30; out.textContent += j.output; if (stick) out.scrollTop = out.scrollHeight; }
     offset = j.offset;
-    if (status) { status.className = `badge st-${j.status}`; status.textContent = root.dataset['l' + j.status] || j.status; }
+    if (status) { status.className = `badge st-${j.status}`; status.textContent = root.dataset['l' + j.status[0].toUpperCase() + j.status.slice(1)] || j.status; }
     if (elapsed) elapsed.textContent = j.elapsed;
     if (['queued', 'running'].includes(j.status)) setTimeout(tick, 1000);
     else {
@@ -70,6 +70,7 @@ $$('[data-job]').forEach(watchJob);
 document.addEventListener('jobdone', e => { if (e.target.dataset.reloadOnDone !== undefined) setTimeout(() => location.reload(), 600); });
 
 // --- tool form: preview command from the SAME server-side builder that executes ---
+const goJob = (form, id) => { location.href = form.dataset.return ? form.dataset.return + id : `/jobs/${id}`; };
 function toolForm(form) {
   const kind = form.dataset.toolForm;
   const cmdEl = $('[data-cmd-preview]', form), exEl = $('[data-cmd-explain]', form), errEl = $('[data-cmd-error]', form), runBtn = $('[data-run]', form);
@@ -89,7 +90,7 @@ function toolForm(form) {
     if (!p.target) { cmdEl.textContent = form.dataset.placeholder; exEl.innerHTML = ''; errEl.hidden = true; runBtn.disabled = true; return; }
     const r = await api(`/api/${kind}/preview`, p);
     if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; runBtn.disabled = true; cmdEl.textContent = '—'; exEl.innerHTML = ''; return; }
-    errEl.hidden = true; runBtn.disabled = !!r.demo;  // demo preview (no project) can never run
+    errEl.hidden = true; runBtn.disabled = !!r.demo || 'busy' in form.dataset;  // demo preview (no project) can never run; busy = this step's job is still running
     cmdEl.textContent = r.display;
     exEl.innerHTML = r.explain.map(x => `<li><code>${esc(x.token)}</code><span>${esc(x.text)}</span></li>`).join('');
   }
@@ -98,7 +99,7 @@ function toolForm(form) {
     e.preventDefault(); runBtn.disabled = true;
     const r = await api(`/api/${kind}/run`, payload());
     if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; runBtn.disabled = false; return; }
-    location.href = `/jobs/${r.job}`;
+    goJob(form, r.job);
   });
   update();
 }
@@ -111,13 +112,17 @@ $$('[data-fill-target]').forEach(b => b.addEventListener('click', () => {
 
 // --- step-through visualizations: [data-steps] with children [data-step] ---
 $$('[data-steps]').forEach(v => {
-  const steps = $$('[data-step]', v), cap = $('[data-step-caption]', v.parentElement), caps = JSON.parse(v.dataset.captions || '[]');
-  let i = -1;
-  const show = n => { i = n; steps.forEach(s => s.style.opacity = +s.dataset.step <= i ? 1 : 0.08); if (cap) cap.textContent = caps[i] || ''; };
-  const ctrl = v.parentElement;
-  $('[data-step-next]', ctrl)?.addEventListener('click', () => show(Math.min(i + 1, caps.length - 1)));
-  $('[data-step-prev]', ctrl)?.addEventListener('click', () => show(Math.max(i - 1, 0)));
-  $('[data-step-play]', ctrl)?.addEventListener('click', () => { show(0); let k = 0; const it = setInterval(() => { k++; if (k >= caps.length) clearInterval(it); else show(k); }, 1400); });
+  const steps = $$('[data-step]', v), ctrl = v.parentElement, cap = $('[data-step-caption]', ctrl), cnt = $('[data-step-count]', ctrl),
+    caps = JSON.parse(v.dataset.captions || '[]'), play = $('[data-step-play]', ctrl), playTxt = play?.querySelector('span');
+  const labels = playTxt ? [playTxt.textContent, play.dataset.pause] : [];
+  let i = -1, timer = null;
+  const show = n => { i = n; steps.forEach(s => s.style.opacity = +s.dataset.step <= i ? 1 : 0.08); if (cap) cap.textContent = caps[i] || ''; if (cnt) cnt.textContent = `${i + 1} / ${caps.length}`; };
+  const stop = () => { clearInterval(timer); timer = null; if (playTxt) playTxt.textContent = labels[0]; play?.setAttribute('aria-pressed', 'false'); };
+  const start = () => { if (i >= caps.length - 1) show(0); timer = setInterval(() => i >= caps.length - 1 ? stop() : show(i + 1), 1600); if (playTxt) playTxt.textContent = labels[1]; play?.setAttribute('aria-pressed', 'true'); };
+  $('[data-step-next]', ctrl)?.addEventListener('click', () => { stop(); show(Math.min(i + 1, caps.length - 1)); });
+  $('[data-step-prev]', ctrl)?.addEventListener('click', () => { stop(); show(Math.max(i - 1, 0)); });
+  $('[data-step-replay]', ctrl)?.addEventListener('click', () => { stop(); show(0); start(); });
+  play?.addEventListener('click', () => timer ? stop() : start());
   show(0);
 });
 $('[data-print]')?.addEventListener('click', () => print());
@@ -149,13 +154,13 @@ $$('form[data-upload]').forEach(form => form.addEventListener('submit', async e 
   btn.disabled = true;
   const r = await (await fetch('/api/evidence', { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json();
   if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; btn.disabled = false; return; }
-  location.href = `/jobs/${r.job}`;
+  goJob(form, r.job);
 }));
 $$('form[data-run-local]').forEach(form => form.addEventListener('submit', async e => {
   e.preventDefault();
   const r = await api(form.dataset.runLocal, {}), errEl = $('[data-err]', form);
   if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; return; }
-  location.href = `/jobs/${r.job}`;
+  goJob(form, r.job);
 }));
 
 // --- Kali host monitor (dashboard): polls /api/system, keeps 60 samples, pauses when hidden or on request ---

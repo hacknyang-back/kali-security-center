@@ -7,7 +7,7 @@ from . import db, tools
 
 COMMON_PORTS = "21,22,23,25,53,80,110,135,139,143,443,445,1433,3306,3389,5432,5900,6379,8080,8443"
 DEFAULTS = {"scan": "sT", "ports": "top1000", "sV": True, "sC": False, "O": False, "Pn": False, "timing": "T3"}
-CHOICES = {"scan": ("sT", "sS"), "ports": ("top100", "top1000", "common", "all"), "timing": ("T2", "T3")}
+CHOICES = {"scan": ("sT", "sS", "sn"), "ports": ("top100", "top1000", "common", "all"), "timing": ("T2", "T3")}
 
 
 class OptionError(ValueError):
@@ -43,13 +43,15 @@ def build(target, opts: dict):
 
     add([f"-{o['scan']}"], f"nmap.{o['scan']}")
     add([f"-{o['timing']}"], "nmap.timing")
-    if o["ports"] == "top100":
+    if o["scan"] == "sn":  # host discovery only: port/version/script/OS options do not apply
+        o.update(sV=False, sC=False, O=False, Pn=False, ports="none")
+    elif o["ports"] == "top100":
         add(["-F"], "nmap.F")
     elif o["ports"] == "common":
         add(["-p", COMMON_PORTS], "nmap.common")
     elif o["ports"] == "all":
         add(["-p-"], "nmap.all")
-    else:
+    elif o["ports"] == "top1000":
         ex.append(("(default)", "nmap.top1000"))
     if o["sV"]:
         add(["-sV"], "nmap.sV")

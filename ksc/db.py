@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS finding_events (
 CREATE TABLE IF NOT EXISTS evidence (id INTEGER PRIMARY KEY, project_id INTEGER, name TEXT, path TEXT, sha256 TEXT, size INTEGER,
   magic TEXT, mime TEXT, kind TEXT, source TEXT, created REAL, actor TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, ts REAL, actor TEXT, action TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS easy_progress (project_id INTEGER, scenario TEXT, step INTEGER DEFAULT 0, data TEXT DEFAULT '{}',
+  updated REAL, PRIMARY KEY (project_id, scenario));
 """
 
 

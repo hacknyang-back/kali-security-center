@@ -21,6 +21,10 @@
       {% if not tl.installed and tl.install_cmd %}<span class="label-tag">{{ t('tool.install') }}</span>{{ m.cmd(tl.install_cmd) }}<p class="help">{{ t('tool.install.help') }}</p>{% endif %}
     </section>
     {% if tl.options %}
+    {% if scens %}<section class="card">
+      <div class="card-head">{{ m.icon('spark') }}<h2>{{ t('tool.try') }}</h2></div>
+      <div class="concept-cards" style="margin:0">{% for sc in scens %}<a class="concept" href="/easy/{{ sc.id }}"><b>{{ L(sc.title) }}</b><span>{{ L(sc.tagline) }}</span></a>{% endfor %}</div>
+    </section>{% endif %}
     <section class="card">
       <div class="card-head">{{ m.icon('terminal') }}<h2>{{ t('tool.options') }}</h2></div>
       <ul class="explain">{% for o in tl.options %}<li><code>{{ o.flag }}</code><span>{{ L(o) }}</span></li>{% endfor %}</ul>

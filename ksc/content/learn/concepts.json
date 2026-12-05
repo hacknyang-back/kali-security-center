@@ -1,5 +1,101 @@
 [
  {
+  "id": "concept-ip",
+  "type": "concept",
+  "areas": [
+   "discovery"
+  ],
+  "nyang": "learn",
+  "title": {
+   "ko": "IP 주소와 네트워크 대역",
+   "en": "IP addresses and network ranges"
+  },
+  "summary": {
+   "ko": "IP 주소는 네트워크 위 장비의 주소이고, /24 같은 접두사 길이는 '같은 동네'의 범위를 정합니다. 네트워크 탐색은 이 범위 안의 주소를 하나씩 확인하는 일입니다.",
+   "en": "An IP address locates a device on a network; a prefix length such as /24 defines the 'neighbourhood'. Network discovery checks each address in that range."
+  },
+  "sections": [
+   {
+    "h": {
+     "ko": "주소와 접두사(CIDR)",
+     "en": "Address and prefix (CIDR)"
+    },
+    "body": {
+     "ko": "IPv4 주소는 32비트이고 보통 점으로 나눈 네 개의 숫자로 씁니다. 192.168.56.0/24에서 /24는 앞 24비트가 네트워크 부분이라는 뜻이고, 나머지 8비트로 256개 주소(사용 가능한 호스트 254개)를 만듭니다. /16이면 65,536개로 늘어나 스캔 시간도 그만큼 늘어납니다.",
+     "en": "An IPv4 address is 32 bits, written as four dotted numbers. In 192.168.56.0/24 the first 24 bits are the network part; the remaining 8 bits give 256 addresses (254 usable hosts). A /16 holds 65,536 — and scanning takes that much longer."
+    },
+    "cmd": [
+     "ip -br addr",
+     "ip route"
+    ]
+   },
+   {
+    "h": {
+     "ko": "사설 주소와 실습망",
+     "en": "Private addresses and lab networks"
+    },
+    "body": {
+     "ko": "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16은 인터넷에서 라우팅되지 않는 사설 대역입니다(RFC 1918). VMware의 호스트 전용·NAT 네트워크도 이 대역을 씁니다. 실습은 반드시 내가 만든 실습망 대역 안에서만 합니다.",
+     "en": "10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 are private ranges not routed on the internet (RFC 1918). VMware host-only and NAT networks use them too. Practise only inside the lab range you built."
+    }
+   },
+   {
+    "h": {
+     "ko": "같은 네트워크에서 장비 찾기(ARP)",
+     "en": "Finding devices on the same network (ARP)"
+    },
+    "body": {
+     "ko": "같은 네트워크 안에서는 IP를 MAC 주소로 바꾸는 ARP 요청에 장비가 거의 항상 응답합니다(RFC 826). 그래서 nmap -sn은 같은 네트워크에서 방화벽이 ping을 막아도 장비를 찾아냅니다. 라우터 너머에서는 ping과 TCP 탐침을 대신 씁니다.",
+     "en": "On the same network, devices almost always answer ARP requests that map an IP to a MAC address (RFC 826). That is why nmap -sn finds local devices even when a firewall drops ping. Beyond a router it uses ping and TCP probes instead."
+    },
+    "cmd": [
+     "nmap -sn 192.168.56.0/24",
+     "ip neigh"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": {
+     "ko": "192.168.56.0/24에서 사용할 수 있는 호스트 주소는 몇 개인가요?",
+     "en": "How many usable host addresses are in 192.168.56.0/24?"
+    },
+    "choices": [
+     {
+      "ko": "24개",
+      "en": "24"
+     },
+     {
+      "ko": "254개",
+      "en": "254"
+     },
+     {
+      "ko": "65,534개",
+      "en": "65,534"
+     }
+    ],
+    "answer": 1,
+    "explain": {
+     "ko": "8비트 = 256개 주소에서 네트워크 주소(.0)와 브로드캐스트 주소(.255)를 빼면 254개입니다.",
+     "en": "8 bits = 256 addresses, minus the network (.0) and broadcast (.255) addresses = 254."
+    }
+   }
+  ],
+  "related": [
+   "concept-tcp-udp",
+   "tool-nmap",
+   "tool-netdiscover"
+  ],
+  "refs": [
+   "https://www.rfc-editor.org/rfc/rfc791",
+   "https://www.rfc-editor.org/rfc/rfc4632",
+   "https://www.rfc-editor.org/rfc/rfc1918",
+   "https://www.rfc-editor.org/rfc/rfc826",
+   "https://nmap.org/book/host-discovery.html"
+  ],
+  "viz": "discover"
+ },
+ {
   "id": "concept-tcp-udp",
   "type": "concept",
   "areas": [
@@ -243,7 +339,8 @@
   ],
   "refs": [
    "https://www.wireshark.org/docs/"
-  ]
+  ],
+  "viz": "plaintls"
  },
  {
   "id": "concept-hash",
@@ -362,12 +459,12 @@
    },
    {
     "h": {
-     "ko": "공개키 (RSA, ECDSA, Ed25519)",
-     "en": "Public key (RSA, ECDSA, Ed25519)"
+     "ko": "공개키 (RSA, ECDH, ECDSA, Ed25519)",
+     "en": "Public key (RSA, ECDH, ECDSA, Ed25519)"
     },
     "body": {
-     "ko": "공개키로 암호화한 것은 개인키로만 풀 수 있고, 개인키로 서명한 것은 공개키로 검증합니다. 개인키는 절대 공유하지 않습니다. SSH 키 로그인은 개인키로 서명해 신원을 증명하는 방식입니다.",
-     "en": "What the public key encrypts only the private key decrypts; what the private key signs the public key verifies. Never share the private key. SSH key login proves identity by signing with it."
+     "ko": "공개키와 개인키 한 쌍을 씁니다. 용도에 따라 알고리즘이 다릅니다. RSA는 암호화와 서명 모두 가능하고, ECDSA·Ed25519는 서명 전용이며, (EC)DH·X25519는 키 합의 전용입니다. 서명은 개인키로 만들고 공개키로 검증하므로 '누가 보냈는지'와 '바뀌지 않았는지'를 증명합니다. 개인키는 절대 공유하지 않습니다.",
+     "en": "A key pair: public and private. Algorithms differ by purpose: RSA can encrypt and sign; ECDSA and Ed25519 only sign; (EC)DH and X25519 only agree keys. A signature is made with the private key and verified with the public key, proving who sent it and that it was not changed. Never share the private key."
     },
     "cmd": [
      "ssh-keygen -t ed25519 -f ./lab_key -N ''",
@@ -391,7 +488,10 @@
    "port-ssh"
   ],
   "refs": [
-   "https://www.openssh.com/manual.html"
+   "https://www.rfc-editor.org/rfc/rfc8446",
+   "https://www.rfc-editor.org/rfc/rfc8017",
+   "https://www.rfc-editor.org/rfc/rfc8032",
+   "https://csrc.nist.gov/pubs/sp/800/175/b/r1/final"
   ],
   "viz": "hash"
  },
@@ -768,6 +868,8 @@
    "tool-openssl"
   ],
   "refs": [
+   "https://www.rfc-editor.org/rfc/rfc4252",
+   "https://www.rfc-editor.org/rfc/rfc8446",
    "https://www.openssh.com/manual.html"
   ]
  },

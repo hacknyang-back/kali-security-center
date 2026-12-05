@@ -29,7 +29,9 @@ def get(cid: str) -> dict | None:
 
 @cache
 def kb() -> dict:
-    return json.loads((LEARN.parent / "kb.json").read_text("utf-8"))
+    d = json.loads((LEARN.parent / "kb.json").read_text("utf-8"))
+    d["map25"] = {old: o for o in d["owasp2025"] for old in o[3]}  # 2021 ID -> 2025 category
+    return d
 
 
 @cache

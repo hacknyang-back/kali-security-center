@@ -1,0 +1,14 @@
+{# wifi: educational concept drawing, not real data. #}
+<div class="viz-box">
+  <span class="edu-label">{{ t('edu_diagram') }}</span>
+  <svg class="viz" viewBox="0 0 520 250" role="img" aria-label="{{ t('viz.wifi.title') }}" data-steps data-captions='{{ [t("viz.wifi.s0"), t("viz.wifi.s1"), t("viz.wifi.s2"), t("viz.wifi.s3"), t("viz.wifi.s4")] | tojson }}'>
+    <defs><marker id="wfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--primary)"/></marker><marker id="wfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker><marker id="wfr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--crit)"/></marker></defs>
+    <g data-step="0"><rect x="220" y="100" width="80" height="46" rx="7" fill="var(--surface-3)" stroke="var(--border)"/><text x="260.0" y="121.0" text-anchor="middle" style="font-size:11px">AP</text><text x="260.0" y="135.0" text-anchor="middle" class="muted" style="font-size:9.5px">SSID: lab</text><circle cx="260" cy="123" r="50" fill="none" stroke="var(--primary)" opacity="0.4"/><circle cx="260" cy="123" r="80" fill="none" stroke="var(--primary)" opacity="0.33999999999999997"/><circle cx="260" cy="123" r="110" fill="none" stroke="var(--primary)" opacity="0.28"/></g>
+    <g data-step="1"><image href="/static/img/nyang-learn.svg" x="20" y="96" width="60" height="47"/><line x1="84" y1="123" x2="216" y2="123" stroke="var(--primary)" stroke-width="2" marker-end="url(#wfa)"/><text x="150.0" y="114" text-anchor="middle" style="font-size:10.5px;font-weight:600">WPA2 4-way</text></g>
+    <g data-step="2"><image href="/static/img/nyang-detect.svg" x="420" y="30" width="60" height="47"/><text x="450" y="94" text-anchor="middle" style="font-size:10px">{{ t('viz.wifi.anyone') }}</text></g>
+    <g data-step="3"><rect x="30" y="190" width="220" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--crit)"/><text x="140.0" y="206.0" text-anchor="middle" style="font-size:10.5px">OPN/WEP: {{ t('viz.wifi.weak') }}</text><rect x="270" y="190" width="230" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--accent)"/><text x="385.0" y="206.0" text-anchor="middle" style="font-size:10.5px">WPA2-CCMP / WPA3: {{ t('viz.wifi.ok') }}</text></g>
+    <g data-step="4"><text x="260" y="240" text-anchor="middle" style="font:10px var(--mono)">airodump-ng → survey-01.csv → KSC</text></g>
+  </svg>
+  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  {{ m.viz_controls() }}
+</div>
