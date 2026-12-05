@@ -89,4 +89,6 @@ def catalog() -> list[dict]:
 
 
 def for_area(area: str) -> list[dict]:
-    return [t for t in catalog() if area in t.get("areas", [])]
+    """Tools of one area, most hands-on first: what KSC runs or imports, then installed, then the rest (stable within)."""
+    rank = {m: i for i, m in enumerate(MODES)}
+    return sorted((t for t in catalog() if area in t.get("areas", [])), key=lambda t: (rank[t["mode"]], not t["installed"]))

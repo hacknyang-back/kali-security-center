@@ -3,6 +3,7 @@
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('bug','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.vulns') }}</h1><p>{{ t('vulns.desc') }}</p></div>
   <a class="btn" href="/remediation">{{ m.icon('wrench','sm') }} {{ t('nav.remediation') }}</a></div>
+{% include '_related_tools.html' %}
 {{ m.demo_banner() }}
 {% if project %}<section class="card" style="margin-bottom:1rem">
   <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('findings.title') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>

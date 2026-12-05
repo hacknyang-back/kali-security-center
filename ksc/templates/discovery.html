@@ -5,6 +5,7 @@
   <div class="grow"><div class="crumb">{{ m.icon('radar','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.discovery') }}</h1><p>{{ t('disc.desc') }}</p></div>
   <a class="btn" href="/tools/nmap">{{ m.icon('toolbox','sm') }} Nmap {{ nmap_tool.version or '' }}</a>
 </div>
+{% include '_related_tools.html' %}
 {{ m.demo_banner() }}
 {% if not installed %}<div class="alert error">{{ m.icon('alert') }}<span>{{ t('tool.missing', name='nmap') }} <code>sudo apt install -y nmap</code></span></div>{% endif %}
 <div class="split">

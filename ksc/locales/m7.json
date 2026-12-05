@@ -246,5 +246,25 @@
 "cmp.edu": [
 "학습 포인트",
 "Learning point"
+],
+"td.discover": [
+"이 분야의 도구 탐험",
+"Discover tools in this area"
+],
+"td.discover.d": [
+"도구 {n}개 · 이 Kali에 설치됨 {i}개 · KSC에서 바로 쓸 수 있는 도구부터",
+"{n} tools · {i} installed on this Kali · hands-on ones first"
+],
+"td.jump": [
+"실습 바로 가기",
+"Go to hands-on"
+],
+"td.show_all": [
+"나머지 {n}개 도구 모두 보기",
+"Show {n} more tools"
+],
+"td.show_less": [
+"접기",
+"Show less"
 ]
 }

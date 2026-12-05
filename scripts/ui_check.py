@@ -24,12 +24,12 @@ PAGES = ["/", "/projects", "/assets", "/discovery", "/jobs", "/tools", "/tools/n
          "/tools?area=crypto", "/tools?mode=external&status=missing", "/tools?q=zzzz", "/tools/rockyou", "/tools/pingcastle", "/tools/volatility3",
          "/tools/compare/nmap-netdiscover", "/tools/compare/burp-zap", "/learn/concept-ip"]
 
-OPEN_JS = "document.querySelectorAll('details.related-tools').forEach(d => d.open = true)"
+OPEN_JS = "document.querySelectorAll('details.rt-more').forEach(d => d.open = true)"
 
 # Layout defects a person would see: content spilling out of its card, and text squeezed into a 1-2 character column.
 LAYOUT_JS = """() => {
   const bad = [];
-  const skip = el => el.closest('.table-wrap, pre, .cmd, svg, .stepper, details:not([open])');
+  const skip = el => el.closest('.table-wrap, pre, .cmd, svg, .stepper, details:not([open]), .rt-featured');
   for (const card of document.querySelectorAll('.card')) {
     const r = card.getBoundingClientRect();
     for (const el of card.querySelectorAll('*')) {

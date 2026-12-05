@@ -2,6 +2,7 @@
 {% block title %}{{ t('nav.crypto') }}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('key','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.crypto') }}</h1><p>{{ t('crypto.desc') }}</p></div></div>
+{% include '_related_tools.html' %}
 <div class="alert">{{ m.icon('shield') }}<span>{{ t('crypto.local_only') }}</span></div>
 
 <div class="grid g2" style="align-items:start;margin-top:1rem">

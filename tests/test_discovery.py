@@ -89,11 +89,20 @@ def test_filters(client):
 
 
 def test_related_tools_on_every_area_page(client):
+    """Discovery sits right under each menu's title (nothing else in between), featured tools first, the rest expandable."""
     for a in appmod.AREA_KEYS:
         html = client.get(f"/{a}").text
-        assert 'class="card related-tools"' in html, a
-        assert f'/tools?area={a}"' in html, a
-    assert "related-tools" not in client.get("/").text
+        head, panel = html.index("</h1>"), html.index('<section class="card related-tools"')
+        between = html[head:panel]
+        assert head < panel and "<section" not in between and "<form" not in between, a
+        assert f'/tools?area={a}"' in html and 'href="#work"' in html and 'id="work"' in html, a
+        rel = tools.for_area(a)
+        assert html.count('class="tool-card"') == len(rel), a
+        if len(rel) > 4:
+            assert 'class="rt-more"' in html, a
+        ranks = [tools.MODES.index(t["mode"]) for t in rel]
+        assert ranks == sorted(ranks), a  # hands-on tools are featured first
+    assert "related-tools" not in client.get("/").text and "related-tools" not in client.get("/tools").text
 
 
 def test_easy_side_lists_other_area_tools(client):

@@ -1,9 +1,22 @@
-{# expects `rel_area` (an area key). Same catalog as the Tool Center; collapsed so practice screens stay light. #}{% import 'macros.html' as m with context %}
-{% set rel = area_tools(rel_area) %}{% set rc = area_comps(rel_area) %}
-{% if rel %}<details class="card related-tools">
-  <summary><span class="rt-head">{{ m.icon('toolbox') }}<b>{{ t('td.related') }}</b><span class="help" style="margin:0">{{ t('td.related.d', n=rel | length) }}</span></span>
-    <span class="rt-dots" aria-hidden="true">{% for tl in rel[:10] %}<i class="tst-{{ tl.status }}" title="{{ tl.name }}"></i>{% endfor %}</span></summary>
-  <div class="tool-grid compact" style="margin-top:.8rem">{% for tl in rel %}{% include '_tool_card.html' %}{% endfor %}</div>
-  {% if rc %}<div class="row wrap" style="margin-top:.8rem;gap:.4rem"><span class="help" style="margin:0">{{ t('td.compare') }}:</span>{% for c in rc %}<a class="chip" href="/tools/compare/{{ c.id }}">{{ L(c.title) }}</a>{% endfor %}</div>{% endif %}
-  <p class="help" style="margin:.7rem 0 0"><a href="/tools?area={{ rel_area }}">{{ t('td.all_in_center') }} →</a></p>
-</details>{% endif %}
+{# Area tool discovery, placed under each technical menu's title. `rel_area` = area key; data = tools.for_area() (same catalog as the Tool Center).
+   Featured cards are always visible; the rest expand in place, so the hands-on section right below stays one jump away. #}{% import 'macros.html' as m with context %}
+{% set rel = area_tools(rel_area) if rel_area else [] %}{% set rc = area_comps(rel_area) if rel_area else [] %}
+{% if rel %}{% set feat, more = rel[:4], rel[4:] %}
+<section class="card related-tools" aria-labelledby="rt-title">
+  <div class="rt-head">
+    <span class="rt-ico">{{ m.icon(area_icon.get(rel_area, 'toolbox')) }}</span>
+    <div class="grow"><h2 id="rt-title">{{ t('td.discover') }}</h2>
+      <span class="help" style="margin:0">{{ t('td.discover.d', n=rel | length, i=rel | selectattr('installed') | list | length) }}</span></div>
+    <a class="btn sm ghost" href="/tools?area={{ rel_area }}">{{ m.icon('toolbox','sm') }} {{ t('nav.tools') }}</a>
+    <a class="btn sm" href="#work">{{ m.icon('play','sm') }} {{ t('td.jump') }}</a>
+  </div>
+  <div class="tool-grid rt-featured">{% for tl in feat %}{% include '_tool_card.html' %}{% endfor %}</div>
+  {% if more %}<details class="rt-more">
+    <summary><span class="rt-dots" aria-hidden="true">{% for tl in more[:12] %}<i class="tst-{{ tl.status }}"></i>{% endfor %}</span>
+      <span data-closed>{{ t('td.show_all', n=more | length) }}</span><span data-open>{{ t('td.show_less') }}</span></summary>
+    <div class="tool-grid compact">{% for tl in more %}{% include '_tool_card.html' %}{% endfor %}</div>
+  </details>{% endif %}
+  {% if rc %}<div class="rt-comps"><span class="help" style="margin:0">{{ m.icon('layers','sm') }} {{ t('td.compare') }}</span>{% for c in rc %}<a class="chip" href="/tools/compare/{{ c.id }}">{{ L(c.title) }}</a>{% endfor %}</div>{% endif %}
+</section>
+<span id="work" class="rt-anchor"></span>
+{% endif %}

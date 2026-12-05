@@ -2,6 +2,7 @@
 {% block title %}{{ t('nav.web') }}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('globe','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.web') }}</h1><p>{{ t('web.desc') }}</p></div></div>
+{% include '_related_tools.html' %}
 {{ m.demo_banner() }}
 <div class="grid g3" style="align-items:start;margin-bottom:1rem">
   {{ m.toolform('webcheck', specs.webcheck, inst.webcheck, targets, target) }}

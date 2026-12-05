@@ -2,6 +2,7 @@
 {% block title %}{{ t('nav.' ~ area) }}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="grow"><div class="crumb">{{ m.icon(icon,'sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.' ~ area) }}</h1><p>{{ t('a.' ~ area ~ '.desc') }}</p></div></div>
+{% include '_related_tools.html' %}
 {{ m.demo_banner() }}
 <div class="split">
   <div>
