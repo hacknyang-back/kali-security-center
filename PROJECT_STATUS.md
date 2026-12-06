@@ -20,7 +20,7 @@ Version: see `VERSION` · Updated: 2026-12-05
 - 프로젝트·범위(IP/CIDR/호스트/URL, 제외, 공인 IP 확인, 호스트 IP 고정), 감사 로그
 - Network Discovery(Nmap 허용 옵션 목록, 실시간 명령어 미리보기=실행 argv, 옵션 설명, 실시간 출력, 스캔 비교)
 - Assets(목록·검색·정렬·상세), Dashboard(실데이터 집계, 스캐너 관점 토폴로지, 포트→학습 카드)
-- Tool Center(52개 도구 A/B/C 등급, dpkg 버전 감지, 설치 명령 복사, 다시 감지)
+- Tool Center(88개 도구, 활용 방식 4종, 설치 여부·버전 감지, 설치 명령 복사, 다시 감지)
 - Learning Center(카드 검색, 퀴즈, 프로젝트 내 발견 위치 연동)
 - Findings 엔진: 7단계 상태, 도구 간 병합(dedup_key), 재진단 시 자동 재검증/재발 감지, 이벤트 이력
 - Web Security(/web): HTTP 헤더·쿠키(curl), TLS(sslscan), 기술 식별(WhatWeb), 리다이렉트 미추적, 호스트→검증 IP 고정

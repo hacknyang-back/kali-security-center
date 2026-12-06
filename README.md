@@ -1,36 +1,127 @@
-# Kali Security Center (KSC)
+<div align="center">
+  <img src="ksc/static/img/logo.svg" width="80" height="80" alt="HackNyang KSC 로고">
+  <h1>HackNyang KSC</h1>
+  <p><strong>Kali Security Center</strong></p>
+  <p>Kali Linux에서 보안 점검을 수행하고, 결과의 의미와 조치 방법까지 익히는 웹 콘솔</p>
+  <p><code>v1.3.0</code> · Kali Linux · 한국어 / English · Dark / Light</p>
+  <p><a href="#빠른-시작">빠른 시작</a> · <a href="#주요-화면">주요 화면</a> · <a href="#88개-도구-카탈로그">도구 카탈로그</a> · <a href="#문서">문서</a></p>
+</div>
 
-**Security Assessment & Education Platform** — Product Design: HackNyang
+![KSC 다크 테마 대시보드의 시스템 모니터](docs/images/dashboard.webp)
 
-A Web GUI for Kali Linux that runs real security tools against *authorized* targets, shows the exact command it runs,
-parses the results into assets, services and findings, and explains every step so the tool itself becomes a textbook.
+*실제 KSC 화면. 캡처 환경의 호스트명과 IP 주소를 가렸습니다.*
 
-> Independent project. Not an official Kali Linux or OffSec product.
+KSC는 허가된 대상의 자산과 서비스를 파악하고, 발견 사항(Finding)을 조치·재검증·보고로 이어주는 로컬 웹 애플리케이션입니다. 점검 화면에서 도구가 실행할 명령과 옵션의 의미를 확인할 수 있고, 발견한 포트나 취약점에서 관련 학습 카드로 이동할 수 있습니다. 처음이라면 Easy Center에서 단계별로 진행하거나, 프로젝트 없이 교육 모드에서 화면과 샘플을 둘러볼 수 있습니다.
 
-## Install & run
+## 주요 화면
+
+### Dashboard · 시스템과 프로젝트 현황
+
+상단의 시스템 모니터에서 KSC를 실행하는 Kali 호스트의 CPU, 메모리, 디스크, 네트워크 현황을 확인합니다. 프로젝트를 선택하면 진단 영역에 저장된 자산, 열린 서비스, 위험도별 발견 사항과 토폴로지가 표시됩니다. 도구 설치 현황과 실행 중인 작업도 대시보드에서 확인할 수 있습니다.
+
+### Security Assessment · 진단에서 재검증까지
+
+프로젝트에서 점검 범위(Scope)를 관리합니다. 네트워크 탐색은 Nmap 결과를 자산과 서비스로 정리하고, 웹 보안 화면은 HTTP 헤더·쿠키, TLS, 웹 기술 식별 결과를 보여줍니다. 취약점 화면에서는 지원 도구의 출력을 발견 사항으로 정규화하고, 조치 보드에서 근거와 상태 변경 이력을 추적합니다. 재검증 결과는 기존 기록과 연결되며, 보고서는 HTML, Markdown, JSON, CSV로 내보낼 수 있습니다.
+
+![교육 모드의 웹 보안 점검 화면과 분야별 관련 도구](docs/images/security-assessment.webp)
+
+*프로젝트 없이 연 웹 보안 화면입니다. 교육 모드에서 표시되는 명령은 문서용 예시이며 실행 버튼은 비활성화됩니다.*
+
+패킷과 파일 메타데이터를 분석하거나, OpenVAS XML, Suricata 이벤트, PingCastle XML, Trivy·Checkov JSON 등 지원 형식의 결과를 가져올 수 있습니다. 파일을 업로드하면 증거 보관소에서 SHA-256을 기록하고 이후에 무결성을 확인할 수 있습니다.
+
+### Tool Discovery · 목적에 맞는 도구 탐색
+
+Tool Center에서 이름과 용도로 검색하고 분야, 활용 방식, 설치 상태, 실행 환경으로 좁혀 볼 수 있습니다. 10쌍의 도구를 목적, 환경, 입력 데이터, 출력, 활용 방식, 학습 포인트로 비교할 수 있습니다. 11개 기술 메뉴에서는 해당 분야의 대표 도구를 화면 상단에 배치합니다.
+
+![88개 도구의 활용 방식과 필터가 표시된 도구센터](docs/images/tool-discovery.webp)
+
+### Easy Center · 단계별 실습
+
+11개 시나리오, 48단계로 구성된 실습입니다. 각 단계는 해야 할 일과 핵심 결과를 먼저 보여주고, 명령어와 옵션 설명, 시각화, 원본 기록은 필요할 때 펼쳐 볼 수 있습니다. 프로젝트별로 진행을 저장하며, 지원 시나리오에서는 앞 단계에서 찾은 자산이나 서비스를 다음 단계에 사용할 수 있습니다.
+
+![분야별 가이드 실습을 고르는 Easy Center](docs/images/easy-center.webp)
+
+### Learning · 결과에서 개념으로
+
+Learning Center는 포트, 취약점, 보안 개념, 도구별 학습 카드를 제공합니다. 퀴즈와 단계별 시각화로 개념을 확인하고, 프로젝트에서 관련 항목이 발견된 위치를 찾아볼 수 있습니다. Knowledge Base에서는 CVE, CWE, CVSS, OWASP 등 결과 해석에 필요한 기준을 찾아볼 수 있습니다.
+
+![TLS 핸드셰이크 단계별 시각화를 보여주는 학습 카드](docs/images/learning.webp)
+
+> 프로젝트가 없는 교육 모드의 **SAMPLE** 카드는 내장 예시입니다. 예시는 프로젝트 DB, 대시보드 집계, 보고서에 저장되지 않습니다.
+
+## 88개 도구 카탈로그
+
+카탈로그의 **활용 방식**은 KSC가 도구와 어떤 방식으로 연동하는지를 나타냅니다. **설치 상태**는 KSC 호스트에서 감지한 바이너리 또는 파일 상태이며, 실행 환경이 필요한 항목은 해당 조건을 별도로 표시합니다.
+
+| 활용 방식 | 수량 | KSC에서 할 수 있는 일 |
+| --- | ---: | --- |
+| 직접 실습 (Run) | 13 | Nmap, curl, sslscan 등 등록된 연동을 화면에서 사용합니다. 도구 설치, 기능별 권한, 프로젝트 범위 등 화면의 실행 조건이 적용됩니다. |
+| 결과 가져오기 (Import) | 8 | 지원하는 결과 파일을 업로드하고 형식별로 파싱·분석합니다. |
+| 외부 프로그램 (External) | 44 | 도구의 용도, 요구 환경, 설치 정보 또는 공식 문서를 확인합니다. 실행은 외부 환경에서 이루어집니다. |
+| 학습 (Learn) | 23 | 도구의 역할, 활용 사례, 관련 학습 자료를 확인합니다. |
+
+## 빠른 시작
+
+Kali Linux의 일반 사용자 계정에서 실행합니다. `git`, Python 3 및 `venv`가 필요합니다. 설치 스크립트는 프로젝트의 `.venv`에 Python 의존성을 설치합니다. 개별 보안 도구의 설치와 환경 조건은 [선택 도구 안내](docs/USER_ACTIONS.md)에서 확인할 수 있습니다.
+
+### 1. 복제하고 8001 포트로 시작
+
 ```bash
-./install.sh          # project virtualenv only (no sudo, no system pip)
-./run.sh              # http://127.0.0.1:8000 — first run prints the admin password once
-./run.sh --restart    # / --stop / --reset-password
-KSC_BIND=0.0.0.0 ./run.sh   # LAN exposure, explicit opt-in (isolated lab networks only)
+git clone https://github.com/hacknyang-back/kali-security-center.git
+cd kali-security-center
+./install.sh
+KSC_PORT=8001 ./run.sh
 ```
-Data and raw tool output: `~/.local/share/ksc` (override with `KSC_DATA`). Optional tools: see `docs/USER_ACTIONS.md`.
 
-## First use
-1. Log in with the printed password, set a new one.
-2. Projects & Scope → create a project → register only IPs/ranges/hosts you own or have written permission for.
-3. Network Discovery → pick a target from the scope → review the command → Run.
-4. Click any port to open its learning card. New to a topic? Start in **Easy Center** (guided labs).
-5. **Tool Center** is a catalog of 88 tools: search, filter by area / install status / environment / how KSC uses it, compare similar tools.
+브라우저에서 **http://127.0.0.1:8001** 을 엽니다. 시작 포트가 사용 중이면 KSC가 다음 빈 포트를 선택하므로 터미널에 출력된 주소로 접속하세요. `KSC_PORT`를 생략하면 탐색을 8000부터 시작합니다.
 
-## Safety model
-Default-deny scope checked on the server and again right before execution · argv-only execution (no shell) ·
-allow-listed options · non-root web process · timeouts, cancellation, output caps · tools shown by how KSC uses them — hands-on in KSC, import & analyse results, external program, learning material
-(internal grades A/B/C; C tools never run). Install status is measured on the host and never implies KSC can run a tool.
+### 2. 최초 로그인
 
-## Extending
-One tool = one object in `ksc/content/tools.json`; one comparison = one object in `ksc/content/compare.json`;
-one guided lab = one object in `ksc/content/easy.json`. See ARCHITECTURE.md; `tests/test_discovery.py` validates references.
+새 데이터 디렉터리에서 처음 실행하면 터미널에 사용자 이름 `admin`과 무작위 초기 관리자 비밀번호가 한 번 표시됩니다. 이 비밀번호로 로그인하고, 이어지는 화면에서 새 비밀번호로 변경합니다.
 
-## Development
-`.venv/bin/python -m pytest -q` · `scripts/ui_check.py` (Playwright + system Chromium) · docs: CLAUDE.md, ARCHITECTURE.md, PROJECT_STATUS.md, VERIFICATION.md
+### 3. 관리자 비밀번호를 잊었을 때
+
+저장소 디렉터리에서 다음 명령을 실행합니다. 실행할 때 `KSC_DATA`를 지정했다면 재설정할 때도 같은 값을 사용하세요.
+
+```bash
+./run.sh --reset-password
+```
+
+기존 관리자 세션이 만료되고 터미널에 새 일회용 비밀번호가 출력됩니다. `admin`으로 다시 로그인해 비밀번호를 변경하세요. 프로젝트 데이터와 원본 도구 출력은 기본적으로 `~/.local/share/ksc`에 저장됩니다.
+
+프로젝트 생성 전에는 **Easy Center**나 **Learning Center**에서 화면을 둘러볼 수 있습니다. 실제 점검을 시작하려면 **프로젝트·범위**에서 프로젝트를 만들고 본인이 소유하거나 명시적으로 점검을 허가받은 대상만 등록하세요.
+
+## 아키텍처와 보안 설계
+
+```text
+브라우저 (Jinja2 UI)
+  └─ FastAPI · 인증 / CSRF
+       ├─ 범위 검증 → 명령 미리보기 → 실행 직전 재검증 → 작업 엔진
+       └─ 지원 파일 업로드 → 해시 기록 → 증거 보관
+                                    │
+                            형식별 파서 · 정규화
+                                    │
+              SQLite → 자산 · 서비스 · 발견 사항 · 보고서
+```
+
+- **실행 경계** 기본 바인딩은 `127.0.0.1`이며 KSC 웹 프로세스는 일반 사용자 권한으로 실행됩니다. 대상은 기본 거부 방식으로 검사하며, 허용 목록에서 구성한 인자 배열(argv)을 셸 없이 전달합니다.
+- **작업 제어** 타임아웃, 취소, 동시 실행 제한, 출력 크기 상한을 적용하고 작업 이력과 원본 출력을 남깁니다.
+- **인증과 증거** 관리자 비밀번호의 scrypt 해시, 세션 쿠키, CSRF 검증, 로그인 요청 제한을 적용합니다. 업로드 파일은 읽기 전용으로 보관하고 SHA-256으로 무결성을 다시 확인할 수 있습니다.
+
+## 버전과 검증 범위
+
+**v1.3.0**은 Tool Discovery와 분야별 관련 도구 패널을 포함합니다. 릴리스 검증 기록에는 자동 테스트 **127개 통과**, 한국어·영어 및 다크·라이트 조합의 **52개 화면** 브라우저 점검, **390px·768px** 가로 넘침 검사가 포함됩니다. 일부 가져오기 경로는 테스트 픽스처로 검증했으며, 실제 장비·서비스 출력에 대한 확인 범위와 Easy Center 미실행 단계는 [검증 기록](VERIFICATION.md)에 기재되어 있습니다.
+
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [아키텍처](ARCHITECTURE.md) | 모듈, 실행 흐름, 카탈로그와 시나리오 구조 |
+| [프로젝트 상태](PROJECT_STATUS.md) · [변경 이력](CHANGELOG.md) | 버전별 구현 현황과 남은 과제 |
+| [검증 기록](VERIFICATION.md) · [콘텐츠 검증](docs/CONTENT_VERIFICATION.md) | 자동 테스트, 브라우저 점검, 도구 출력 및 교육 자료 검증 |
+| [선택 도구 안내](docs/USER_ACTIONS.md) · [문제 해결](TROUBLESHOOTING.md) | 실습 환경 준비, 선택 의존성, 설치·로그인 문제 |
+| [요구사항](docs/REQUIREMENTS.md) | 제품 요구와 개발 목표 |
+
+<div align="center">
+  <sub>Product design by HackNyang · Kali Linux 및 OffSec과 독립적으로 개발된 프로젝트</sub>
+</div>
