@@ -1,57 +1,168 @@
 <div align="center">
-  <img src="ksc/static/img/logo.svg" width="80" height="80" alt="HackNyang KSC 로고">
-  <h1>HackNyang KSC</h1>
-  <p><strong>Kali Security Center</strong></p>
-  <p>Kali Linux에서 보안 점검을 수행하고, 결과의 의미와 조치 방법까지 익히는 웹 콘솔</p>
-  <p><code>v1.3.0</code> · Kali Linux · 한국어 / English · Dark / Light</p>
-  <p><a href="#빠른-시작">빠른 시작</a> · <a href="#주요-화면">주요 화면</a> · <a href="#88개-도구-카탈로그">도구 카탈로그</a> · <a href="#문서">문서</a></p>
+
+<img src="docs/screenshots/banner.webp" alt="HackNyang KSC — Kali Security Center" width="100%">
+
+# HackNyang KSC
+
+**Kali Security Center** · Kali Linux 보안 진단 및 실습 교육 플랫폼<br>
+<sub>Run real security tools on authorized targets, and learn what they do.</sub>
+
+![Kali Linux](https://img.shields.io/badge/Kali_Linux-557C94?logo=kalilinux&logoColor=white)
+![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white)
+![Web UI](https://img.shields.io/badge/UI-Web-2ea44f)
+![Port 8001](https://img.shields.io/badge/Port-8001-blue)
+![Language](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-English-8957e5)
+![Education](https://img.shields.io/badge/%EC%8B%A4%EC%8A%B5%C2%B7%EA%B5%90%EC%9C%A1-HackNyang-f59e0b)
+![Version](https://img.shields.io/badge/version-1.3.0-555)
+
+[빠른 시작](#빠른-시작) · [핵심 기능](#핵심-기능) · [화면 둘러보기](#화면-둘러보기) · [실습 흐름](#실습-흐름) · [주의사항](#주의사항) · [문서](#문서)
+
 </div>
 
-![KSC 다크 테마 대시보드의 시스템 모니터](docs/images/dashboard.webp)
+---
 
-*실제 KSC 화면. 캡처 환경의 호스트명과 IP 주소를 가렸습니다.*
+KSC는 **허가된 대상**을 점검하고, 결과의 의미와 조치 방법까지 익히는 로컬 웹 콘솔입니다. 실행 전에 실제 명령어와 옵션 설명을 보여 주고, 발견 사항을 조치·재검증·보고서로 이어 줍니다. KSC 자체가 하나의 살아 있는 정보보안 교재를 목표로 합니다.
 
-KSC는 허가된 대상의 자산과 서비스를 파악하고, 발견 사항(Finding)을 조치·재검증·보고로 이어주는 로컬 웹 애플리케이션입니다. 점검 화면에서 도구가 실행할 명령과 옵션의 의미를 확인할 수 있고, 발견한 포트나 취약점에서 관련 학습 카드로 이동할 수 있습니다. 처음이라면 Easy Center에서 단계별로 진행하거나, 프로젝트 없이 교육 모드에서 화면과 샘플을 둘러볼 수 있습니다.
+<a href="docs/screenshots/kali-dashboard.webp"><img src="docs/screenshots/kali-dashboard.webp" alt="Kali Linux에서 실행한 KSC 대시보드" width="100%"></a>
 
-## 주요 화면
+<sub>Kali Linux에서 실행한 대시보드. 호스트명과 IP 주소는 가렸습니다.</sub>
 
-### Dashboard · 시스템과 프로젝트 현황
+## 핵심 기능
 
-상단의 시스템 모니터에서 KSC를 실행하는 Kali 호스트의 CPU, 메모리, 디스크, 네트워크 현황을 확인합니다. 프로젝트를 선택하면 진단 영역에 저장된 자산, 열린 서비스, 위험도별 발견 사항과 토폴로지가 표시됩니다. 도구 설치 현황과 실행 중인 작업도 대시보드에서 확인할 수 있습니다.
+| | 기능 | 할 수 있는 일 |
+| --- | --- | --- |
+| 🧭 | **Easy Center** | 11개 시나리오, 48단계의 안내형 실습. 진행 상황은 프로젝트별로 저장됩니다. |
+| 🛡️ | **진단 → 조치 → 보고** | 범위 검증, 명령어 미리보기, 발견 사항 정리, 재검증, HTML·Markdown·JSON·CSV 보고서 |
+| 📚 | **Learning Center** | 학습 카드 80종, 퀴즈, 단계별 그림, CVE·CWE·CVSS·OWASP 지식 DB |
+| 🧰 | **Tool Discovery** | 도구 88개 검색·필터, 10쌍 비교, 설치 상태 감지 |
 
-### Security Assessment · 진단에서 재검증까지
+## 화면 둘러보기
 
-프로젝트에서 점검 범위(Scope)를 관리합니다. 네트워크 탐색은 Nmap 결과를 자산과 서비스로 정리하고, 웹 보안 화면은 HTTP 헤더·쿠키, TLS, 웹 기술 식별 결과를 보여줍니다. 취약점 화면에서는 지원 도구의 출력을 발견 사항으로 정규화하고, 조치 보드에서 근거와 상태 변경 이력을 추적합니다. 재검증 결과는 기존 기록과 연결되며, 보고서는 HTML, Markdown, JSON, CSV로 내보낼 수 있습니다.
+> **촬영 환경** · 파일 이름이 `kali-`로 시작하는 화면은 Kali Linux에서 촬영했습니다. 나머지는 임시 데이터를 사용한 Ubuntu 테스트 환경에서 로컬 연습 서버와 저장소의 테스트용 샘플 파일로 촬영했으므로, 도구 버전·설치 표시는 Kali와 다를 수 있습니다. 이미지를 누르면 크게 볼 수 있습니다.
 
-![교육 모드의 웹 보안 점검 화면과 분야별 관련 도구](docs/images/security-assessment.webp)
+### 시작하기
 
-*프로젝트 없이 연 웹 보안 화면입니다. 교육 모드에서 표시되는 명령은 문서용 예시이며 실행 버튼은 비활성화됩니다.*
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/login.webp"><img src="docs/screenshots/login.webp" alt="로그인" width="100%"></a><br><b>로그인</b><br><sub>최초 비밀번호는 터미널에 한 번만 표시됩니다.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/project-scope.webp"><img src="docs/screenshots/project-scope.webp" alt="프로젝트와 점검 범위" width="100%"></a><br><b>프로젝트와 점검 범위</b><br><sub>등록한 범위 밖의 대상은 실행되지 않습니다.</sub></td>
+</tr>
+</table>
 
-패킷과 파일 메타데이터를 분석하거나, OpenVAS XML, Suricata 이벤트, PingCastle XML, Trivy·Checkov JSON 등 지원 형식의 결과를 가져올 수 있습니다. 파일을 업로드하면 증거 보관소에서 SHA-256을 기록하고 이후에 무결성을 확인할 수 있습니다.
+### Easy Center · 안내를 따라 하는 실습
 
-### Tool Discovery · 목적에 맞는 도구 탐색
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/kali-easy-center.webp"><img src="docs/screenshots/kali-easy-center.webp" alt="시나리오 선택" width="100%"></a><br><b>시나리오 선택</b><br><sub>분야를 고르면 단계별로 안내합니다.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/easy-network.webp"><img src="docs/screenshots/easy-network.webp" alt="네트워크 탐험" width="100%"></a><br><b>네트워크 탐험</b><br><sub>실습망 선택부터 시작합니다.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/easy-crypto.webp"><img src="docs/screenshots/easy-crypto.webp" alt="해시와 Salt" width="100%"></a><br><b>해시와 Salt</b><br><sub>직접 입력하고 계산해 봅니다.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/easy-container.webp"><img src="docs/screenshots/easy-container.webp" alt="컨테이너 격리" width="100%"></a><br><b>컨테이너 격리</b><br><sub>그림으로 위험한 설정을 이해합니다.</sub></td>
+</tr>
+</table>
 
-Tool Center에서 이름과 용도로 검색하고 분야, 활용 방식, 설치 상태, 실행 환경으로 좁혀 볼 수 있습니다. 10쌍의 도구를 목적, 환경, 입력 데이터, 출력, 활용 방식, 학습 포인트로 비교할 수 있습니다. 11개 기술 메뉴에서는 해당 분야의 대표 도구를 화면 상단에 배치합니다.
+### 도구 실행과 결과 분석
 
-![88개 도구의 활용 방식과 필터가 표시된 도구센터](docs/images/tool-discovery.webp)
+<table>
+<tr>
+<td width="38%" valign="top"><a href="docs/screenshots/web-preview.webp"><img src="docs/screenshots/web-preview.webp" alt="실행 전 명령어와 옵션 설명" width="100%"></a><br><b>① 실행 전 확인</b><br><sub>실제로 실행할 명령어와 옵션의 뜻</sub></td>
+<td width="62%" valign="top"><a href="docs/screenshots/job-result.webp"><img src="docs/screenshots/job-result.webp" alt="작업 실행 결과" width="100%"></a><br><b>② 실행 기록</b><br><sub>명령어, 인자 배열, 원본 출력</sub><br><br><a href="docs/screenshots/web-results.webp"><img src="docs/screenshots/web-results.webp" alt="응답 헤더와 쿠키 속성 분석" width="100%"></a><br><b>③ 결과 해석</b><br><sub>없는 보안 헤더와 쿠키 속성</sub></td>
+</tr>
+</table>
 
-### Easy Center · 단계별 실습
+### 발견 사항 → 조치 → 재검증 → 보고
 
-11개 시나리오, 48단계로 구성된 실습입니다. 각 단계는 해야 할 일과 핵심 결과를 먼저 보여주고, 명령어와 옵션 설명, 시각화, 원본 기록은 필요할 때 펼쳐 볼 수 있습니다. 프로젝트별로 진행을 저장하며, 지원 시나리오에서는 앞 단계에서 찾은 자산이나 서비스를 다음 단계에 사용할 수 있습니다.
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/findings.webp"><img src="docs/screenshots/findings.webp" alt="발견 사항 목록" width="100%"></a><br><b>발견 사항 목록</b><br><sub>위험도·상태·탐지 도구별 필터</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/finding-detail.webp"><img src="docs/screenshots/finding-detail.webp" alt="근거와 해설" width="100%"></a><br><b>근거와 해설</b><br><sub>확인된 사실과 분석을 구분합니다.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/remediation.webp"><img src="docs/screenshots/remediation.webp" alt="조치 보드" width="100%"></a><br><b>조치 보드</b><br><sub>조치가 필요한 항목을 한눈에</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/reverified.webp"><img src="docs/screenshots/reverified.webp" alt="재검증 완료" width="100%"></a><br><b>재검증 완료</b><br><sub>같은 도구로 다시 점검해 해결을 확인</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/reports.webp"><img src="docs/screenshots/reports.webp" alt="보고서 내보내기" width="100%"></a><br><b>보고서 내보내기</b><br><sub>HTML·Markdown·JSON·CSV</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/report-html.webp"><img src="docs/screenshots/report-html.webp" alt="HTML 보고서" width="100%"></a><br><b>HTML 보고서</b><br><sub>브라우저 인쇄로 PDF 저장</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/dashboard-project.webp"><img src="docs/screenshots/dashboard-project.webp" alt="프로젝트 현황" width="100%"></a><br><b>프로젝트 현황</b><br><sub>위험도 분포와 스캐너 관점 토폴로지</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/kali-security-assessment.webp"><img src="docs/screenshots/kali-security-assessment.webp" alt="교육 모드" width="100%"></a><br><b>교육 모드</b><br><sub>프로젝트가 없어도 화면과 설명을 둘러봅니다.</sub></td>
+</tr>
+</table>
 
-![분야별 가이드 실습을 고르는 Easy Center](docs/images/easy-center.webp)
+### 분야별 결과 가져오기
 
-### Learning · 결과에서 개념으로
+외부에서 만든 결과 파일을 올리면 형식에 맞게 분석합니다. 아래는 저장소의 테스트용 샘플 파일을 가져온 화면입니다.
 
-Learning Center는 포트, 취약점, 보안 개념, 도구별 학습 카드를 제공합니다. 퀴즈와 단계별 시각화로 개념을 확인하고, 프로젝트에서 관련 항목이 발견된 위치를 찾아볼 수 있습니다. Knowledge Base에서는 CVE, CWE, CVSS, OWASP 등 결과 해석에 필요한 기준을 찾아볼 수 있습니다.
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/import-openvas.webp"><img src="docs/screenshots/import-openvas.webp" alt="취약점 · OpenVAS" width="100%"></a><br><b>취약점 · OpenVAS</b><br><sub>XML 보고서</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/import-pingcastle.webp"><img src="docs/screenshots/import-pingcastle.webp" alt="Active Directory · PingCastle" width="100%"></a><br><b>Active Directory · PingCastle</b><br><sub>위험 점수</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/import-suricata.webp"><img src="docs/screenshots/import-suricata.webp" alt="위협 탐지 · Suricata" width="100%"></a><br><b>위협 탐지 · Suricata</b><br><sub>eve.json 경보</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/import-trivy.webp"><img src="docs/screenshots/import-trivy.webp" alt="컨테이너 · Trivy" width="100%"></a><br><b>컨테이너 · Trivy</b><br><sub>이미지 점검 결과</sub></td>
+</tr>
+</table>
 
-![TLS 핸드셰이크 단계별 시각화를 보여주는 학습 카드](docs/images/learning.webp)
+<details>
+<summary><b>더 보기</b> · Checkov, Lynis, 무선, 패킷 샘플</summary>
+<br>
 
-> 프로젝트가 없는 교육 모드의 **SAMPLE** 카드는 내장 예시입니다. 예시는 프로젝트 DB, 대시보드 집계, 보고서에 저장되지 않습니다.
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/import-checkov.webp"><img src="docs/screenshots/import-checkov.webp" alt="IaC · Checkov" width="100%"></a><br><b>IaC · Checkov</b><br><sub>JSON 결과</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/import-lynis.webp"><img src="docs/screenshots/import-lynis.webp" alt="시스템 보안 · Lynis" width="100%"></a><br><b>시스템 보안 · Lynis</b><br><sub>하드닝 지수</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/import-airodump.webp"><img src="docs/screenshots/import-airodump.webp" alt="무선 · airodump-ng" width="100%"></a><br><b>무선 · airodump-ng</b><br><sub>CSV의 암호화 방식</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/edu-sample.webp"><img src="docs/screenshots/edu-sample.webp" alt="패킷 분석 교육 샘플" width="100%"></a><br><b>패킷 분석 교육 샘플</b><br><sub>SAMPLE 표시가 있는 내장 예시</sub></td>
+</tr>
+</table>
+
+</details>
+
+### 학습과 지식
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/learn-center.webp"><img src="docs/screenshots/learn-center.webp" alt="교육센터" width="100%"></a><br><b>교육센터</b><br><sub>개념·포트·도구·취약점 카드</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/kali-learning.webp"><img src="docs/screenshots/kali-learning.webp" alt="TLS 핸드셰이크" width="100%"></a><br><b>TLS 핸드셰이크</b><br><sub>단계별 시각화</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/learn-dns.webp"><img src="docs/screenshots/learn-dns.webp" alt="DNS 이름 해석" width="100%"></a><br><b>DNS 이름 해석</b><br><sub>재생·이전·다음으로 따라가기</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/learn-port.webp"><img src="docs/screenshots/learn-port.webp" alt="포트 카드" width="100%"></a><br><b>포트 카드</b><br><sub>위험, 권장 설정, 결과 해석</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/crypto-hash.webp"><img src="docs/screenshots/crypto-hash.webp" alt="해시 실습" width="100%"></a><br><b>해시 실습</b><br><sub>비밀번호 저장 방식 이해</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/crypto-cert.webp"><img src="docs/screenshots/crypto-cert.webp" alt="인증서 해석" width="100%"></a><br><b>인증서 해석</b><br><sub>openssl 결과와 같은 명령어</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/kb.webp"><img src="docs/screenshots/kb.webp" alt="취약점 지식 DB" width="100%"></a><br><b>취약점 지식 DB</b><br><sub>CWE·OWASP·KISA 분류</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/tool-compare.webp"><img src="docs/screenshots/tool-compare.webp" alt="도구 비교" width="100%"></a><br><b>도구 비교</b><br><sub>목적과 활용 방식의 차이</sub></td>
+</tr>
+</table>
+
+### 한국어 / English · Dark / Light
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/light-ko.webp"><img src="docs/screenshots/light-ko.webp" alt="한국어 · Light" width="100%"></a><br><b>한국어 · Light</b><br><sub>TLS와 인증서</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/en-dark.webp"><img src="docs/screenshots/en-dark.webp" alt="English · Dark" width="100%"></a><br><b>English · Dark</b><br><sub>Easy Center</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/screenshots/light-findings.webp"><img src="docs/screenshots/light-findings.webp" alt="한국어 · Light" width="100%"></a><br><b>한국어 · Light</b><br><sub>조치·재검증</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/en-learn.webp"><img src="docs/screenshots/en-learn.webp" alt="English · Dark" width="100%"></a><br><b>English · Dark</b><br><sub>Port card</sub></td>
+</tr>
+</table>
 
 ## 88개 도구 카탈로그
 
-카탈로그의 **활용 방식**은 KSC가 도구와 어떤 방식으로 연동하는지를 나타냅니다. **설치 상태**는 KSC 호스트에서 감지한 바이너리 또는 파일 상태이며, 실행 환경이 필요한 항목은 해당 조건을 별도로 표시합니다.
+<a href="docs/screenshots/kali-tool-discovery.webp"><img src="docs/screenshots/kali-tool-discovery.webp" alt="도구센터의 활용 방식과 필터" width="100%"></a>
+
+**활용 방식**은 KSC가 도구와 연동하는 방법이며, 모든 도구를 KSC에서 실행하는 것은 아닙니다.
 
 | 활용 방식 | 수량 | KSC에서 할 수 있는 일 |
 | --- | ---: | --- |
@@ -60,11 +171,31 @@ Learning Center는 포트, 취약점, 보안 개념, 도구별 학습 카드를 
 | 외부 프로그램 (External) | 44 | 도구의 용도, 요구 환경, 설치 정보 또는 공식 문서를 확인합니다. 실행은 외부 환경에서 이루어집니다. |
 | 학습 (Learn) | 23 | 도구의 역할, 활용 사례, 관련 학습 자료를 확인합니다. |
 
+## 실습 흐름
+
+```mermaid
+flowchart LR
+    A[프로젝트 만들기] --> B[점검 범위 등록]
+    B --> C[명령어·옵션 확인]
+    C --> D[실행 / 결과 가져오기]
+    D --> E[발견 사항 해석]
+    E --> F[조치]
+    F --> G[재검증]
+    G --> H[보고서]
+    E -.-> L[학습 카드]
+```
+
+1. 처음이라면 **Easy Center**에서 주제를 고릅니다.
+2. **프로젝트·범위**에 본인 소유이거나 허가받은 대상을 등록합니다.
+3. 점검 화면에서 명령어를 읽고 실행합니다.
+4. 발견 사항의 근거와 학습 카드를 확인합니다.
+5. 대상을 고친 뒤 다시 점검해 **재검증 완료**를 확인하고 보고서를 만듭니다.
+
 ## 빠른 시작
 
-Kali Linux의 일반 사용자 계정에서 실행합니다. `git`, Python 3 및 `venv`가 필요합니다. 설치 스크립트는 프로젝트의 `.venv`에 Python 의존성을 설치합니다. 개별 보안 도구의 설치와 환경 조건은 [선택 도구 안내](docs/USER_ACTIONS.md)에서 확인할 수 있습니다.
+**필요한 것:** Kali Linux, 일반 사용자 계정(root 불가), `git`, Python 3(`venv` 포함), 설치 때의 인터넷 연결
 
-### 1. 복제하고 8001 포트로 시작
+### 1. 설치하고 실행
 
 ```bash
 git clone https://github.com/hacknyang-back/kali-security-center.git
@@ -73,23 +204,52 @@ cd kali-security-center
 KSC_PORT=8001 ./run.sh
 ```
 
-브라우저에서 **http://127.0.0.1:8001** 을 엽니다. 시작 포트가 사용 중이면 KSC가 다음 빈 포트를 선택하므로 터미널에 출력된 주소로 접속하세요. `KSC_PORT`를 생략하면 탐색을 8000부터 시작합니다.
+브라우저에서 **http://127.0.0.1:8001** 을 엽니다.
+
+- `install.sh`는 프로젝트 안의 `.venv`에만 설치하며 `sudo`를 쓰지 않습니다.
+- `KSC_PORT`를 빼고 `./run.sh`만 실행하면 **8000**번부터 사용합니다.
+- 포트가 사용 중이면 다음 빈 포트를 고릅니다. 터미널에 출력된 주소로 접속하세요.
+- 개별 보안 도구는 [선택 도구 안내](docs/USER_ACTIONS.md)를 참고해 설치합니다.
 
 ### 2. 최초 로그인
 
-새 데이터 디렉터리에서 처음 실행하면 터미널에 사용자 이름 `admin`과 무작위 초기 관리자 비밀번호가 한 번 표시됩니다. 이 비밀번호로 로그인하고, 이어지는 화면에서 새 비밀번호로 변경합니다.
+1. 처음 실행한 터미널에서 `First run. Login: admin / ...` 줄을 확인합니다. **이 비밀번호는 한 번만 표시됩니다.**
+2. 사용자 `admin`과 그 비밀번호로 로그인합니다.
+3. 안내에 따라 새 비밀번호로 바꿉니다.
 
-### 3. 관리자 비밀번호를 잊었을 때
+### 3. 종료와 재실행
 
-저장소 디렉터리에서 다음 명령을 실행합니다. 실행할 때 `KSC_DATA`를 지정했다면 재설정할 때도 같은 값을 사용하세요.
+| 하고 싶은 일 | 명령 (저장소 폴더에서) |
+| --- | --- |
+| 종료 | 실행 중인 터미널에서 `Ctrl+C`, 또는 다른 터미널에서 `./run.sh --stop` |
+| 다시 실행 | `KSC_PORT=8001 ./run.sh` |
+| 재시작 | `KSC_PORT=8001 ./run.sh --restart` |
+| 비밀번호 재설정 | `./run.sh --reset-password` |
+
+비밀번호를 재설정하면 기존 로그인이 만료되고 새 일회용 비밀번호가 출력됩니다. 프로젝트 데이터는 `~/.local/share/ksc`에 남습니다. 실행할 때 `KSC_DATA`를 지정했다면 같은 값을 지정해 재설정하세요.
+
+### 4. 다른 PC에서 접속하기 (필요할 때만)
+
+**권장: SSH 터널.** KSC를 외부에 열지 않습니다. Kali에 SSH 서버가 켜져 있어야 합니다. 접속하는 PC에서 실행한 뒤 `http://127.0.0.1:8001`을 엽니다.
 
 ```bash
-./run.sh --reset-password
+ssh -L 8001:127.0.0.1:8001 사용자@KALI_IP
 ```
 
-기존 관리자 세션이 만료되고 터미널에 새 일회용 비밀번호가 출력됩니다. `admin`으로 다시 로그인해 비밀번호를 변경하세요. 프로젝트 데이터와 원본 도구 출력은 기본적으로 `~/.local/share/ksc`에 저장됩니다.
+**격리된 실습망에서만:** 모든 인터페이스에 열고 `http://KALI_IP:8001`로 접속합니다. KSC는 HTTPS를 제공하지 않으므로 비밀번호가 평문으로 전송됩니다.
 
-프로젝트 생성 전에는 **Easy Center**나 **Learning Center**에서 화면을 둘러볼 수 있습니다. 실제 점검을 시작하려면 **프로젝트·범위**에서 프로젝트를 만들고 본인이 소유하거나 명시적으로 점검을 허가받은 대상만 등록하세요.
+```bash
+KSC_BIND=0.0.0.0 KSC_PORT=8001 ./run.sh
+```
+
+문제가 생기면 [문제 해결](TROUBLESHOOTING.md)을 확인하세요.
+
+## 주의사항
+
+- **본인이 소유했거나 명시적으로 허가받은 대상만** 점검하세요. 허가 없는 스캔은 법적 책임이 따를 수 있습니다.
+- 범위(Scope)는 기본 거부이지만, 등록한 대상을 점검할 권한이 있는지는 사용자가 확인해야 합니다.
+- 스캐너 결과는 의심 항목을 포함합니다. 근거를 확인한 뒤 판단하세요.
+- 교육 모드의 **SAMPLE** 결과는 내장 예시이며 DB·대시보드·보고서에 저장되지 않습니다.
 
 ## 아키텍처와 보안 설계
 
@@ -108,9 +268,11 @@ KSC_PORT=8001 ./run.sh
 - **작업 제어** 타임아웃, 취소, 동시 실행 제한, 출력 크기 상한을 적용하고 작업 이력과 원본 출력을 남깁니다.
 - **인증과 증거** 관리자 비밀번호의 scrypt 해시, 세션 쿠키, CSRF 검증, 로그인 요청 제한을 적용합니다. 업로드 파일은 읽기 전용으로 보관하고 SHA-256으로 무결성을 다시 확인할 수 있습니다.
 
-## 버전과 검증 범위
+## 검증 범위와 제한
 
-**v1.3.0**은 Tool Discovery와 분야별 관련 도구 패널을 포함합니다. 릴리스 검증 기록에는 자동 테스트 **127개 통과**, 한국어·영어 및 다크·라이트 조합의 **52개 화면** 브라우저 점검, **390px·768px** 가로 넘침 검사가 포함됩니다. 일부 가져오기 경로는 테스트 픽스처로 검증했으며, 실제 장비·서비스 출력에 대한 확인 범위와 Easy Center 미실행 단계는 [검증 기록](VERIFICATION.md)에 기재되어 있습니다.
+- **v1.3.0** 릴리스 검증 기록: 자동 테스트 127개 통과, 한국어·영어 × 다크·라이트 52개 화면 브라우저 점검, 390px·768px 가로 넘침 검사
+- 일부 결과 가져오기는 테스트 픽스처로만 검증했습니다. 실제 장비 출력의 확인 범위와 미실행 단계는 [검증 기록](VERIFICATION.md)에 있습니다.
+- 대상 환경은 Kali Linux입니다. 다른 배포판은 지원 범위가 아니며, 예를 들어 Ubuntu 22.04의 curl 7.81에서는 웹 점검의 HTTP 상태·인증서 검증 값이 표시되지 않습니다.
 
 ## 문서
 

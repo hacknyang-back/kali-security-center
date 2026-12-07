@@ -82,4 +82,6 @@ Version: see `VERSION` · Updated: 2026-12-05
 2. 실제 출력 확인이 남은 가져오기: Suricata eve.json·PingCastle XML·Checkov·airodump-ng·OpenVAS(실 센서·도메인·장비 필요)
 3. Easy Center: HTTPS 실습 노드에서 sslscan 단계, Nuclei 재검증 단계, Trivy 직접 실행 시나리오
 4. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 Easy Center 실습 요약
+5. 버그: curl 7.81(Ubuntu)에서 웹 점검의 상태 코드·IP·인증서 검증 값이 비어 있음 — `webtools.py` 정규식이 curl 8의 `certs` 첫 키를 가정
+6. README 스크린샷 중 nmap 실행·자산 화면은 실제 Kali에서 추가 촬영 필요
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분; 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음
