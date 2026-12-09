@@ -33,7 +33,7 @@
 | 05 | Malware | ClamAV 1.4.7 | `clamscan -r --scan-archive=yes release.tar .` | 0(분할 실행 전부) | 290개 파일, 감염 0 | PASS |
 | 06 | Network | TShark 4.6.10 + strace 7.3 | `tshark -i eth0 -a duration:200` + strace `connect` | 0 | KSC 연결은 전부 127.0.0.1 | PASS |
 | 07 | Behavior | strace 7.3 | `strace -f -e trace=execve,connect,openat` | 0 | 셸 실행 없음, 쓰기는 데이터 디렉터리만 | PASS |
-| 08 | Integrity | sha256sum (coreutils 9.12) | `scripts/make_checksums.sh` 후 `sha256sum -c SHA256SUMS` | 0 | 284개 파일 불일치 0 | PASS |
+| 08 | Integrity | sha256sum (coreutils 9.12) | `scripts/make_checksums.sh` 후 `sha256sum -c SHA256SUMS` | 0 | 284개 파일(검사 시점) · 커밋 시 287개, 불일치 0 | PASS |
 | 09 | Input | pytest 9.2.0 | `pytest tests/test_security.py tests/test_audit.py ...` | 0 | 수정 전 4건 실패 재현 → 수정 후 통과 | PASS |
 | 10 | Access | pytest 9.2.0, curl 8.23.0 | 등록 경로 전수 자동 열거 테스트 + curl 헤더 재확인 | 0 | 비로그인 접근·CSRF·교차 출처 전부 거부 | PASS |
 
@@ -85,7 +85,7 @@ LAN 전송 암호화 ACCEPTED RISK, 원격 실습 VM 대상 진단 NOT TESTED. �
 ### 수용 위험
 
 - SEC-05 CSP `style-src 'unsafe-inline'`(템플릿 인라인 style 다수). 스크립트는 `'self'`만 허용.
-- 로그인 시도 제한 없음(scrypt n=2^14, 무작위 초기 비밀번호, 최소 10자, 기본 127.0.0.1).
+- 로그인 시도 제한의 잔여 위험: IP당 1분 5회 실패 제한은 있으나 메모리 기반(재시작 시 초기화), 계정 잠금·알림 없음, 프록시 뒤에서는 IP 공유(scrypt n=2^14, 무작위 초기 비밀번호, 최소 10자, 기본 127.0.0.1을 고려해 수용).
 - LAN 공개 시 HTTP 평문(TLS 리버스 프록시 권장, 시작 시 경고).
 - AUD-13 조작 요청에 FastAPI 기본 422 JSON(내부 정보 없음).
 
@@ -137,3 +137,10 @@ DAST 첫 시도 중 ZAP(기본 힙)과 액티브 스캔이 메모리를 소진�
 - 중단된 DAST만 다시 수행(`-Xmx384m`, 단일 스레드, 메모리 감시 스크립트가 가용 150 MB 미만이면 ZAP·clamscan·Chromium 중단)
 - 작업 트리의 SEC-01/02 수정과 `tests/test_security.py`는 손실 없이 보존됨
 - 사용자 인스턴스(8000번 포트)와 그 데이터는 건드리지 않음
+
+## 8. STEP 06 공개 전 정정(2026-12-10)
+
+- **기록 오류 정정**: 1.4.2 기록은 "로그인 시도 제한 없음"이라고 적었으나, 코드(`ksc/auth.py` `rate_limited`)는 1.4.2 이전부터 IP당 1분 5회 실패 후 1분간 로그인(올바른 비밀번호 포함)을 거부합니다. STEP 04 기능 감사(FUNC-002)도 PASS로 기록했습니다.
+  회귀 테스트 `test_login_attempts_are_limited_per_ip` 추가(통과). 상태는 잔여 위험(메모리 기반·IP 단위·계정 잠금 없음) 때문에 ACCEPTED RISK 유지, 설명만 정정. 제품 코드는 바꾸지 않아 검증 빌드 지문은 그대로입니다.
+- 공개 보고서 제한 사항에 메모리로 실행하지 못한 하위 검사, CSP 인라인 스타일, SHA256SUMS 무서명, 강제 종료 시 남는 프로세스, DB 비암호화, 원격 VM 미검증을 명시했습니다.
+- 공개 적합성 검토: 이 보고서에는 비밀번호·토큰·키·실제 진단 대상·외부 IP·사용자 데이터가 없고, 상세히 적은 취약점(SEC-01~04)은 모두 수정됐습니다. 원본 증거(`~/ksc-security-evidence/`)는 저장소에 넣지 않습니다.

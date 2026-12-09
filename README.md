@@ -2,7 +2,7 @@
 
 <img src="docs/screenshots/banner.webp" alt="HackNyang KSC — Kali Security Center" width="100%">
 
-# HackNyang KSC
+# HackNyang KSC Scout
 
 **Kali Security Center** · Kali Linux 보안 진단 및 실습 교육 플랫폼<br>
 <sub>Run real security tools on authorized targets, and learn what they do.</sub>
@@ -15,13 +15,13 @@
 ![Education](https://img.shields.io/badge/%EC%8B%A4%EC%8A%B5%C2%B7%EA%B5%90%EC%9C%A1-HackNyang-f59e0b)
 ![Version](https://img.shields.io/badge/version-1.4.2-555)
 
-[빠른 시작](#빠른-시작) · [핵심 기능](#핵심-기능) · [화면 둘러보기](#화면-둘러보기) · [실습 흐름](#실습-흐름) · [주의사항](#주의사항) · [문서](#문서)
+[빠른 시작](#빠른-시작) · [핵심 기능](#핵심-기능) · [화면 둘러보기](#화면-둘러보기) · [실습 흐름](#실습-흐름) · [검증 결과](#검증-결과-v142) · [개발 진행도](#개발-진행도) · [주의사항](#주의사항) · [문서](#문서)
 
 </div>
 
 ---
 
-KSC는 **허가된 대상**을 점검하고, 결과의 의미와 조치 방법까지 익히는 로컬 웹 콘솔입니다. 실행 전에 실제 명령어와 옵션 설명을 보여 주고, 발견 사항을 조치·재검증·보고서로 이어 줍니다. KSC 자체가 하나의 살아 있는 정보보안 교재를 목표로 합니다.
+**HackNyang KSC Scout**(Kali Security Center)는 **허가된 대상**을 점검하고, 결과의 의미와 조치 방법까지 익히는 로컬 웹 콘솔입니다. 실행 전에 실제 명령어와 옵션 설명을 보여 주고, 발견 사항을 조치·재검증·보고서로 이어 줍니다. KSC 자체가 하나의 살아 있는 정보보안 교재를 목표로 합니다.
 
 <a href="docs/screenshots/kali-dashboard.webp"><img src="docs/screenshots/kali-dashboard.webp" alt="Kali Linux에서 실행한 KSC 대시보드" width="100%"></a>
 
@@ -35,6 +35,7 @@ KSC는 **허가된 대상**을 점검하고, 결과의 의미와 조치 방법�
 | 🛡️ | **진단 → 조치 → 보고** | 범위 검증, 명령어 미리보기, 발견 사항 정리, 재검증, HTML·Markdown·JSON·CSV 보고서 |
 | 📚 | **Learning Center** | 학습 카드 80종, 퀴즈, 단계별 그림, CVE·CWE·CVSS·OWASP 지식 DB |
 | 🧰 | **Tool Discovery** | 도구 88개 검색·필터, 10쌍 비교, 설치 상태 감지 |
+| 🔍 | **Security & Trust** | 이 프로그램 자체의 보안 검사 결과·수정 이력·미검증 항목을 앱 안에서 확인(관리 → 보안 검증) |
 
 ## 화면 둘러보기
 
@@ -266,13 +267,72 @@ KSC_BIND=0.0.0.0 KSC_PORT=8001 ./run.sh
 
 - **실행 경계** 기본 바인딩은 `127.0.0.1`이며 KSC 웹 프로세스는 일반 사용자 권한으로 실행됩니다. 대상은 기본 거부 방식으로 검사하며, 허용 목록에서 구성한 인자 배열(argv)을 셸 없이 전달합니다.
 - **작업 제어** 타임아웃, 취소, 동시 실행 제한, 출력 크기 상한을 적용하고 작업 이력과 원본 출력을 남깁니다.
-- **인증과 증거** 관리자 비밀번호의 scrypt 해시, 세션 쿠키, CSRF 검증, 로그인 요청 제한을 적용합니다. 업로드 파일은 읽기 전용으로 보관하고 SHA-256으로 무결성을 다시 확인할 수 있습니다.
+- **인증과 증거** 관리자 비밀번호의 scrypt 해시, 세션 쿠키, CSRF 검증, 로그인 실패 제한(IP당 1분 5회, 메모리 기반)을 적용합니다. 업로드 파일은 읽기 전용으로 보관하고 SHA-256으로 무결성을 다시 확인할 수 있습니다.
 
-## 검증 범위와 제한
+## 검증 결과 (v1.4.2)
 
-- **v1.3.0** 릴리스 검증 기록: 자동 테스트 127개 통과, 한국어·영어 × 다크·라이트 52개 화면 브라우저 점검, 390px·768px 가로 넘침 검사
-- 일부 결과 가져오기는 테스트 픽스처로만 검증했습니다. 실제 장비 출력의 확인 범위와 미실행 단계는 [검증 기록](VERIFICATION.md)에 있습니다.
-- 대상 환경은 Kali Linux입니다. 다른 배포판은 지원 범위가 아니며, 예를 들어 Ubuntu 22.04의 curl 7.81에서는 웹 점검의 HTTP 상태·인증서 검증 값이 표시되지 않습니다.
+v1.4.2는 AI 기능을 붙이기 전, 단독으로 동작하는 Scout의 **안정 기준선**입니다. 아래 수치는 저장소의 검증 보고서에 기록된 실측값입니다.
+
+**기능 검증** ([docs/verification/](docs/verification/FUNCTIONAL_AUDIT.md))
+- 기능 70개를 실제 도구와 로컬 실습 대상(127.0.0.1)으로 검증하고 원본 출력과 화면·DB를 대조했습니다. 결함 12건(High 1 · Medium 6 · Low 5)을 수정하고 재검증했습니다.
+- Nmap, 웹 점검(curl), SSLScan, WhatWeb을 실제로 실행해 결과 저장까지 확인했습니다.
+- 자동 테스트 276개 통과(기능 회귀 + 전 경로 인증·CSRF·입력 검증 + Security & Trust).
+
+**보안 검증** ([공개 보고서](docs/SECURITY_AND_TRUST.md) · [상세 기록](docs/SECURITY_ASSURANCE_REPORT.md))
+
+<a href="docs/screenshots/trust.webp"><img src="docs/screenshots/trust.webp" alt="보안 검증 · Security & Trust 화면" width="100%"></a>
+
+<sub>앱의 관리 → 보안 검증 화면. 실행 중인 빌드가 검증한 빌드와 다르면 경고가 표시됩니다.</sub>
+
+| 분야 | 도구 | 결과 |
+| --- | --- | --- |
+| 정적 분석 (SAST) | Bandit 1.9.4 | PASS · 경고 59건 모두 실제 경로 확인, 실제 취약점 0 |
+| 의존성 취약점 (SCA) | pip-audit 2.10.1 | PASS · 알려진 취약점 0 |
+| 비밀정보 노출 | Gitleaks 8.30.1 | PASS · 0건 |
+| 동적 분석 (DAST) | OWASP ZAP 2.17.0 | PASS · 높음 0, 실제 문제 2건 수정 — **하위 검사 일부 BLOCKED**(아래) |
+| 악성코드 | ClamAV 1.4.7 | PASS · 290개 파일 감염 0 |
+| 외부 통신 | TShark 4.6.10 + strace | PASS · KSC 연결은 127.0.0.1뿐 |
+| 프로세스·파일 행위 | strace 7.3 | PASS · 셸 실행 없음, 쓰기는 데이터 폴더만 |
+| 무결성 | sha256sum | PASS · 검증 시점 287개 파일 불일치 0 |
+| 입력 검증 · 접근 통제 | pytest 9.2.0, curl | PASS · 로그인 없는 접근·CSRF·교차 출처 요청 모두 거부 |
+
+- 전체 17개 항목(공통 10 + 제품 특화 7) 중 16개 실행: **PASS 14 · ACCEPTED RISK 2 · NOT TESTED 1 · FAIL 0**. 실행하지 않은 항목은 통과로 세지 않습니다.
+- 보안 결함 4건 수정·재검사: 업로드 이름으로 모든 프로젝트의 증거가 삭제될 수 있던 문제(Medium), 사이트 밖 리다이렉트, 로그인 전 응답의 보안 헤더 누락, CSP 지시자 누락(Low).
+
+**검증된 배포 범위:** 한 사람이 쓰는 로컬 설치(기본 `127.0.0.1` 바인딩). 여러 사용자 서비스나 운영망 대상 용도는 검증하지 않았습니다.
+
+### 알려진 제한 사항
+
+아래 위험은 제거된 것이 아니라 남아 있는 것입니다. 수용 여부는 사용 환경에 맞게 판단하세요.
+
+- **로그인 시도 제한이 약함** — IP당 1분 5회 실패 제한은 있지만 메모리에만 기록되어 재시작하면 초기화되고, 계정 잠금은 없습니다.
+- **LAN 공개 시 평문 HTTP** — `KSC_BIND=0.0.0.0`이면 비밀번호가 암호화되지 않고 전송됩니다. SSH 터널을 권장합니다.
+- **CSP 인라인 스타일 허용** — 스크립트는 인라인을 허용하지 않습니다.
+- **SHA256SUMS 미서명** — 손상은 찾지만 저장소 자체를 바꿀 수 있는 공격자의 변조는 막지 못합니다.
+- **강제 종료 시 도구 프로세스 잔류 가능** — SIGKILL·전원 차단 시 실행 중이던 외부 도구가 남을 수 있습니다(다음 시작 때 작업은 '중단됨' 표시).
+- **데이터베이스·증거 파일 미암호화** — 홈 디렉터리 권한에 의존합니다.
+- **원격 실습 VM 대상 진단 미검증** — 모든 실측은 같은 PC의 실습 대상으로 했습니다.
+- **메모리 부족(1.9GB VM)으로 완료하지 못한 검사** — 수정 후 로그인 전 ZAP 전체 재스캔, ZAP DOM XSS 규칙, 전체 브라우저 회귀(영어·390px·콘솔 오류). 해당 분야가 PASS여도 이 하위 검사는 완료되지 않았습니다.
+- 일부 결과 가져오기(OpenVAS·PingCastle·Suricata·airodump)는 공개 형식 예시 데이터로만 검증했습니다. 대상 환경은 Kali Linux이며, 예를 들어 Ubuntu 22.04의 curl 7.81 실물에서는 확인하지 않았습니다.
+
+## 개발 진행도
+
+| STEP | 개발 단계 | 상태 |
+| --- | --- | --- |
+| 01 | Core Product Development | Completed |
+| 02 | Development Environment | Completed |
+| 03 | Enterprise UI/UX Redesign | Completed |
+| 04 | Deep Functional Audit & Remediation | Completed |
+| 05 | Security Assurance & Trust Center | Completed |
+| 06 | Stable Baseline Release (v1.4.2) | In Progress |
+| 07 | AI Agent Boarding | Planned |
+| 08 | Red Team / Blue Team Integration Validation | Planned |
+| 09 | Final Security & Regression | Planned |
+| 10 | AI-Integrated Product Release | Planned |
+
+- **STEP 07 계획:** Claude Code·Codex 기반 AI 에이전트를 Scout에 연결합니다. 현재 버전에는 AI 기능이 없습니다.
+- **STEP 08 계획:** HackNyang FAC Aegis(방화벽)와 연동한 Red Team / Blue Team 통합 검증.
+- 모든 AI 진단과 통합 실증은 **허가된 격리 실습 환경**과 **등록된 진단 범위** 안에서만 수행합니다. 범위 기본 거부·실행 직전 재검증 구조는 AI 에이전트에도 그대로 적용할 계획입니다.
 
 ## 문서
 

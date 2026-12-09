@@ -2,6 +2,23 @@
 
 Version: see `VERSION` · Updated: 2026-12-10
 
+## 개발 진행도 (Roadmap)
+
+| STEP | Development Stage | Status |
+|---|---|---|
+| 01 | Core Product Development | Completed |
+| 02 | Development Environment | Completed |
+| 03 | Enterprise UI/UX Redesign | Completed (1.4.0) |
+| 04 | Deep Functional Audit & Remediation | Completed (1.4.1) |
+| 05 | Security Assurance & Trust Center | Completed (1.4.2) |
+| 06 | Stable Baseline Release | In Progress (v1.4.2) |
+| 07 | AI Agent Boarding (Claude Code·Codex) | Planned |
+| 08 | Red Team / Blue Team Integration Validation (FAC Aegis 연동) | Planned |
+| 09 | Final Security & Regression | Planned |
+| 10 | AI-Integrated Product Release | Planned |
+
+AI 진단·통합 실증(STEP 07~10)은 허가된 격리 실습 환경과 등록된 진단 범위에서만 수행한다. 1.4.2에는 AI 기능이 없다.
+
 | Milestone | State |
 |---|---|
 | 1.4.2 보안 검증·Security & Trust | ✅ 완료 (10개 분야 실측, SEC-01~04 수정·재검사, /trust 화면 — docs/SECURITY_ASSURANCE_REPORT.md) |
@@ -87,7 +104,7 @@ Version: see `VERSION` · Updated: 2026-12-10
 - BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
 
 ## 다음 작업
-1차 개발(1.3.0) 완료. 2차 후보:
+STEP 07 AI Agent Boarding은 별도 작업. v1.4.2 기준선 이후 후보:
 1. 콘텐츠: KISA 상세가이드 최신 판을 공식 사이트에서 확인, 학습 카드 본문과 원문 내용 대조(링크 접속은 1.3에서 확인)
 2. 실제 출력 확인이 남은 가져오기: Suricata eve.json·PingCastle XML·Checkov·airodump-ng·OpenVAS(실 센서·도메인·장비 필요)
 3. Easy Center: HTTPS 실습 노드에서 sslscan 단계, Nuclei 재검증 단계, Trivy 직접 실행 시나리오

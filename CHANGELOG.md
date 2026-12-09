@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 Stable Baseline — 2026-12-10 (공개 기준선, 제품 코드 변경 없음)
+- AI Agent Boarding(STEP 07) 이전 단독 Scout의 안정 기준선으로 공개. README에 검증 결과·알려진 제한·개발 진행도 추가
+- 보안 기록 정정: 로그인 시도 제한을 '없음'으로 잘못 적었던 기록을 실제 동작(IP당 1분 5회 실패, 메모리 기반)으로 정정하고 회귀 테스트 추가. 상태는 잔여 위험으로 ACCEPTED RISK 유지
+- 공개 보고서 한계 항목에 메모리 부족으로 완료하지 못한 하위 검사, CSP 인라인 스타일, SHA256SUMS 무서명, 강제 종료 시 잔류 프로세스, DB 비암호화, 원격 VM 미검증 명시
+
 ## 1.4.2 — 2026-12-10 (Security Assurance & Trust Center — 기능 추가 없음, 보안 검증·수정·공개)
 - 보안 검증 10개 분야 실행: Bandit, pip-audit, Gitleaks, OWASP ZAP, ClamAV, TShark, strace, SHA-256, pytest(전 경로 인증·CSRF·입력) — `docs/SECURITY_ASSURANCE_REPORT.md`
 - 보안(Medium) SEC-01: 업로드 이름 `.`/`..`이 증거 폴더 자체를 가리켜, 프로젝트 삭제 시 모든 프로젝트의 증거가 지워질 수 있던 문제. 삭제는 항목별 폴더로만 제한

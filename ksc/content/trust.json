@@ -375,8 +375,8 @@
     "en": "Fixed in 1.4.1, re-confirmed in 1.4.2 by the all-routes tests."
    },
    "untested": {
-    "ko": "단일 관리자 계정 구조라 사용자 간 권한 분리(역할)는 해당 없음. 로그인 시도 횟수 제한은 없음(아래 제품 특화 항목 참고).",
-    "en": "Single admin account, so per-user roles do not apply. No login attempt limit (see the product-specific checks)."
+    "ko": "단일 관리자 계정 구조라 사용자 간 권한 분리(역할)는 해당 없음. 로그인 시도 제한의 남는 위험은 아래 제품 특화 항목 참고.",
+    "en": "Single admin account, so per-user roles do not apply. For the residual risk of login attempt limiting, see the product-specific checks."
    }
   }
  ],
@@ -538,12 +538,17 @@
   {
    "id": "login-limit",
    "status": "ACCEPTED RISK",
-   "date": "2026-12-09",
+   "date": "2026-12-10",
    "name": {
     "ko": "로그인 시도 제한",
     "en": "Login attempt limiting"
    },
    "tools": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "url": "https://docs.pytest.org/"
+    },
     {
      "name": "직접 검토 · manual review",
      "version": "1.4.2",
@@ -555,16 +560,16 @@
     "en": "Whether repeated login attempts are limited or slowed."
    },
    "result": {
-    "ko": "횟수 제한은 없습니다. 기본 127.0.0.1 바인딩, 무작위 초기 비밀번호, 느린 해시(scrypt), 최소 10자 비밀번호로 위험을 낮춘 상태에서 수용했습니다.",
-    "en": "There is no attempt limit. Accepted given the default 127.0.0.1 binding, a random initial password, a slow hash (scrypt) and a 10-character minimum."
+    "ko": "같은 IP에서 1분에 5번 실패하면 그 뒤 요청은 올바른 비밀번호라도 1분간 거부됩니다(테스트로 확인). 남는 위험은 아래와 같으며, 기본 127.0.0.1 바인딩·무작위 초기 비밀번호·느린 해시(scrypt)·최소 10자 비밀번호를 고려해 수용했습니다.",
+    "en": "After 5 failures from one IP within a minute, further attempts are refused for a minute, even with the right password (confirmed by a test). The residual risk below was accepted given the default 127.0.0.1 binding, a random initial password, a slow hash (scrypt) and a 10-character minimum."
    },
    "issues": {
-    "ko": "LAN에 공개(KSC_BIND=0.0.0.0)하면 같은 네트워크에서 비밀번호 대입 시도가 가능합니다.",
-    "en": "When exposed on a LAN (KSC_BIND=0.0.0.0), password guessing from the same network is possible."
+    "ko": "제한은 IP 단위이고 메모리에만 기록되어 서버를 재시작하면 초기화됩니다. 계정 잠금·관리자 알림은 없고, 리버스 프록시 뒤에서는 모든 사용자가 같은 IP로 보입니다. LAN 공개(KSC_BIND=0.0.0.0) 시 분당 5회 속도의 대입 시도는 가능합니다.",
+    "en": "The limit is per IP and kept only in memory, so a restart resets it. There is no account lockout or admin alert, and behind a reverse proxy every client shares one IP. With LAN exposure (KSC_BIND=0.0.0.0), guessing at 5 attempts per minute remains possible."
    },
    "fix": {
-    "ko": "",
-    "en": ""
+    "ko": "2026-12-10 기록 정정: 이전 기록은 이 제한을 '없음'으로 잘못 적었습니다(코드는 1.4.2 이전부터 제한을 적용). 회귀 테스트를 추가했습니다.",
+    "en": "Record corrected 2026-12-10: the earlier entry wrongly said there was no limit (the code already enforced it before 1.4.2). A regression test was added."
    },
    "untested": {
     "ko": "LAN 공개 상태에서 실제 대입 공격 속도는 측정하지 않았습니다.",
@@ -871,6 +876,30 @@
   {
    "ko": "검사 결과는 검사 당일 기준입니다. 이후 공개되는 의존성 취약점은 다시 검사해야 반영됩니다.",
    "en": "Results are as of the scan date. Dependency vulnerabilities published later need a new scan."
+  },
+  {
+   "ko": "메모리(1.9GB) 부족으로 실행하지 못한 하위 검사: 수정 후 로그인 전 ZAP 전체 재스캔, ZAP DOM XSS 규칙, 전체 브라우저 회귀(영어·390px·콘솔 오류 집계). 해당 분야가 PASS여도 이 하위 검사는 완료되지 않았습니다.",
+   "en": "Sub-checks not run for lack of memory (1.9 GB): the full unauthenticated ZAP re-scan after the fixes, the ZAP DOM XSS rule, and the full browser regression (English, 390 px, console-error count). They are not complete even where the area shows PASS."
+  },
+  {
+   "ko": "CSP가 인라인 스타일('unsafe-inline')을 허용합니다(스크립트는 허용하지 않음).",
+   "en": "The CSP allows inline styles ('unsafe-inline'); scripts are not allowed inline."
+  },
+  {
+   "ko": "SHA256SUMS는 서명되지 않았습니다. 손상은 찾지만, 저장소 자체를 바꿀 수 있는 공격자의 변조는 막지 못합니다.",
+   "en": "SHA256SUMS is not signed. It detects corruption, not tampering by someone who can change the repository itself."
+  },
+  {
+   "ko": "서버가 강제 종료(SIGKILL·전원 차단)되면 실행 중이던 외부 도구 프로세스가 남을 수 있습니다. 다음 시작 때 해당 작업은 '중단됨'으로 표시됩니다.",
+   "en": "If the server is killed hard (SIGKILL, power loss), running external tool processes may be left behind. Those jobs show as interrupted at the next start."
+  },
+  {
+   "ko": "데이터베이스와 증거 파일은 암호화되지 않으며, 홈 디렉터리 파일 권한에 의존합니다.",
+   "en": "The database and evidence files are not encrypted and rely on home-directory file permissions."
+  },
+  {
+   "ko": "원격 실습 VM 대상 진단은 검증하지 않았습니다(제품 특화 항목 참고).",
+   "en": "Scanning a remote lab VM was not verified (see the product-specific checks)."
   }
  ]
 }

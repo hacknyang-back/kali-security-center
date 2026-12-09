@@ -103,3 +103,15 @@ def test_security_headers_on_every_response_even_before_login(path):
     assert r.headers["x-frame-options"] == "DENY" and "frame-ancestors 'none'" in r.headers["content-security-policy"]
     assert r.headers["x-content-type-options"] == "nosniff"
     assert "form-action 'self'" in r.headers["content-security-policy"] and "base-uri 'none'" in r.headers["content-security-policy"]
+
+
+def test_login_attempts_are_limited_per_ip(client, monkeypatch):
+    from ksc import auth
+    monkeypatch.setattr(auth, "_fails", {})
+    anon = TestClient(app, base_url="http://127.0.0.1:8000")
+    codes = [anon.post("/login", data={"username": "admin", "password": "wrong-password"},
+                       follow_redirects=False).headers["location"] for _ in range(6)]
+    assert codes == ["/login?e=bad"] * 5 + ["/login?e=rate"]
+    # while limited even the right password is refused (no oracle for brute force)
+    r = anon.post("/login", data={"username": "admin", "password": "a-much-better-password"}, follow_redirects=False)
+    assert r.headers["location"] == "/login?e=rate"
