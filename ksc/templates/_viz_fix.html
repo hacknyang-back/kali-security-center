@@ -9,6 +9,6 @@
     <g data-step="3"><line x1="304" y1="98" x2="316" y2="98" stroke="var(--primary)" stroke-width="2" marker-end="url(#fxa)"/><rect x="318" y="70" width="88" height="56" rx="10" fill="var(--surface-3)" stroke="var(--accent)" stroke-width="2"/><text x="362" y="94" text-anchor="middle" style="font-size:18px">④</text><text x="362" y="114" text-anchor="middle" style="font-size:10.5px;font-weight:650">{{ t('viz.vuln.st4') }}</text><text x="362" y="150" text-anchor="middle" class="muted" style="font-size:9.5px">{{ t('viz.vuln.st4d') }}</text></g>
     <g data-step="4"><line x1="406" y1="98" x2="418" y2="98" stroke="var(--primary)" stroke-width="2" marker-end="url(#fxa)"/><rect x="420" y="70" width="88" height="56" rx="10" fill="var(--surface-3)" stroke="var(--accent)" stroke-width="2"/><text x="464" y="94" text-anchor="middle" style="font-size:18px">⑤</text><text x="464" y="114" text-anchor="middle" style="font-size:10.5px;font-weight:650">{{ t('viz.vuln.st5') }}</text><text x="464" y="150" text-anchor="middle" class="muted" style="font-size:9.5px">{{ t('viz.vuln.st5d') }}</text><path d="M458 130 C458 210 56 210 56 130" fill="none" stroke="var(--crit)" stroke-dasharray="4 4" stroke-width="1.5" marker-end="url(#fxr)"/><text x="256" y="222" text-anchor="middle" style="font-size:10px;fill:var(--crit)">{{ t('viz.vuln.regress') }}</text></g>
   </svg>
-  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  <p class="help" data-step-caption aria-live="polite"></p>
   {{ m.viz_controls() }}
 </div>

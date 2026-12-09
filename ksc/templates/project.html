@@ -19,7 +19,7 @@
       <div class="card-head">{{ m.icon('target') }}<h2>{{ t('scope.title') }}</h2><span class="spacer"></span><span class="badge {{ 'ok' if s.scope else 'st-failed' }}">{{ t('scope.default_deny') if not s.scope else t('scope.active', n=s.scope) }}</span></div>
       {% if error %}<div class="alert error" role="alert">{{ m.icon('alert') }}<span><b class="mono">{{ errval }}</b> — {{ t('err.scope.' ~ error) }}</span></div>{% endif %}
       {% if scope %}
-      <div class="table-wrap"><table>
+      <div class="table-wrap" data-grid><table>
         <thead><tr><th>{{ t('scope.type') }}</th><th>{{ t('scope.value') }}</th><th>{{ t('scope.pinned') }}</th><th>{{ t('scope.note') }}</th><th></th></tr></thead>
         <tbody>{% for e in scope %}<tr>
           <td>{% if e.exclude %}<span class="badge st-failed">{{ t('scope.exclude') }}</span>{% else %}<span class="badge ok">{{ t('scope.allow') }}</span>{% endif %} <span class="chip">{{ e.kind }}</span></td>
@@ -46,7 +46,7 @@
 
     <section class="card">
       <div class="card-head">{{ m.icon('history') }}<h2>{{ t('dash.recent_jobs') }}</h2><span class="spacer"></span><a class="btn sm ghost" href="/jobs">{{ t('view_all') }}</a></div>
-      {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+      {% if jobs %}<div class="table-wrap" data-grid><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
       {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}
     </section>

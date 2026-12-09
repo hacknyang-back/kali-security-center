@@ -1,6 +1,6 @@
 {
 "nav.main": ["주 메뉴", "Main navigation"],
-"navg.overview": ["개요", "Overview"], "navg.assess": ["진단·분석", "Assessment"], "navg.respond": ["대응·보고", "Response"], "navg.knowledge": ["학습·지식", "Knowledge"], "navg.system": ["시스템", "System"],
+"navg.overview": ["개요", "Overview"], "navg.ops": ["운영", "Operations"], "navg.assess": ["진단", "Assessment"], "navg.analyze": ["분석·탐지", "Analysis & Detection"], "navg.respond": ["대응·보고", "Response"], "navg.knowledge": ["학습·지식", "Knowledge"], "navg.system": ["관리", "Administration"],
 "nav.dashboard": ["대시보드", "Dashboard"], "nav.projects": ["프로젝트·범위", "Projects & Scope"], "nav.assets": ["자산", "Assets"],
 "nav.discovery": ["네트워크 탐색", "Network Discovery"], "nav.vulns": ["취약점 진단", "Vulnerability Assessment"], "nav.web": ["웹 보안", "Web Security"],
 "nav.system": ["시스템 보안", "Linux & Windows Security"], "nav.ad": ["Active Directory", "Active Directory"], "nav.traffic": ["패킷·트래픽", "Traffic & Packets"],
@@ -53,7 +53,7 @@
 "dash.no_project": ["진단 프로젝트가 없습니다", "No assessment project yet"], "dash.no_project.desc": ["프로젝트를 만들고 승인된 대상 범위를 등록하면 진단을 시작할 수 있습니다.", "Create a project and register the authorized scope to start."],
 "kpi.assets": ["자산", "Assets"], "kpi.assets.sub": ["발견된 호스트", "Discovered hosts"], "kpi.services": ["열린 서비스", "Open services"], "kpi.services.sub": ["open 상태 포트", "Ports in open state"],
 "kpi.findings": ["발견 사항", "Findings"], "kpi.findings.sub": ["오탐 제외", "Excluding false positives"], "kpi.jobs": ["진단 작업", "Jobs"], "kpi.jobs.sub": ["실행 중 {n}개", "{n} running"],
-"dash.sev": ["위험도 분포", "Severity distribution"], "dash.sev.none": ["아직 발견 사항이 없습니다. 취약점 진단은 M2에서 연결됩니다.", "No findings yet. Vulnerability assessment arrives in M2."],
+"dash.sev": ["위험도 분포", "Severity distribution"], "dash.sev.none": ["아직 발견 사항이 없습니다. 취약점 진단·웹 보안·결과 가져오기를 실행하면 여기에 집계됩니다.", "No findings yet. Run a vulnerability or web assessment, or import results, and they are counted here."],
 "dash.remed": ["조치·재검증 현황", "Remediation status"], "dash.tools": ["보안 도구 상태", "Security tools"], "dash.tools.help": ["설치 감지 결과 (설치됨/등록된 도구)", "Detected installs (installed/registered)"],
 "dash.topo": ["네트워크 토폴로지 (스캐너 관점)", "Network topology (scanner view)"],
 "dash.topo.help": ["KSC가 탐색한 호스트를 스캐너 기준으로 배치했습니다. 원 안 숫자는 열린 포트 수, 빨간 테두리는 미조치 발견 사항이 있는 자산입니다. 실제 라우팅 경로는 아닙니다.", "Hosts discovered by KSC, placed around the scanner. Numbers are open ports; red rings mark assets with open findings. This is not the real routing path."],
@@ -233,7 +233,7 @@
 "set.learn.p3": ["타임아웃과 출력 상한은 멈춘 스캔이나 과도한 출력으로 디스크가 가득 차는 것을 막습니다.", "Timeouts and output caps stop hung scans and disk-filling output."],
 "about.independent": ["Kali Security Center는 HackNyang의 독립 프로젝트이며 Kali Linux 또는 OffSec의 공식 제품이 아닙니다.", "Kali Security Center is an independent HackNyang project, not an official Kali Linux or OffSec product."],
 
-"ph.planned": ["구현 계획", "Planned"], "ph.learn_now": ["지금 학습할 수 있는 내용", "Learn about it now"], "ph.learn_none": ["관련 학습 카드는 M3에서 추가됩니다.", "Learning cards arrive in M3."],
+"ph.planned": ["구현 계획", "Planned"], "ph.learn_now": ["지금 학습할 수 있는 내용", "Learn about it now"], "ph.learn_none": ["이 영역의 학습 카드는 아직 없습니다.", "There are no learning cards for this area yet."],
 "ph.honest": ["이 화면은 아직 실제 기능이 연결되지 않았습니다. 가짜 데이터를 표시하지 않습니다.", "No real feature is wired here yet, and KSC shows no fake data."],
 "area.vulns.desc": ["Nuclei·Nikto 실행과 OpenVAS 결과 가져오기로 취약점과 설정 오류를 진단합니다.", "Assess vulnerabilities and misconfigurations with Nuclei/Nikto runs and OpenVAS imports."],
 "area.vulns.plan": ["Nuclei(intrusive·dos·fuzz 제외), Nikto 실행 → JSON 파싱 → 발견 사항 저장, CVE·CVSS는 도구 결과에 포함된 값만 사용, OpenVAS XML 가져오기, 탐지 신뢰도와 오탐 검토.", "Nuclei (no intrusive/dos/fuzz) and Nikto runs → JSON parsing → findings; CVE/CVSS only from tool output; OpenVAS XML import; confidence and false-positive review."],

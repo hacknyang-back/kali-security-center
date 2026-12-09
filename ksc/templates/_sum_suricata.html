@@ -1,7 +1,7 @@
 <dl class="kv"><dt>{{ t('th.alerts') }}</dt><dd>{{ s.alerts }} <span class="help">({{ t('th.other', n=s.other_events) }})</span></dd>
   <dt>{{ t('sev') }}</dt><dd>{% for k, n in s.by_severity.items() %}{{ m.sev(k) }} {{ n }} {% endfor %}</dd></dl>
 <h3>{{ t('th.signatures') }}</h3>
-<div class="table-wrap"><table><thead><tr><th>SID</th><th>{{ t('th.signature') }}</th><th>{{ t('th.count') }}</th></tr></thead><tbody>
+<div class="table-wrap" data-grid><table><thead><tr><th>SID</th><th>{{ t('th.signature') }}</th><th>{{ t('th.count') }}</th></tr></thead><tbody>
 {% for sid, sig, c in s.signatures %}<tr><td class="mono">{{ sid }}</td><td>{{ sig }}</td><td>{{ c }}</td></tr>{% endfor %}</tbody></table></div>
 <div class="grid g2" style="margin-top:.8rem"><div><h3>{{ t('th.sources') }}</h3>{% for ip, c in s.sources %}<div class="mono">{{ ip }} <span class="help">({{ c }})</span></div>{% endfor %}</div>
   <div><h3>{{ t('th.destinations') }}</h3>{% for ip, c in s.destinations %}<div class="mono">{{ ip }} <span class="help">({{ c }})</span></div>{% endfor %}</div></div>

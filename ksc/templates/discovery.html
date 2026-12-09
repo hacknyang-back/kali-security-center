@@ -2,7 +2,7 @@
 {% block title %}{{ t('nav.discovery') }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div class="grow"><div class="crumb">{{ m.icon('radar','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.discovery') }}</h1><p>{{ t('disc.desc') }}</p></div>
+  <div class="grow"><div class="crumb">{{ m.icon('radar','sm') }} {{ t('navg.' ~ nav_group) }}</div><h1>{{ t('nav.discovery') }}</h1><p>{{ t('disc.desc') }}</p></div>
   <a class="btn" href="/tools/nmap">{{ m.icon('toolbox','sm') }} Nmap {{ nmap_tool.version or '' }}</a>
 </div>
 {% include '_related_tools.html' %}
@@ -53,7 +53,7 @@
     {% if not jobs %}{% with tool='nmap' %}{% include '_sample.html' %}{% endwith %}{% endif %}
     {% if project %}<section class="card">
       <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') }}</h2></div>
-      {% if jobs %}<div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+      {% if jobs %}<div class="table-wrap" data-grid><table><thead><tr><th>#</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
       {% for j in jobs %}{% set sm = (j.summary | fromjson) if j.summary else None %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td>
       <td>{% if sm %}{{ t('disc.result.sum', h=sm.host_count or 0, p=sm.open_ports or 0) }}{% else %}-{% endif %}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<p class="help">{{ t('none_yet') }}</p>{% endif %}

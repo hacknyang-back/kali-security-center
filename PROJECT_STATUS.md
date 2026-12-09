@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-Version: see `VERSION` · Updated: 2026-12-05
+Version: see `VERSION` · Updated: 2026-12-09
 
 | Milestone | State |
 |---|---|
@@ -12,6 +12,7 @@ Version: see `VERSION` · Updated: 2026-12-05
 | M4 확장 영역 | ✅ 완료·검증 (7개 영역 실제 실행/가져오기 + 증거 보관소 + 교육 카드 8) |
 | 1.2 Easy Center·교육 경험 | ✅ 완료·검증 (가이드 실습 11종, 학습/Pro 통합, 시각화 14종, 콘텐츠 검증 기록) |
 | 1.3 Tool Discovery·1차 마무리 | ✅ 완료·검증 (도구 88·비교 10, 11개 메뉴 관련 도구, 활용 방식 4종, 링크·출력 형식 검증) |
+| 1.4 엔터프라이즈 UI/UX 고도화 | ✅ 완료·검증 (디자인 토큰 통합·로컬 글꼴, 메뉴 재분류·아이콘 레일, 대시보드 위계, 표 정렬/필터/페이지, 알림·모달·로딩, 420px — docs/ui/) |
 
 ## 구현됨 (실제 동작)
 - 로그인(scrypt, 최초 1회 비밀번호 출력·강제 변경, 실패 rate limit), 세션 쿠키 HttpOnly+SameSite=Strict, CSRF, 보안 헤더/CSP
@@ -72,6 +73,13 @@ Version: see `VERSION` · Updated: 2026-12-05
   '나머지 N개 도구 모두 보기' 펼치기, 비교 칩, 도구센터·'실습 바로 가기(#work)' 버튼. 기존 실행·명령어·학습 패널·시각화·결과 화면은 그대로 아래에 유지
 - 대시보드 도구 현황·학습 카드의 도구 상자도 활용 방식으로 표시(A/B/C 등급은 내부 안전 구분으로만 유지: C는 실행 불가)
 
+## 1.4 추가 (2026-12-09) — UI/UX만, 기능·API 변경 없음
+- 디자인 토큰 1계층(다크/라이트), HackNyang 네이비 레일, 심각도·상태 색 체계 통일, Pretendard·JetBrains Mono 로컬 번들(OFL)
+- 메뉴 7개 그룹(개요·운영·진단·분석·탐지·대응·보고·학습·지식·관리), 활성 표시, 아이콘 레일 접기, 빵부스러기 자동 계산
+- 대시보드: 보안 상태 요약 계기판을 맨 위로, Kali 모니터는 아래로. 토폴로지 범례·툴팁
+- 표(`data-grid`): 정렬·빠른 찾기·페이지 이동, 420px 행 카드. 알림(토스트)·`<dialog>` 확인·버튼 로딩·네트워크 오류 표시
+- 기록: docs/ui/README.md(개선 내역·전후 캡처·검증·미해결)
+
 ## 준비 중 (이유)
 - Lynis/Trivy/Checkov/Suricata 직접 실행: 미설치(USER_ACTIONS) — 결과 가져오기는 동작
 - BloodHound·Kismet·MobSF 가져오기: 미구현(PingCastle·airodump로 대표), Netdiscover: ARP raw 권한 필요 → nmap ARP 탐색으로 대체
@@ -84,4 +92,5 @@ Version: see `VERSION` · Updated: 2026-12-05
 4. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 Easy Center 실습 요약
 5. 버그: curl 7.81(Ubuntu)에서 웹 점검의 상태 코드·IP·인증서 검증 값이 비어 있음 — `webtools.py` 정규식이 curl 8의 `certs` 첫 키를 가정
 6. README 스크린샷 중 nmap 실행·자산 화면은 실제 Kali에서 추가 촬영 필요
+7. README 스크린샷(docs/screenshots/)을 1.4 화면으로 다시 촬영(현재 새 화면은 docs/ui/after/에만 있음)
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분; 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음

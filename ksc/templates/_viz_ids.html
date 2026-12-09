@@ -9,6 +9,6 @@
     <g data-step="3"><line x1="312" y1="108" x2="426" y2="108" stroke="var(--accent)" stroke-width="2" marker-end="url(#idg)"/><text x="369.0" y="100" text-anchor="middle" style="font-size:10.5px;font-weight:600">IDS: {{ t('viz.ids.pass') }}</text><text x="255" y="230" text-anchor="middle" style="font-size:10.5px">eve.json ← alert</text></g>
     <g data-step="4"><line x1="312" y1="128" x2="360" y2="128" stroke="var(--crit)" stroke-width="2" marker-end="url(#idr)"/><text x="372" y="132" style="font-size:11px;font-weight:700;fill:var(--crit)">✗ IPS drop</text><rect x="60" y="30" width="400" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260.0" y="46.0" text-anchor="middle" style="font-size:10.5px">{{ t('viz.ids.event') }}</text></g>
   </svg>
-  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  <p class="help" data-step-caption aria-live="polite"></p>
   {{ m.viz_controls() }}
 </div>

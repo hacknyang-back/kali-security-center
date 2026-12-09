@@ -9,7 +9,7 @@
     <label class="check"><input type="checkbox" name="all" value="1" {% if all %}checked{% endif %}><span>{{ t('jobs.all_projects') }}</span></label>
     <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
   </form>
-  {% if rows %}<div class="table-wrap"><table>
+  {% if rows %}<div class="table-wrap" data-grid><table>
     <thead><tr><th>#</th><th>{{ t('job.time') }}</th><th>{{ t('project') }}</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('cmd.executed') }}</th><th>{{ t('job.status') }}</th><th class="num">{{ t('job.exit') }}</th><th class="num">{{ t('job.duration') }}</th></tr></thead>
     <tbody>{% for j in rows %}<tr>
       <td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td style="white-space:nowrap">{{ fmt_ts(j.created) }}</td><td>{{ j.project_name or '-' }}</td><td>{{ j.tool }}</td>
@@ -20,7 +20,7 @@
 <details class="card">
   <summary>{{ t('audit.title') }}</summary>
   <p class="help" style="margin-top:.5rem">{{ t('audit.help') }}</p>
-  <div class="table-wrap"><table><thead><tr><th>{{ t('job.time') }}</th><th>{{ t('audit.actor') }}</th><th>{{ t('audit.action') }}</th><th>{{ t('audit.detail') }}</th></tr></thead><tbody>
+  <div class="table-wrap" data-grid><table><thead><tr><th>{{ t('job.time') }}</th><th>{{ t('audit.actor') }}</th><th>{{ t('audit.action') }}</th><th>{{ t('audit.detail') }}</th></tr></thead><tbody>
   {% for a in audit %}<tr><td style="white-space:nowrap">{{ fmt_ts(a.ts) }}</td><td>{{ a.actor }}</td><td><span class="chip">{{ a.action }}</span></td><td class="mono">{{ a.detail }}</td></tr>{% endfor %}
   </tbody></table></div>
 </details>

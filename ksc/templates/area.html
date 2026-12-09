@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.' ~ area) }}{% endblock %}
 {% block content %}
-<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon(icon,'sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.' ~ area) }}</h1><p>{{ t('a.' ~ area ~ '.desc') }}</p></div></div>
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon(icon,'sm') }} {{ t('navg.' ~ nav_group) }}</div><h1>{{ t('nav.' ~ area) }}</h1><p>{{ t('a.' ~ area ~ '.desc') }}</p></div></div>
 {% include '_related_tools.html' %}
 {{ m.demo_banner() }}
 <div class="split">
@@ -30,7 +30,7 @@
     <section class="card" style="margin-top:1rem">
       <div class="card-head">{{ m.icon('shield') }}<h2>{{ t('evd.store') }}</h2><span class="spacer"></span><span class="badge ok plain">{{ t('real_data') }}</span></div>
       {% if verified %}<div data-verify-result class="alert {{ '' if verified_ok else 'error' }}" style="margin-bottom:.8rem">{{ m.icon('check' if verified_ok else 'alert') }}<span>#{{ verified }} {{ t('evd.verify_ok') if verified_ok else t('evd.verify_bad') }}</span></div>{% endif %}
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('crypto.file.name') }}</th><th>{{ t('evd.type') }}</th><th>SHA-256 ({{ t('evd.at_intake') }})</th><th>{{ t('crypto.file.size') }}</th><th>{{ t('evd.source') }}</th><th></th></tr></thead><tbody>
+      <div class="table-wrap" data-grid><table><thead><tr><th>#</th><th>{{ t('crypto.file.name') }}</th><th>{{ t('evd.type') }}</th><th>SHA-256 ({{ t('evd.at_intake') }})</th><th>{{ t('crypto.file.size') }}</th><th>{{ t('evd.source') }}</th><th></th></tr></thead><tbody>
       {% for e in evidence_rows %}<tr><td>{{ e.id }}</td><td class="mono">{{ e.name }}</td><td class="help" style="min-width:10rem">{{ e.magic }}</td>
         <td class="mono" style="font-size:.78rem"><details><summary style="white-space:nowrap">{{ e.sha256[:12] }}…</summary><code style="overflow-wrap:anywhere;display:block;max-width:18rem">{{ e.sha256 }}</code></details></td><td style="white-space:nowrap">{{ e.size }}</td><td class="help">{{ e.source }} · {{ e.actor }}<br>{{ fmt_ts(e.created) }}</td>
         <td style="white-space:nowrap"><form method="post" action="/evidence/{{ e.id }}/verify"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn sm">{{ m.icon('check','sm') }} {{ t('evd.verify') }}</button></form></td></tr>{% endfor %}
@@ -55,7 +55,7 @@
 
     {% if jobs %}<section class="card" style="margin-top:1rem">
       <div class="card-head">{{ m.icon('history') }}<h2>{{ t('nav.jobs') }}</h2></div>
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+      <div class="table-wrap" data-grid><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
       {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}{% if j.helper == 'import' %} <span class="chip">{{ t('a.import') }}</span>{% endif %}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}{% if j.error %} <span class="help">{{ j.error }}</span>{% endif %}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
       </tbody></table></div></section>{% endif %}
   </div>

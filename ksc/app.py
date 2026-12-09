@@ -28,20 +28,31 @@ runner.PARSERS.update(exiftool=evidence.EXIFTOOL.parse, tshark=evidence.TSHARK.p
 SEVERITIES = ["critical", "high", "medium", "low", "info"]
 # (path, key, icon, milestone-if-not-ready). Unready areas stay visible as "coming (Mx)".
 NAV = [
-    ("overview", [("/", "nav.dashboard", "gauge", None), ("/easy", "nav.easy", "spark", None), ("/projects", "nav.projects", "folder", None),
-                  ("/assets", "nav.assets", "server", None)]),
+    ("overview", [("/", "nav.dashboard", "gauge", None), ("/easy", "nav.easy", "spark", None)]),
+    ("ops", [("/projects", "nav.projects", "folder", None), ("/assets", "nav.assets", "server", None),
+             ("/jobs", "nav.jobs", "history", None)]),
     ("assess", [("/discovery", "nav.discovery", "radar", None), ("/vulns", "nav.vulns", "bug", None),
                 ("/web", "nav.web", "globe", None), ("/system", "nav.system", "terminal", None),
-                ("/ad", "nav.ad", "sitemap", None), ("/traffic", "nav.traffic", "activity", None),
-                ("/crypto", "nav.crypto", "key", None), ("/wireless", "nav.wireless", "wifi", None),
-                ("/threat", "nav.threat", "alert", None), ("/container", "nav.container", "box", None),
-                ("/forensics", "nav.forensics", "search", None)]),
+                ("/ad", "nav.ad", "sitemap", None), ("/container", "nav.container", "box", None),
+                ("/wireless", "nav.wireless", "wifi", None)]),
+    ("analyze", [("/traffic", "nav.traffic", "activity", None), ("/threat", "nav.threat", "alert", None),
+                 ("/forensics", "nav.forensics", "search", None), ("/crypto", "nav.crypto", "key", None)]),
     ("respond", [("/remediation", "nav.remediation", "wrench", None), ("/reports", "nav.reports", "file", None)]),
     ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", None),
                    ("/tools", "nav.tools", "toolbox", None)]),
-    ("system", [("/jobs", "nav.jobs", "history", None), ("/settings", "nav.settings", "settings", None),
-                ("/about", "nav.about", "info", None)]),
+    ("system", [("/settings", "nav.settings", "settings", None), ("/about", "nav.about", "info", None)]),
 ]
+# path prefix -> nav group, for breadcrumbs (longest match wins; "/" only matches itself)
+NAV_GROUP = {path: g for g, items in NAV for path, *_ in items}
+
+
+def nav_group(path: str) -> str:
+    if path == "/":
+        return "overview"
+    best = max((p for p in NAV_GROUP if p != "/" and (path == p or path.startswith(p + "/"))), key=len, default=None)
+    return NAV_GROUP[best] if best else "overview"
+
+
 PLACEHOLDERS = {p: (k, i, m) for _, items in NAV for p, k, i, m in items if m}
 PUBLIC = ("/login", "/static/", "/favicon.ico")
 
@@ -85,7 +96,7 @@ def page(req: Request, name: str, **ctx):
                t=lambda k, **kw: i18n.t(lang, k, **kw), L=lambda o: i18n.L(o, lang),
                untranslated=lambda o: i18n.missing(o, lang),
                project=current_project(req), projects=db.q("SELECT id,name FROM projects ORDER BY id DESC"),
-               path=req.url.path, fmt_ts=fmt_ts, fmt_dur=fmt_dur, fmt_bytes=fmt_bytes, severities=SEVERITIES,
+               path=req.url.path, nav_group=nav_group(req.url.path), fmt_ts=fmt_ts, fmt_dur=fmt_dur, fmt_bytes=fmt_bytes, severities=SEVERITIES,
                port_card=content.port_card, card=content.get, samples=content.samples, ftitle=lambda f: findings.title(f, lang),
                area_tools=tools.for_area, area_comps=lambda a: [c for c in content.comparisons()
                                                                  if any(a in (tools.get(x) or {}).get("areas", []) for x in c["tools"])])

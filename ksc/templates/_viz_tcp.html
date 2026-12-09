@@ -19,6 +19,6 @@
     <g data-step="3"><line x1="60" y1="194" x2="452" y2="214" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/><text x="250" y="198" text-anchor="middle" style="font-size:12px;font-weight:600">-sT: ACK  ·  -sS: RST</text></g>
     <g data-step="4"><rect x="140" y="222" width="240" height="24" rx="6" fill="var(--learn-bg)" stroke="var(--learn-border)"/><text x="260" y="238" text-anchor="middle" style="font-size:11px">closed → RST/ACK · filtered → {{ t('viz.tcp.noreply') }}</text></g>
   </svg>
-  <p class="help" data-step-caption style="min-height:2.6em"></p>
+  <p class="help" data-step-caption aria-live="polite"></p>
   {{ m.viz_controls() }}
 </div>

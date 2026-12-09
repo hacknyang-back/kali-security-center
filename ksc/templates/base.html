@@ -1,52 +1,65 @@
 {% import 'macros.html' as m with context %}<!doctype html>
-<html lang="{{ lang }}" data-theme="{{ theme }}">
+<html lang="{{ lang }}" data-theme="{{ theme }}"{% if request.cookies.get('nav') == 'mini' %} class="nav-mini"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ sess.csrf }}">
-<title>{% block title %}{% endblock %} · KSC</title>
+<title>{% block title %}{% endblock %} · HackNyang KSC</title>
 <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css?v={{ version }}">
 </head>
-<body>
+<body data-l-copied="{{ t('ui.copied') }}" data-l-neterr="{{ t('ui.net_error') }}" data-l-srverr="{{ t('ui.server_error') }}" data-l-close="{{ t('ui.close') }}"
+      data-l-confirm="{{ t('ui.confirm') }}" data-l-cancel="{{ t('ui.cancel') }}" data-l-confirm-title="{{ t('ui.confirm_title') }}"
+      data-l-filter="{{ t('ui.grid.filter') }}" data-l-rows="{{ t('ui.grid.rows') }}" data-l-prev="{{ t('ui.grid.prev') }}" data-l-next="{{ t('ui.grid.next') }}"
+      data-l-nomatch="{{ t('ui.grid.nomatch') }}" data-l-perpage="{{ t('ui.grid.perpage') }}">
+<a class="skip" href="#main">{{ t('ui.skip') }}</a>
 <div class="app">
-  <aside class="sidebar" aria-label="{{ t('nav.main') }}">
-    <a class="brand" href="/"><img src="/static/img/logo.svg" alt=""><span><b>Kali Security Center</b><small>Assessment &amp; Education</small></span></a>
+  <aside class="sidebar" id="sidebar" aria-label="{{ t('nav.main') }}">
+    <a class="brand" href="/" title="HackNyang KSC"><img src="/static/img/logo.svg" alt=""><span><b>HackNyang <em>KSC</em></b><small>Kali Security Center</small></span></a>
     <nav class="nav">
       {% for group, items in nav %}
       <div class="nav-group"><span>{{ t('navg.' ~ group) }}</span>
-        {% for href, key, ic, ms in items %}
-        <a href="{{ href }}" class="{% if path == href or (href != '/' and path.startswith(href ~ '/')) or (href != '/' and path == href) %}active{% endif %}">{{ m.icon(ic) }}<span>{{ t(key) }}</span>{% if ms %}<span class="tag" title="{{ t('coming_title', m=ms) }}">{{ ms }}</span>{% endif %}</a>
+        {% for href, key, ic, ms in items %}{% set on = path == href or (href != '/' and path.startswith(href ~ '/')) %}
+        <a href="{{ href }}" title="{{ t(key) }}"{% if on %} class="active" aria-current="page"{% endif %}>{{ m.icon(ic) }}<span>{{ t(key) }}</span>{% if ms %}<span class="tag" title="{{ t('coming_title', m=ms) }}">{{ ms }}</span>{% endif %}</a>
         {% endfor %}
       </div>
       {% endfor %}
     </nav>
-    <div class="sidebar-foot">v{{ version }} · {{ t('not_official') }}</div>
+    <div class="sidebar-foot"><span>v{{ version }} · {{ t('not_official') }}</span>
+      <button type="button" class="rail-toggle" data-rail-toggle aria-controls="sidebar" aria-pressed="{{ 'true' if request.cookies.get('nav') == 'mini' else 'false' }}" aria-label="{{ t('ui.rail') }}" title="{{ t('ui.rail') }}">{{ m.icon('chevron', 'sm') }}</button></div>
   </aside>
   <div class="main">
     <header class="topbar">
-      <button class="btn icon-only ghost menu-btn" aria-label="{{ t('menu') }}">{{ m.icon('menu') }}</button>
+      <button class="btn icon-only ghost menu-btn" aria-label="{{ t('menu') }}" aria-controls="sidebar" aria-expanded="false">{{ m.icon('menu') }}</button>
       <div class="proj-select">
         {{ m.icon('folder', 'sm') }}
-        <label for="project-switch" class="sr-only">{{ t('project') }}</label>
-        {% if projects %}
+        {% if projects %}<label for="project-switch" class="ctx-label" style="margin:0">{{ t('project') }}</label>
         <select id="project-switch">{% for p in projects %}<option value="{{ p.id }}" {% if project and p.id == project.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
         {% else %}<a href="/projects">{{ t('project.create_first') }}</a>{% endif %}
       </div>
       <div class="spacer"></div>
       <div class="seg" role="group" aria-label="{{ t('language') }}">
-        <button data-pref="lang" data-value="ko" aria-pressed="{{ 'true' if lang == 'ko' else 'false' }}">KO</button>
-        <button data-pref="lang" data-value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">EN</button>
+        <button data-pref="lang" data-value="ko" aria-pressed="{{ 'true' if lang == 'ko' else 'false' }}" lang="ko">KO</button>
+        <button data-pref="lang" data-value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}" lang="en">EN</button>
       </div>
       {% if theme == 'dark' %}<button class="btn icon-only ghost" data-pref="theme" data-value="light" aria-label="{{ t('theme.light') }}" title="{{ t('theme.light') }}">{{ m.icon('sun') }}</button>
       {% else %}<button class="btn icon-only ghost" data-pref="theme" data-value="dark" aria-label="{{ t('theme.dark') }}" title="{{ t('theme.dark') }}">{{ m.icon('moon') }}</button>{% endif %}
+      <span class="user-chip hide-sm" title="{{ sess.username }}"><span class="avatar" aria-hidden="true">{{ sess.username[:1] }}</span>{{ sess.username }}</span>
       <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ sess.csrf }}"><button class="btn icon-only ghost" aria-label="{{ t('logout') }}" title="{{ t('logout') }} ({{ sess.username }})">{{ m.icon('logout') }}</button></form>
     </header>
-    <main class="content">
+    <main class="content" id="main" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
   </div>
 </div>
+<div class="toasts" data-toasts role="status" aria-live="polite"></div>
+<dialog class="modal" data-confirm-dialog aria-labelledby="confirm-title">
+  <form method="dialog">
+    <div class="modal-body"><span class="modal-ic">{{ m.icon('alert') }}</span><div><h2 id="confirm-title">{{ t('ui.confirm_title') }}</h2><p data-confirm-text></p></div></div>
+    <div class="modal-actions"><button class="btn ghost" value="cancel">{{ t('ui.cancel') }}</button><button class="btn danger solid" value="ok" data-confirm-ok>{{ t('ui.confirm') }}</button></div>
+  </form>
+</dialog>
 <script src="/static/app.js?v={{ version }}"></script>
 </body>
 </html>

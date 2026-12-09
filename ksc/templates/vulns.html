@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.vulns') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('bug','sm') }} {{ t('navg.assess') }}</div><h1>{{ t('nav.vulns') }}</h1><p>{{ t('vulns.desc') }}</p></div>
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('bug','sm') }} {{ t('navg.' ~ nav_group) }}</div><h1>{{ t('nav.vulns') }}</h1><p>{{ t('vulns.desc') }}</p></div>
   <a class="btn" href="/remediation">{{ m.icon('wrench','sm') }} {{ t('nav.remediation') }}</a></div>
 {% include '_related_tools.html' %}
 {{ m.demo_banner() }}
@@ -35,7 +35,7 @@
 {% if not rows %}<div class="sample-stack">{% for tool in ['nuclei','nikto','openvas'] %}{% include '_sample.html' %}{% endfor %}</div>{% endif %}
 {% if jobs %}<section class="card" style="margin-top:1rem">
   <div class="card-head">{{ m.icon('history') }}<h2>{{ t('disc.history') | replace('Nmap', 'Nuclei / Nikto') }}</h2></div>
-  <div class="table-wrap"><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
+  <div class="table-wrap" data-grid><table><thead><tr><th>#</th><th>{{ t('job.tool') }}</th><th>{{ t('job.target') }}</th><th>{{ t('job.status') }}</th><th>{{ t('disc.result') }}</th><th>{{ t('job.time') }}</th></tr></thead><tbody>
   {% for j in jobs %}<tr><td><a href="/jobs/{{ j.id }}">#{{ j.id }}</a></td><td>{{ j.tool }}</td><td class="mono">{{ j.target }}</td><td>{{ m.status(j.status) }}</td><td>{{ t('findings.count', n=j.summary.findings) if j.summary and j.summary.findings is defined else '-' }}</td><td>{{ fmt_ts(j.created) }}</td></tr>{% endfor %}
   </tbody></table></div></section>{% endif %}
 {% endblock %}

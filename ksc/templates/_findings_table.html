@@ -1,4 +1,4 @@
-{% if rows %}<div class="table-wrap"><table>
+{% if rows %}<div class="table-wrap" data-grid><table>
   <thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('job.target') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.confidence') }}</th><th>{{ t('finding.tool') }}</th><th>{{ t('asset.last_seen') }}</th></tr></thead>
   <tbody>{% for f in rows %}<tr>
     <td>{{ m.sev(f.severity) }}</td>

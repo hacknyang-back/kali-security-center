@@ -142,6 +142,64 @@ def m4_flow(pg):
     assert "일치" in pg.inner_text("[data-verify-result]") or "matches" in pg.inner_text("[data-verify-result]"), "integrity re-check"
 
 
+def ux_flow(pg):
+    """1.4 shell/component behaviour through the real UI: confirm dialog, data grid, toasts, rail, mobile nav."""
+    print("UX checks:")
+    # confirm dialog: cancel keeps the scope entry, confirm deletes it
+    pg.goto(URL + "/projects")
+    pg.locator("a", has_text="Localhost lab").first.click()
+    pg.fill("#sv", "192.0.2.77"); pg.click("#scope .btn.primary")
+    row = pg.locator("#scope tr", has_text="192.0.2.77")
+    row.locator("form[data-confirm] button").click()
+    assert pg.locator("dialog[data-confirm-dialog][open]").is_visible(), "confirm dialog did not open"
+    pg.click("dialog[data-confirm-dialog] .btn.ghost")
+    assert row.count() == 1, "cancel still deleted the entry"
+    row.locator("form[data-confirm] button").click()
+    with pg.expect_navigation():
+        pg.click("dialog[data-confirm-dialog] [data-confirm-ok]")
+    assert pg.locator("#scope tr", has_text="192.0.2.77").count() == 0, "confirm did not delete"
+    print("  confirm dialog: cancel keeps, confirm deletes")
+    # data grid: severity sort, quick filter, row count
+    pg.goto(URL + "/jobs")
+    rows = pg.locator(".is-grid").first.locator("tbody tr:not(.grid-empty):not([hidden])")
+    n = rows.count(); assert n >= 2, "jobs grid has no rows"
+    pg.fill(".grid-bar input[type=search]", "nmap")
+    assert 0 < rows.count() < n, "quick filter did not narrow rows"
+    pg.fill(".grid-bar input[type=search]", "zz-no-such-row")
+    assert pg.locator(".grid-empty:not([hidden])").count() == 1, "no-match row missing"
+    pg.fill(".grid-bar input[type=search]", "")
+    pg.goto(URL + "/vulns")
+    th = pg.locator(".is-grid thead th").first
+    th.click(); first_asc = pg.locator(".is-grid tbody tr:not([hidden]) td").first.inner_text()
+    th.click(); first_desc = pg.locator(".is-grid tbody tr:not([hidden]) td").first.inner_text()
+    assert th.get_attribute("aria-sort") == "descending" and first_asc != first_desc, (first_asc, first_desc)
+    print(f"  data grid: filter {n}->match/no-match, severity sort {first_asc.strip()} / {first_desc.strip()}")
+    # copy feedback toast
+    pg.goto(URL + "/settings"); pg.click(".cmd [data-copy]")
+    pg.wait_for_selector(".toast.ok"); print("  copy toast shown")
+    # a failed request becomes an in-place error + toast instead of a silent failure
+    pg.goto(URL + "/discovery")
+    pg.route("**/api/nmap/preview", lambda r: r.abort())
+    pg.fill("#target", "127.0.0.1"); pg.wait_for_selector(".toast.error")
+    assert pg.is_visible("[data-cmd-error]") and pg.is_disabled("[data-run]"), "network error not shown in place"
+    pg.unroute("**/api/nmap/preview"); errors[:] = [e for e in errors if "net::" not in e]
+    print("  network failure: toast + inline error, run stays disabled")
+    # icon rail: collapses, survives reload, expands back
+    pg.goto(URL + "/"); pg.click("[data-rail-toggle]"); pg.reload()
+    assert "nav-mini" in (pg.get_attribute("html", "class") or ""), "rail state not remembered"
+    assert pg.evaluate("document.querySelector('.sidebar').getBoundingClientRect().width") < 80
+    pg.click("[data-rail-toggle]"); pg.reload()
+    assert "nav-mini" not in (pg.get_attribute("html", "class") or "")
+    print("  icon rail: collapse remembered, expand restored")
+    # phone: off-canvas menu opens with the button and closes with Escape
+    pg.set_viewport_size({"width": 420, "height": 900}); pg.goto(URL + "/")
+    pg.click(".menu-btn"); assert pg.get_attribute(".menu-btn", "aria-expanded") == "true"
+    pg.wait_for_timeout(300); assert pg.evaluate("document.querySelector('.sidebar').getBoundingClientRect().left") >= -1
+    pg.keyboard.press("Escape"); assert pg.get_attribute(".menu-btn", "aria-expanded") == "false"
+    print("  420px: menu opens, Escape closes")
+    pg.set_viewport_size({"width": 1440, "height": 900})
+
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
@@ -193,6 +251,7 @@ def main():
             m2_flow(pg)
         if os.environ.get("KSC_M4"):
             m4_flow(pg)
+        ux_flow(pg)
 
         for lang in ("ko", "en"):
             for theme in ("dark", "light"):
@@ -207,7 +266,7 @@ def main():
                     if theme == "dark" or path in ("/", "/discovery", "/learn/port-ssh"):
                         pg.screenshot(path=OUT / f"{name}-{lang}-{theme}.png", full_page=True)
         ctx.add_cookies([{"name": "lang", "value": "ko", "url": URL}, {"name": "theme", "value": "dark", "url": URL}])
-        for w, h in ((768, 1024), (390, 844)):
+        for w, h in ((768, 1024), (420, 900), (390, 844)):
             pg.set_viewport_size({"width": w, "height": h})
             for path in PAGES:
                 pg.goto(URL + path)

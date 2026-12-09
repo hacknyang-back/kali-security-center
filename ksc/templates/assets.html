@@ -8,7 +8,7 @@
     <select name="sort" style="max-width:200px">{% for k in ['ip','last','ports','risk'] %}<option value="{{ k }}" {% if sort == k %}selected{% endif %}>{{ t('sort.' ~ k) }}</option>{% endfor %}</select>
     <button class="btn">{{ m.icon('search','sm') }} {{ t('filter') }}</button>
   </form>
-  {% if rows %}<div class="table-wrap"><table>
+  {% if rows %}<div class="table-wrap" data-grid><table>
     <thead><tr><th>IP</th><th>{{ t('asset.hostname') }}</th><th>MAC / {{ t('asset.vendor') }}</th><th>{{ t('asset.os') }}</th><th>{{ t('asset.open_ports') }}</th><th class="num">{{ t('kpi.findings') }}</th><th>{{ t('asset.last_seen') }}</th></tr></thead>
     <tbody>{% for a in rows %}<tr>
       <td><a class="mono" href="/assets/{{ a.id }}"><b>{{ a.ip }}</b></a>{% if a.is_sample %} <span class="edu-label">{{ t('sample') }}</span>{% endif %}</td>

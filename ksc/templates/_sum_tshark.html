@@ -14,6 +14,6 @@
     <p class="help learn-only">{{ t('tr.visible.help') }}</p></div>
 </div>
 <h3 style="margin-top:.8rem">{{ t('tr.flows') }}</h3>
-<div class="table-wrap"><table><thead><tr><th>A</th><th></th><th>B</th><th>{{ t('tr.packets') }}</th><th>{{ t('tr.bytes') }}</th><th>{{ t('tr.protocols') }}</th></tr></thead><tbody>
+<div class="table-wrap" data-grid><table><thead><tr><th>A</th><th></th><th>B</th><th>{{ t('tr.packets') }}</th><th>{{ t('tr.bytes') }}</th><th>{{ t('tr.protocols') }}</th></tr></thead><tbody>
 {% for c in s.conversations %}<tr><td class="mono">{{ c.a }}</td><td>⇄</td><td class="mono">{{ c.b }}</td><td>{{ c.packets }}</td><td>{{ c.bytes }}</td><td>{% for p in c.protos %}<span class="chip">{{ p }}</span> {% endfor %}</td></tr>{% endfor %}
 </tbody></table></div>

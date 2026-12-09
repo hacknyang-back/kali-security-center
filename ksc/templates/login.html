@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="{{ lang }}" data-theme="{{ theme }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ t('login') }} · KSC</title><link rel="icon" href="/static/img/logo.svg"><link rel="stylesheet" href="/static/app.css?v={{ version }}"></head>
+<title>{{ t('login') }} · HackNyang KSC</title><link rel="icon" href="/static/img/logo.svg"><link rel="preload" href="/static/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/app.css?v={{ version }}"></head>
 <body>
 <div class="center-page">
   <div class="login-box">
-    <div class="brandmark"><img src="/static/img/logo.svg" alt="HackNyang logo"><h1>Kali Security Center</h1><p>Security Assessment &amp; Education Platform</p></div>
+    <div class="brandmark"><img src="/static/img/logo.svg" alt=""><h1>HackNyang KSC</h1><p>Kali Security Center · Security Assessment &amp; Education</p></div>
     <form class="card" method="post" action="/login">
-      {% if error %}<div class="alert error" role="alert">{{ t('login.err.' ~ error) }}</div>{% endif %}
+      {% if error %}<div class="alert error" role="alert"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#alert"/></svg><span>{{ t('login.err.' ~ error) }}</span></div>{% endif %}
       <div class="field"><label for="u">{{ t('username') }}</label><input id="u" type="text" name="username" value="admin" autocomplete="username" required></div>
       <div class="field"><label for="p">{{ t('password') }}</label><input id="p" type="password" name="password" autocomplete="current-password" required autofocus></div>
-      <button class="btn primary" style="width:100%">{{ t('login') }}</button>
+      <button class="btn primary lg" style="width:100%">{{ t('login') }}</button>
       <p class="help" style="margin-top:.9rem">{{ t('login.help') }}</p>
     </form>
     <p class="help" style="text-align:center;margin-top:1rem">v{{ version }} · {{ t('not_official') }}</p>

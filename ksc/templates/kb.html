@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block title %}{{ t('nav.kb') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('library','sm') }} {{ t('navg.knowledge') }}</div><h1>{{ t('nav.kb') }}</h1><p>{{ t('kb.desc') }}</p></div>
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('library','sm') }} {{ t('navg.' ~ nav_group) }}</div><h1>{{ t('nav.kb') }}</h1><p>{{ t('kb.desc') }}</p></div>
   <span class="help">{{ t('kb.updated') }} {{ kb.updated }} · {{ t('kb.offline') }}</span></div>
 
 <section class="card" style="margin-bottom:1rem">

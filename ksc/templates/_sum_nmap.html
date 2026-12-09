@@ -1,7 +1,7 @@
 {# Sample-only renderer (real nmap jobs use the asset/service tables built from XML) #}
 {% for h in s.hosts %}
 <div class="row" style="margin-bottom:.5rem"><b class="mono">{{ h.ip }}</b>{% if h.hostname %}<span class="help" style="margin:0">{{ h.hostname }}</span>{% endif %}<span class="spacer"></span><span class="help" style="margin:0">{{ t('job.closed_summary', n=h.closed) }}</span></div>
-<div class="table-wrap"><table><thead><tr><th>{{ t('asset.port') }}</th><th>{{ t('asset.state') }}</th><th>{{ t('asset.service') }}</th><th>{{ t('asset.version') }}</th><th>reason</th></tr></thead><tbody>
+<div class="table-wrap" data-grid><table><thead><tr><th>{{ t('asset.port') }}</th><th>{{ t('asset.state') }}</th><th>{{ t('asset.service') }}</th><th>{{ t('asset.version') }}</th><th>reason</th></tr></thead><tbody>
 {% for p in h.ports %}<tr><td>{{ m.port_chip(p.port, p.proto) }}</td><td><span class="badge {{ 'ok' if p.state == 'open' else 'warn' }}">{{ p.state }}</span></td><td class="mono">{{ p.name }}</td><td>{{ p.product }} {{ p.version }}</td><td class="mono help">{{ p.reason }}</td></tr>{% endfor %}
 </tbody></table></div>
 {% endfor %}

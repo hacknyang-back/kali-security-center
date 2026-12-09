@@ -19,14 +19,14 @@
     </section>
     <section class="card">
       <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('asset.services') }}</h2></div>
-      {% if svcs %}<div class="table-wrap"><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th>{{ t('asset.last_seen') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
+      {% if svcs %}<div class="table-wrap" data-grid><table><thead><tr><th>{{ t('svc.port') }}</th><th>{{ t('svc.state') }}</th><th>{{ t('svc.service') }}</th><th>{{ t('svc.version') }}</th><th>{{ t('asset.last_seen') }}</th><th class="learn-only">{{ t('svc.learn') }}</th></tr></thead><tbody>
       {% for s in svcs %}{% set c = port_card(s.port) %}<tr><td>{{ m.port_chip(s.port, s.proto) }}</td><td><span class="badge {{ 'ok' if s.state == 'open' else 'sev-info' }}">{{ s.state }}</span></td><td>{{ s.name }}</td><td>{{ s.product }} {{ s.version }}</td><td style="white-space:nowrap">{{ fmt_ts(s.last_seen) }} <a href="/jobs/{{ s.last_job_id }}">#{{ s.last_job_id }}</a></td>
       <td class="learn-only">{% if c %}<a href="/learn/{{ c.id }}">{{ L(c.title) }}</a>{% endif %}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<p class="help">{{ t('job.no_ports') }}</p>{% endif %}
     </section>
     <section class="card">
       <div class="card-head">{{ m.icon('bug') }}<h2>{{ t('asset.findings') }}</h2></div>
-      {% if findings %}<div class="table-wrap"><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.tool') }}</th></tr></thead><tbody>
+      {% if findings %}<div class="table-wrap" data-grid><table><thead><tr><th>{{ t('sev') }}</th><th>{{ t('finding.title') }}</th><th>{{ t('finding.status') }}</th><th>{{ t('finding.tool') }}</th></tr></thead><tbody>
       {% for f in findings %}<tr><td>{{ m.sev(f.severity) }}</td><td>{{ f.title }}</td><td>{{ m.fstatus(f.status) }}</td><td>{{ f.source_tool }}</td></tr>{% endfor %}</tbody></table></div>
       {% else %}<p class="help">{{ t('asset.findings.none') }}</p>{% endif %}
     </section>

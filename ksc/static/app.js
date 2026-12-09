@@ -5,21 +5,53 @@ const CSRF = document.querySelector('meta[name=csrf]')?.content || '';
 
 function setCookie(k, v) { document.cookie = `${k}=${encodeURIComponent(v)}; path=/; max-age=31536000; samesite=strict`; }
 
-async function api(url, body) {
-  const r = await fetch(url, { method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
-    body: body === undefined ? undefined : JSON.stringify(body) });
-  if (r.status === 401) { location.href = '/login'; throw new Error('auth'); }
-  return r.json();
+const L = k => document.body.dataset['l' + k[0].toUpperCase() + k.slice(1)] || k;
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// --- toasts: short, polite notifications (copy done, network/server errors) ---
+const ICON = n => `<svg class="icon sm" aria-hidden="true"><use href="/static/icons.svg#${n}"/></svg>`;
+function toast(msg, kind = 'info', ms = 4500) {
+  const box = $('[data-toasts]'); if (!box) return;
+  const t = document.createElement('div');
+  t.className = `toast ${kind}`;
+  t.innerHTML = `${ICON(kind === 'error' ? 'alert' : kind === 'ok' ? 'check' : 'info')}<span>${esc(msg)}</span><button type="button" aria-label="${esc(L('close'))}">×</button>`;
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 180); };
+  t.querySelector('button').addEventListener('click', close);
+  box.append(t); while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(close, ms);
 }
 
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// Every JSON call goes through here. A network failure or a non-JSON server error becomes a normal
+// {error, message} result (so the form shows it in place) and a toast — never an unhandled rejection.
+async function api(url, body) {
+  let r;
+  try {
+    r = await fetch(url, { method: body === undefined ? 'GET' : 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+      body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch { toast(L('neterr'), 'error'); return { error: 'network', message: L('neterr') }; }
+  if (r.status === 401) { location.href = '/login'; throw new Error('auth'); }
+  try { return await r.json(); } catch { toast(`${L('srverr')} (HTTP ${r.status})`, 'error'); return { error: 'server', message: `${L('srverr')} (HTTP ${r.status})` }; }
+}
+async function postForm(url, fd) {
+  try { return await (await fetch(url, { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json(); }
+  catch { toast(L('neterr'), 'error'); return { error: 'network', message: L('neterr') }; }
+}
+const busy = (btn, on) => { if (btn) { btn.disabled = on; on ? btn.setAttribute('aria-busy', 'true') : btn.removeAttribute('aria-busy'); } };
 
 // --- preferences (cookies, read server-side) ---
 $$('[data-pref]').forEach(b => b.addEventListener('click', () => { setCookie(b.dataset.pref, b.dataset.value); location.reload(); }));
 $('#project-switch')?.addEventListener('change', e => { setCookie('project', e.target.value); location.reload(); });
-$('.menu-btn')?.addEventListener('click', () => document.body.classList.toggle('nav-open'));
-document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar, .menu-btn')) document.body.classList.remove('nav-open'); });
+// --- navigation: off-canvas on small screens, collapsible icon rail on desktop (remembered in a cookie) ---
+const menuBtn = $('.menu-btn');
+const setNav = open => { document.body.classList.toggle('nav-open', open); menuBtn?.setAttribute('aria-expanded', open); if (open) $('.nav a.active, .nav a')?.focus(); };
+menuBtn?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar, .menu-btn')) setNav(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setNav(false); menuBtn?.focus(); } });
+$('[data-rail-toggle]')?.addEventListener('click', e => {
+  const mini = document.documentElement.classList.toggle('nav-mini');
+  setCookie('nav', mini ? 'mini' : 'full'); e.currentTarget.setAttribute('aria-pressed', mini);
+});
 
 // --- copy buttons ---
 document.addEventListener('click', async e => {
@@ -31,10 +63,27 @@ document.addEventListener('click', async e => {
     const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
   }
   const old = b.innerHTML; b.innerHTML = '✓'; setTimeout(() => b.innerHTML = old, 1200);
+  toast(L('copied'), 'ok', 1800);
 });
 
-// --- confirm forms ---
-document.addEventListener('submit', e => { const m = e.target.dataset.confirm; if (m && !confirm(m)) e.preventDefault(); });
+// --- confirm forms: an accessible <dialog> instead of window.confirm(); plain POST forms show a busy button ---
+const dlg = $('[data-confirm-dialog]');
+document.addEventListener('submit', e => {
+  const f = e.target, m = f.dataset.confirm;
+  if (m && !f.dataset.confirmed) {
+    e.preventDefault();
+    if (!dlg?.showModal) { if (confirm(m)) { f.dataset.confirmed = '1'; f.requestSubmit(); } return; }
+    $('[data-confirm-text]', dlg).textContent = m;
+    dlg.returnValue = '';
+    dlg.showModal(); $('.btn.ghost', dlg).focus();
+    dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok') { f.dataset.confirmed = '1'; f.requestSubmit(); } }, { once: true });
+    return;
+  }
+  delete f.dataset.confirmed;
+  // forms handled in JS call preventDefault first (their listeners run before this bubbling one)
+  if (!e.defaultPrevented && f.method === 'post') setTimeout(() => busy(e.submitter || $('button:not([type=button])', f), true));
+});
+window.addEventListener('pageshow', e => { if (e.persisted) $$('[aria-busy=true]').forEach(b => busy(b, false)); });
 
 // --- quiz ---
 $$('.quiz').forEach(q => $$('.choice', q).forEach((c, i) => c.addEventListener('click', () => {
@@ -52,6 +101,7 @@ function watchJob(root) {
   cancel?.addEventListener('click', async () => { cancel.disabled = true; await api(`/api/jobs/${id}/cancel`, {}); });
   async function tick() {
     const j = await api(`/api/jobs/${id}?offset=${offset}`);
+    if (j.error) { setTimeout(tick, 3000); return; }  // connection lost: keep the last output and try again
     if (j.output) { const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 30; out.textContent += j.output; if (stick) out.scrollTop = out.scrollHeight; }
     offset = j.offset;
     if (status) { status.className = `badge st-${j.status}`; status.textContent = root.dataset['l' + j.status[0].toUpperCase() + j.status.slice(1)] || j.status; }
@@ -84,11 +134,14 @@ function toolForm(form) {
     }
     return { target: form.elements.target.value.trim(), options: opts };
   }
-  let t;
+  let t, seq = 0;
   async function update() {
-    const p = payload();
-    if (!p.target) { cmdEl.textContent = form.dataset.placeholder; exEl.innerHTML = ''; errEl.hidden = true; runBtn.disabled = true; return; }
+    const p = payload(), mine = ++seq;
+    if (!p.target) { cmdEl.classList.remove('pending'); cmdEl.textContent = form.dataset.placeholder; exEl.innerHTML = ''; errEl.hidden = true; runBtn.disabled = true; return; }
+    cmdEl.classList.add('pending');
     const r = await api(`/api/${kind}/preview`, p);
+    if (mine !== seq) return;  // a newer keystroke already asked again; drop this stale answer
+    cmdEl.classList.remove('pending');
     if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; runBtn.disabled = true; cmdEl.textContent = '—'; exEl.innerHTML = ''; return; }
     errEl.hidden = true; runBtn.disabled = !!r.demo || 'busy' in form.dataset;  // demo preview (no project) can never run; busy = this step's job is still running
     cmdEl.textContent = r.display;
@@ -96,9 +149,9 @@ function toolForm(form) {
   }
   form.addEventListener('input', () => { clearTimeout(t); t = setTimeout(update, 250); });
   form.addEventListener('submit', async e => {
-    e.preventDefault(); runBtn.disabled = true;
+    e.preventDefault(); busy(runBtn, true);
     const r = await api(`/api/${kind}/run`, payload());
-    if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; runBtn.disabled = false; return; }
+    if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; busy(runBtn, false); return; }
     goJob(form, r.job);
   });
   update();
@@ -123,6 +176,11 @@ $$('[data-steps]').forEach(v => {
   $('[data-step-prev]', ctrl)?.addEventListener('click', () => { stop(); show(Math.max(i - 1, 0)); });
   $('[data-step-replay]', ctrl)?.addEventListener('click', () => { stop(); show(0); start(); });
   play?.addEventListener('click', () => timer ? stop() : start());
+  // arrow keys step through the diagram while focus is anywhere inside its box
+  ctrl.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea, select') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); stop(); show(e.key === 'ArrowRight' ? Math.min(i + 1, caps.length - 1) : Math.max(i - 1, 0));
+  });
   show(0);
 });
 $('[data-print]')?.addEventListener('click', () => print());
@@ -132,12 +190,11 @@ $$('form[data-crypto]').forEach(form => form.addEventListener('submit', async e 
   e.preventDefault();
   const kind = form.dataset.crypto, out = $('[data-out]', form), errEl = $('[data-err]', form);
   let r;
-  if (kind === 'file') {
-    const fd = new FormData(form);
-    r = await (await fetch('/api/crypto/file', { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json();
-  } else {
-    r = await api(`/api/crypto/${kind}`, kind === 'hash' ? { text: form.elements.text.value } : { pem: form.elements.pem.value });
-  }
+  const btn = e.submitter || $('button.primary', form);
+  busy(btn, true);
+  if (kind === 'file') r = await postForm('/api/crypto/file', new FormData(form));
+  else r = await api(`/api/crypto/${kind}`, kind === 'hash' ? { text: form.elements.text.value } : { pem: form.elements.pem.value });
+  busy(btn, false);
   if (errEl) errEl.hidden = !r.error;
   if (r.error) { if (errEl) errEl.querySelector('span').textContent = r.message; out.hidden = true; return; }
   for (const el of $$('[data-k]', form)) el.textContent = r[el.dataset.k] ?? '';
@@ -151,15 +208,16 @@ $$('form[data-upload]').forEach(form => form.addEventListener('submit', async e 
   e.preventDefault();
   const btn = $('button.primary', form), errEl = $('[data-err]', form), fd = new FormData(form);
   fd.append('kind', form.dataset.upload);
-  btn.disabled = true;
-  const r = await (await fetch('/api/evidence', { method: 'POST', headers: { 'X-CSRF-Token': CSRF }, body: fd })).json();
-  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; btn.disabled = false; return; }
+  busy(btn, true);
+  const r = await postForm('/api/evidence', fd);
+  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; busy(btn, false); return; }
   goJob(form, r.job);
 }));
 $$('form[data-run-local]').forEach(form => form.addEventListener('submit', async e => {
   e.preventDefault();
+  const btn = e.submitter || $('button', form); busy(btn, true);
   const r = await api(form.dataset.runLocal, {}), errEl = $('[data-err]', form);
-  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; return; }
+  if (r.error) { errEl.hidden = false; errEl.querySelector('span').textContent = r.message; busy(btn, false); return; }
   goJob(form, r.job);
 }));
 
@@ -188,8 +246,10 @@ $$('form[data-run-local]').forEach(form => form.addEventListener('submit', async
     clearTimeout(timer);
     if (paused || document.hidden) return;
     let s;
-    try { s = await api('/api/system'); } catch { timer = setTimeout(tick, 5000); return; }
+    try { s = await api('/api/system'); } catch { s = { error: 'network' }; }
+    if (s.error) { timer = setTimeout(tick, 5000); return; }
     for (const [k, v] of [['cpu', s.cpu], ['rx', s.net.rx], ['tx', s.net.tx]]) { hist[k].push(v); if (hist[k].length > N) hist[k].shift(); }
+    if (hist.cpu.length > 1) root.dataset.ready = '';
     set('cpu', `${s.cpu}%`); set('load', s.load.join(' · ')); draw('cpu', 100);
     set('mem.pct', `${s.mem.pct}%`); set('mem.used', fb(s.mem.used)); set('swap', `${fb(s.mem.swap_used)} / ${fb(s.mem.swap_total)}`); bar('[data-bar="mem"]', s.mem.pct);
     s.disks.forEach((d, i) => { bar(`[data-bar="disk${i}"]`, d.pct); set(`disk${i}`, `${fb(d.used)} / ${fb(d.total)}`); });
@@ -215,3 +275,72 @@ $$('form[data-run-local]').forEach(form => form.addEventListener('submit', async
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   tick();
 })();
+
+// --- data grids: [data-grid] tables get column sort, a quick filter and paging. The server still renders every row
+// and its own filters (GET forms) stay authoritative; this only rearranges what is already on the page. ---
+const SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+function cellKey(td) {
+  if (!td) return '';
+  const sev = td.querySelector('.badge[class*="sev-"]');
+  if (sev) { const m = sev.className.match(/sev-(\w+)/); if (m && m[1] in SEV_RANK) return SEV_RANK[m[1]]; }
+  const t = (td.dataset.v ?? td.textContent).trim();
+  const ip = t.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)/);
+  if (ip) return ip.slice(1).map(o => o.padStart(3, '0')).join('.');  // 10.0.0.9 before 10.0.0.10
+  const n = t.replace(/^#/, '').replace(/[,%\s]|(KiB|MiB|GiB|B)$/g, '');
+  return t !== '' && t !== '-' && !isNaN(n) && !/^\d+\.\d+\.\d+/.test(t) ? +n : t.toLowerCase();
+}
+function dataGrid(wrap) {
+  const table = $('table', wrap), tbody = table?.tBodies[0];
+  if (!tbody || !table.tHead) return;
+  const rows = [...tbody.rows], ths = [...table.tHead.rows[0].cells], size0 = +wrap.dataset.gridPage || 25;
+  rows.forEach(r => [...r.cells].forEach((td, i) => { if (ths[i]) td.dataset.label = ths[i].textContent.trim(); }));
+  wrap.classList.add('is-grid');
+  if (rows.length < 2) return;
+  let size = size0, pageNo = 0, q = '', shown = rows;
+  const cols = ths.length;
+  let bar, count, pager, info, prev, next;
+  if (rows.length > 8) {
+    bar = document.createElement('div'); bar.className = 'grid-bar';
+    // a card that already has the server-side search keeps that one search box; the grid only adds the count
+    const serverSearch = wrap.closest('.card, section')?.querySelector('form[method=get] input[type=search]');
+    bar.innerHTML = (serverSearch ? '' : `<input type="search" aria-label="${esc(L('filter'))}" placeholder="${esc(L('filter'))}">`) + '<span class="grid-count" aria-live="polite"></span>';
+    wrap.before(bar); count = $('.grid-count', bar);
+    $('input', bar)?.addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); pageNo = 0; render(); });
+  }
+  if (rows.length > size0) {
+    pager = document.createElement('div'); pager.className = 'grid-pager';
+    pager.innerHTML = `<label class="help" style="margin:0">${esc(L('perpage'))} <select>${[25, 50, 100].map(n => `<option ${n === size0 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <button type="button" class="btn sm" data-pg="-1">‹ ${esc(L('prev'))}</button><span class="pg-info"></span><button type="button" class="btn sm" data-pg="1">${esc(L('next'))} ›</button>`;
+    wrap.after(pager); info = $('.pg-info', pager); [prev, next] = $$('[data-pg]', pager);
+    $('select', pager).addEventListener('change', e => { size = +e.target.value; pageNo = 0; render(); });
+    pager.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) { pageNo += +b.dataset.pg; render(); wrap.scrollIntoView({ block: 'nearest' }); } });
+  }
+  const empty = Object.assign(document.createElement('tr'), { className: 'grid-empty', hidden: true });
+  empty.innerHTML = `<td colspan="${cols}">${esc(L('nomatch'))}</td>`; tbody.append(empty);
+  function render() {
+    shown = q ? rows.filter(r => r.textContent.toLowerCase().includes(q)) : rows;
+    const pages = Math.max(1, Math.ceil(shown.length / size));
+    pageNo = Math.min(Math.max(pageNo, 0), pages - 1);
+    const from = pager ? pageNo * size : 0, to = pager ? from + size : shown.length;
+    const vis = new Set(shown.slice(from, to));
+    rows.forEach(r => { r.hidden = !vis.has(r); });
+    empty.hidden = shown.length > 0;
+    if (count) count.textContent = q ? `${shown.length} / ${rows.length} ${L('rows')}` : `${rows.length} ${L('rows')}`;
+    if (pager) { info.textContent = `${shown.length ? from + 1 : 0}–${Math.min(to, shown.length)} / ${shown.length}`; prev.disabled = pageNo === 0; next.disabled = pageNo >= pages - 1; }
+  }
+  ths.forEach((th, i) => {
+    if (th.hasAttribute('data-nosort') || !th.textContent.trim()) return;
+    th.dataset.sort = ''; th.tabIndex = 0; th.setAttribute('role', 'columnheader');
+    const go = () => {
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      ths.forEach(h => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', dir);
+      const k = r => cellKey(r.cells[i]);
+      rows.sort((a, b) => { const x = k(a), y = k(b); const c = typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : 0) : (typeof x === 'number' ? -1 : 1); return dir === 'ascending' ? c : -c; });
+      rows.forEach(r => tbody.insertBefore(r, empty)); pageNo = 0; render();
+    };
+    th.addEventListener('click', go);
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  render();
+}
+$$('[data-grid]').forEach(dataGrid);

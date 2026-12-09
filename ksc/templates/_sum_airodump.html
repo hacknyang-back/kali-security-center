@@ -1,4 +1,4 @@
-<div class="table-wrap"><table><thead><tr><th>ESSID</th><th>BSSID</th><th>Ch</th><th>{{ t('wl.privacy') }}</th><th>Cipher</th><th>Auth</th><th>Power</th></tr></thead><tbody>
+<div class="table-wrap" data-grid><table><thead><tr><th>ESSID</th><th>BSSID</th><th>Ch</th><th>{{ t('wl.privacy') }}</th><th>Cipher</th><th>Auth</th><th>Power</th></tr></thead><tbody>
 {% for a in s.aps %}{% set bad = 'OPN' in a.Privacy or 'WEP' in a.Privacy or a.Cipher == 'TKIP' %}<tr><td>{{ a.ESSID or '(hidden)' }}</td><td class="mono">{{ a.BSSID }}</td><td>{{ a.channel }}</td>
   <td><span class="badge {{ 'sev-high' if 'WEP' in a.Privacy else ('sev-medium' if bad else 'ok') }}">{{ a.Privacy }}</span></td><td>{{ a.Cipher }}</td><td>{{ a.Authentication }}</td><td>{{ a.Power }}</td></tr>{% endfor %}
 </tbody></table></div>

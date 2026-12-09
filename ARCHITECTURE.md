@@ -15,7 +15,8 @@ ksc/
   webtools.py / evidence.py / imports.py   web tools, evidence store + tshark/exiftool/dumpcap, result importers
   i18n.py       locales/*.json {key: [ko, en]}
   templates/    Jinja2 pages, macros.html (badges, cmd block, learn panel), _viz_*.html concept diagrams
-  static/       app.css (tokens, dark/light), app.js (prefs, live jobs, command preview, quiz, step viz), icons.svg, img/
+  static/       app.css (one token layer, dark/light), app.js (prefs, live jobs, command preview, quiz, step viz, toasts,
+                confirm <dialog>, busy buttons, data grids), icons.svg, img/, fonts/ (Pretendard + JetBrains Mono, OFL, local)
 ```
 Flow of a tool run: form → `POST /api/<tool>/preview` (scope.check + build → argv/display/explain) →
 `POST /api/<tool>/run` → `runner.submit(argv, pre=re-check)` → thread runs argv → parser → DB → pages read DB only.
@@ -42,3 +43,10 @@ grade A additionally needs a runner spec in `TOOLS`. Adding a comparison = one o
 Adding an Easy scenario = one object in easy.json (steps reuse existing endpoints). `tests/test_discovery.py` checks all references.
 
 Step-through diagrams: `_viz_<name>.html` (`data-steps`, shared `m.viz_controls()`), reused by cards and Easy steps.
+
+UI shell (1.4): `NAV` in app.py is the single menu definition (groups → items); `nav_group(path)` derives the breadcrumb group for every page
+(longest matching menu prefix). The sidebar rail is always HackNyang navy; `nav=mini` cookie collapses it to icons (desktop only).
+Client behaviours are progressive enhancements over server-rendered HTML: `[data-grid]` tables get sort/quick filter/paging (server GET filters
+stay authoritative; rows are never fetched by JS), `form[data-confirm]` opens the shared `<dialog data-confirm-dialog>`, every JSON call goes through
+`api()` which turns network/server failures into `{error, message}` + a toast. UI strings for these live in `locales/ux.json`, passed to JS as
+`data-l-*` attributes on `<body>` (no inline script, CSP unchanged).
