@@ -3,8 +3,10 @@ import hashlib
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -17,7 +19,15 @@ from fastapi.templating import Jinja2Templates
 from . import VERSION, auth, content, db, easy, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, webtools
 
 BASE = Path(__file__).parent
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    yield
+    runner.shutdown()  # tools run in their own process group: stop them with the server, never leave them orphaned
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 tpl = Jinja2Templates(directory=BASE / "templates")
 tpl.env.filters["fromjson"] = json.loads
@@ -141,7 +151,9 @@ async def guard(req: Request, call_next):
             token = (parse_qs((await req.body()).decode("utf-8", "replace")).get("csrf") or [None])[0]
         if not _same_origin(req) or token != sess["csrf"]:
             return Response("CSRF check failed", status_code=403)
-    if sess["must_change"] and path not in ("/account/password", "/logout") and req.method == "GET":
+    if sess["must_change"] and path not in ("/account/password", "/logout"):
+        if req.method != "GET":  # the one-time password only allows changing it
+            return JSONResponse({"error": "must_change"}, status_code=403) if path.startswith("/api/") else RedirectResponse("/account/password", status_code=303)
         return RedirectResponse("/account/password", status_code=303)
     resp = await call_next(req)
     resp.headers["X-Frame-Options"] = "DENY"
@@ -201,7 +213,7 @@ def pw_change(req: Request, current: str = Form(...), new: str = Form(...), conf
         return RedirectResponse("/account/password?e=mismatch", status_code=303)
     if len(new) < 10 or new == current:
         return RedirectResponse("/account/password?e=weak", status_code=303)
-    auth.change_password(u["id"], new)
+    auth.change_password(u["id"], new, keep=req.state.sess["token"])
     db.audit(u["username"], "password_changed")
     return RedirectResponse("/account/password?ok=1", status_code=303)
 
@@ -320,6 +332,17 @@ def project_edit(req: Request, pid: int, name: str = Form(...), purpose: str = F
 def project_delete(req: Request, pid: int, confirm: str = Form("")):
     p = db.one("SELECT * FROM projects WHERE id=?", pid)
     if p and confirm == p["name"]:
+        for j in db.q("SELECT id FROM jobs WHERE project_id=? AND status IN ('queued','running')", pid):
+            runner.cancel(j["id"])
+        # raw tool output and evidence files go with the project ("assets and results are deleted together")
+        dirs = [r["out_dir"] for r in db.q("SELECT out_dir FROM jobs WHERE project_id=?", pid)]
+        dirs += [str(Path(r["path"]).parent) for r in db.q("SELECT path FROM evidence WHERE project_id=? AND path IS NOT NULL", pid)]
+        for d in dirs:
+            if d and Path(d).resolve().is_relative_to(db.DATA_DIR.resolve()) and Path(d).resolve() != db.DATA_DIR.resolve():
+                shutil.rmtree(d, ignore_errors=True)
+        db.run("DELETE FROM jobs WHERE project_id=?", pid)
+        db.run("DELETE FROM evidence WHERE project_id=?", pid)
+        db.run("DELETE FROM easy_progress WHERE project_id=?", pid)
         db.run("DELETE FROM projects WHERE id=?", pid)
         db.audit(req.state.sess["username"], "project_delete", p["name"])
         r = RedirectResponse("/projects", status_code=303)
@@ -641,6 +664,8 @@ def evidence_verify(req: Request, eid: int, next: str = Form("")):
     if ev:
         ok = evidence.verify(ev)
         db.audit(req.state.sess["username"], "evidence_verify", f"#{eid} {ev['name']} {'match' if ok else 'MISMATCH'}")
+    if not next.startswith("/easy"):
+        return back(req, "/forensics", verified=eid)  # area pages (traffic, forensics) show the result where it was asked
     dest = easy.safe_next(next, "/forensics")
     return RedirectResponse(f"{dest}{'&' if '?' in dest else '?'}verified={eid}", status_code=303)
 

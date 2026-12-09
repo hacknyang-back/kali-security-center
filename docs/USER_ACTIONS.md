@@ -4,7 +4,7 @@
 
 ```bash
 # M2/M4 연동 도구 (설치 후 Tool Center에서 '다시 감지')
-sudo apt install -y lynis trivy testssl.sh
+sudo apt install -y lynis trivy testssl.sh   # 2026-12-09 감사 시점: lynis·trivy·checkov는 이미 설치되어 있음
 # Checkov (IaC 점검, apt 패키지 없음)
 sudo apt install -y pipx && pipx install checkov
 ```

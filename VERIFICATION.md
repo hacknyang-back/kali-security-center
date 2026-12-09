@@ -115,3 +115,10 @@
   768/420/390px 가로 스크롤 0, 콘솔·HTTP 오류 0, 새 UX 검사 6종(확인 대화상자·표 필터/정렬·복사 알림·네트워크 오류·레일·모바일 메뉴) 통과
 - 전후 캡처·시각 검토 3회·발견/수정 문제·미확인 항목: docs/ui/README.md
 - 미확인: 실제 화면 낭독기, Firefox/Safari, 실제 휴대폰 기기, 고대비·200% 확대
+
+## 2026-12-09 — 1.4.1 기능 실증 감사
+- 상세: `docs/verification/FUNCTIONAL_AUDIT.md`(70개 기능 6단계), `REMEDIATION_REPORT.md`(결함 13건: 수정 12, 기록 1), `REGRESSION_REPORT.md`
+- 실제 실행: nmap(-sT/-sS/-sn, 20/100/전체 포트), curl, sslscan, whatweb, nikto, nuclei(4분 49초), lynis 3.1.7(일반 사용자), dumpcap→tshark, exiftool,
+  trivy config·checkov 실제 출력 가져오기 — 대상은 모두 127.0.0.1 실습 서버
+- 원본 대조: nmap.xml·headers.txt·sslscan.xml·whatweb.json·nuclei.jsonl·nikto.json·lynis-report.dat ↔ DB/화면 (Nikto 13≠12, Lynis 54≠48, extraports 결함 발견 후 수정 → 일치)
+- 장애 사례: 취소·타임아웃·미설치·서버 종료 중 작업·이중 실행·잘못된 파일·범위 밖 포트·변조 증거

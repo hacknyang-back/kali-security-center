@@ -6,8 +6,8 @@ ksc/
   app.py        FastAPI routes + auth/CSRF middleware + page() render helper + NAV (incl. "coming Mx" areas)
   db.py         SQLite schema/helpers (data dir outside source tree)
   auth.py       scrypt hashes, DB sessions, per-session CSRF token, login rate limit
-  scope.py      default-deny target validation (IP/CIDR/host/URL, excludes, DNS re-resolve, public ack)
-  runner.py     job engine: argv exec, process groups, timeout, output cap, cancel, PARSERS registry
+  scope.py      default-deny target validation (IP/CIDR/host/URL, excludes, DNS re-resolve, public ack); a URL entry authorizes only its scheme+host+port
+  runner.py     job engine: argv exec, process groups, timeout, output cap, cancel, live concurrency limit, shutdown kills running tools, PARSERS registry
   nmap.py       allow-listed option builder (argv + explanations) and XML parser → assets/services
   tools.py      tool registry (content/tools.json) + dpkg/which detection
   content.py    learning cards loader (content/learn/*.json) + educational samples (content/samples.json, never stored)

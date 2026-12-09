@@ -66,5 +66,7 @@ def logout(token: str):
     db.run("DELETE FROM sessions WHERE token=?", token)
 
 
-def change_password(user_id: int, new: str):
+def change_password(user_id: int, new: str, keep: str | None = None):
+    """New hash; every other session of the user ends (a stolen session must not outlive the old password)."""
     db.run("UPDATE users SET pw_hash=?, must_change=0 WHERE id=?", hash_pw(new), user_id)
+    db.run("DELETE FROM sessions WHERE user_id=? AND token IS NOT ?", user_id, keep)

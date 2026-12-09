@@ -136,20 +136,25 @@ def _is_ip(s):
 
 
 def _load(project_id):
+    """-> allow nets (ip/cidr/host entries), deny nets, registered hostnames, URL origins {(scheme, host, port): pinned nets}.
+    A URL entry authorizes only its own origin, never the whole host (REQUIREMENTS 14.2: scheme·host·port)."""
     rows = db.q("SELECT * FROM scope WHERE project_id=?", project_id)
-    allow_nets, deny_nets, hosts, origins = [], [], set(), set()
+    allow_nets, deny_nets, hosts, origins = [], [], set(), {}
     for r in rows:
         pinned = [ipaddress.ip_network(p) for p in json.loads(r["pinned"] or "[]")]
         nets = [ipaddress.ip_network(r["value"])] if r["kind"] in ("ip", "cidr") else pinned
         if r["exclude"]:
             deny_nets += nets
             continue
+        if r["kind"] == "url":
+            sch, rest = r["value"].split("://")
+            host, port = rest.rsplit(":", 1)
+            origins[(sch, host, int(port))] = nets
+            hosts.add(host)
+            continue
         allow_nets += nets
         if r["kind"] == "host":
             hosts.add(r["value"])
-        if r["kind"] == "url":
-            origins.add(r["value"])
-            hosts.add(r["value"].split("://")[1].rsplit(":", 1)[0])
     return allow_nets, deny_nets, hosts, origins
 
 
@@ -164,17 +169,20 @@ def check(project_id: int, raw: str, want="host") -> Target:
     """Validate a job target. want='host' accepts ip/cidr/hostname, want='url' accepts http(s) URLs."""
     raw = (raw or "").strip()
     allow, deny, hosts, origins = _load(project_id)
-    if not allow:
+    if not allow and not origins:
         raise ScopeError("empty_scope")
     if not raw or raw.startswith("-") or any(c.isspace() for c in raw) or len(raw) > 300:
         raise ScopeError("invalid")
 
     if want == "url":
         scheme, host, port, path = _split_url(raw)
-        ips = _host_ips(host, hosts, allow, deny)
+        # IP/CIDR/host entries cover every port; a URL entry adds only its own scheme+host+port
+        ips = _host_ips(host, hosts, allow + origins.get((scheme, host, port), []), deny)
         url = f"{scheme}://{host}" + ("" if port == (443 if scheme == "https" else 80) else f":{port}") + path
         return Target("url", url, raw, [str(i) for i in ips], host, port, scheme)
 
+    if not allow:
+        raise ScopeError("out_of_scope")  # only URL origins are authorized: no host-level (port scan) targets
     if "/" in raw:
         try:
             net = ipaddress.ip_network(raw, strict=False)

@@ -108,7 +108,18 @@ def parse_xml(path: Path) -> list[dict]:
     return hosts
 
 
-def store(project_id: int, job_id: int, hosts: list[dict]):
+def scanned_ports(path: Path) -> dict:
+    """{proto: set(ports)} this scan probed, from <scaninfo services="1-5,22,...">."""
+    out = {}
+    for si in ET.parse(path).getroot().findall("scaninfo"):
+        ports = out.setdefault(si.get("protocol", "tcp"), set())
+        for part in filter(None, (si.get("services") or "").split(",")):
+            a, _, b = part.partition("-")
+            ports.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+def store(project_id: int, job_id: int, hosts: list[dict], scanned: dict | None = None):
     now = time.time()
     for h in hosts:
         a = db.one("SELECT id FROM assets WHERE project_id=? AND ip=?", project_id, h["ip"])
@@ -134,6 +145,11 @@ def store(project_id: int, job_id: int, hosts: list[dict]):
                       version=COALESCE(NULLIF(excluded.version,''),version), last_seen=excluded.last_seen,
                       last_job_id=excluded.last_job_id""",
                    aid, p["port"], p["proto"], p["state"], p["name"], p["product"], p["version"], now, now, job_id)
+        # ports this scan probed but summarized as <extraports> (closed/filtered) are no longer open
+        reported = {(p["port"], p["proto"]) for p in h["ports"]}
+        for s in db.q("SELECT id, port, proto FROM services WHERE asset_id=? AND state='open'", aid):
+            if s["port"] in (scanned or {}).get(s["proto"], ()) and (s["port"], s["proto"]) not in reported:
+                db.run("UPDATE services SET state='closed', last_seen=?, last_job_id=? WHERE id=?", now, job_id, s["id"])
 
 
 def parse_job(job: dict, out: Path) -> dict:
@@ -144,7 +160,7 @@ def parse_job(job: dict, out: Path) -> dict:
         hosts = parse_xml(x)
     except ET.ParseError:  # interrupted scans leave truncated XML
         return {"hosts": [], "note": "xml_incomplete"}
-    store(job["project_id"], job["id"], hosts)
+    store(job["project_id"], job["id"], hosts, scanned_ports(x))
     return {"hosts": [{"ip": h["ip"], "hostname": h["hostname"],
                        "ports": [f"{p['port']}/{p['proto']}" for p in h["ports"] if p["state"] == "open"]} for h in hosts],
             "host_count": len(hosts),

@@ -68,8 +68,7 @@ class WebCheck:
     def parse(self, job, out: Path):
         ctx = _ctx(job)
         txt = (out / "output.txt").read_text("utf-8", "replace")
-        m = re.search(r"\{\"certs\".*\}", txt)
-        meta = json.loads(m.group(0)) if m else {}
+        meta = _curl_json(txt)
         hdr_raw = (out / "headers.txt").read_text("latin-1") if (out / "headers.txt").exists() else ""
         if not hdr_raw:
             return {"error": "no_response", "curl": meta.get("errormsg")}
@@ -83,6 +82,17 @@ class WebCheck:
         return {**({"status_override": "success"} if meta.get("http_code") else {}), "status_code": meta.get("http_code"), "redirect": meta.get("redirect_url"),
                 "ssl_verify_result": meta.get("ssl_verify_result"), "ip": meta.get("remote_ip"),
                 "headers": headers["list"], "cookies": headers["cookies"], "findings": len(seen)}
+
+
+def _curl_json(txt: str) -> dict:
+    """`-w %{json}` prints one JSON object line (curl 8 starts it with "certs", 7.81 with "content_type")."""
+    for line in reversed(txt.splitlines()):
+        if line.startswith("{") and "http_code" in line:
+            try:
+                return json.loads(line)
+            except ValueError:
+                pass
+    return {}
 
 
 def analyse_headers(raw: str) -> dict:
@@ -338,7 +348,7 @@ class Nikto:
                 else:
                     kb, sev, st, conf = "", "info", "needs_review", "tentative"
                 seen.add(findings.upsert(job["project_id"], job["id"], self.id, ctx["origin"], ctx["host"], ctx["port"],
-                                         f"nikto-{v.get('id', '?')}:{url}", msg[:200], sev, ip=ctx["ip"], kb_id=kb,
+                                         f"nikto-{v.get('id', '?')}:{url}" + (f":{m.group(1).lower()}" if m else ""), msg[:200], sev, ip=ctx["ip"], kb_id=kb,
                                          evidence=ev, confidence=conf, status=st))
         findings.reconcile(job["project_id"], job["id"], self.id, ctx["origin"], seen)
         return {"findings": len(seen)}

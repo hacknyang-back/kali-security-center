@@ -9,7 +9,11 @@ running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
 case "${1:-}" in
   --reset-password) exec .venv/bin/python -m ksc --reset-password ;;
   --stop|--restart)
-    if running; then kill "$(cat "$PID")"; sleep 1; echo "KSC stopped."; fi; rm -f "$PID"
+    if running; then
+      kill "$(cat "$PID")"
+      for _ in $(seq 40); do running || break; sleep 0.25; done  # shutdown stops running tools first (up to ~5s)
+      echo "KSC stopped."
+    fi; rm -f "$PID"
     [ "$1" = --stop ] && exit 0 ;;
   "") ;;
   *) echo "usage: ./run.sh [--stop|--restart|--reset-password]"; exit 2 ;;

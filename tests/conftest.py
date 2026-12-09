@@ -26,7 +26,7 @@ def client():
     r = c.post("/login", data={"username": "admin", "password": pw}, follow_redirects=False)
     assert r.status_code == 303
     u = db.one("SELECT id FROM users")
-    auth.change_password(u["id"], "a-much-better-password")
+    auth.change_password(u["id"], "a-much-better-password", keep=c.cookies.get("ksc_session"))
     html = c.get("/").text
     c.headers["X-CSRF-Token"] = re.search(r'name="csrf" content="([^"]+)"', html).group(1)
     return c

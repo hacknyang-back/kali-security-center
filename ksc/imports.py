@@ -181,7 +181,7 @@ def lynis(path: Path):
         for p in items:
             tid, text = p[0], p[1] if len(p) > 1 else ""
             detail = p[2] if len(p) > 2 and p[2] not in ("-", "") else ""
-            out.append(dict(target=host, host_key=host, port=None, rule_id=f"lynis-{tid}:{detail}", title=f"{text} [{tid}]", severity=sev,
+            out.append(dict(target=host, host_key=host, port=None, rule_id=f"lynis-{tid}:{detail or text[:120]}", title=f"{text} [{tid}]", severity=sev,
                             evidence=f"{tid}: {text}" + (f"\ndetail: {detail}" if detail else ""),
                             remediation=p[3] if len(p) > 3 and p[3] not in ("-", "") else f"https://cisofy.com/lynis/controls/{tid}/"))
     return {"host": host, "os": kv.get("os_name") or kv.get("os"), "lynis": kv.get("lynis_version"), "hardening_index": kv.get("hardening_index"),
@@ -261,7 +261,7 @@ def run(project_id, kind, ev, actor) -> int:
         summary, items = parser(Path(ev["path"]))
         summary["findings"] = store(project_id, jid, kind, items)
         db.run("UPDATE jobs SET status='success', exit_code=0, finished=?, summary=? WHERE id=?", time.time(), json.dumps(summary), jid)
-    except (ValueError, KeyError, TypeError, ET.ParseError) as e:
-        db.run("UPDATE jobs SET status='failed', finished=?, error=? WHERE id=?", time.time(), f"parse_error: {e}"[:300], jid)
+    except Exception as e:  # any unexpected file shape: the job row must still reach a final state
+        db.run("UPDATE jobs SET status='failed', finished=?, error=? WHERE id=?", time.time(), f"parse_error: {type(e).__name__}: {e}"[:300], jid)
     db.audit(actor, "import", f"{kind} {ev['name']} job #{jid}")
     return jid

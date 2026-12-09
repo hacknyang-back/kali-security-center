@@ -12,6 +12,7 @@ Version: see `VERSION` · Updated: 2026-12-09
 | M4 확장 영역 | ✅ 완료·검증 (7개 영역 실제 실행/가져오기 + 증거 보관소 + 교육 카드 8) |
 | 1.2 Easy Center·교육 경험 | ✅ 완료·검증 (가이드 실습 11종, 학습/Pro 통합, 시각화 14종, 콘텐츠 검증 기록) |
 | 1.3 Tool Discovery·1차 마무리 | ✅ 완료·검증 (도구 88·비교 10, 11개 메뉴 관련 도구, 활용 방식 4종, 링크·출력 형식 검증) |
+| 1.4.1 기능 실증 감사·결함 수정 | ✅ 완료·검증 (70개 기능 6단계 실측, 결함 12건 수정·재검증, 회귀 테스트 19 — docs/verification/) |
 | 1.4 엔터프라이즈 UI/UX 고도화 | ✅ 완료·검증 (디자인 토큰 통합·로컬 글꼴, 메뉴 재분류·아이콘 레일, 대시보드 위계, 표 정렬/필터/페이지, 알림·모달·로딩, 420px — docs/ui/) |
 
 ## 구현됨 (실제 동작)
@@ -90,7 +91,8 @@ Version: see `VERSION` · Updated: 2026-12-09
 2. 실제 출력 확인이 남은 가져오기: Suricata eve.json·PingCastle XML·Checkov·airodump-ng·OpenVAS(실 센서·도메인·장비 필요)
 3. Easy Center: HTTPS 실습 노드에서 sslscan 단계, Nuclei 재검증 단계, Trivy 직접 실행 시나리오
 4. 후보: BloodHound/Kismet/MobSF 가져오기, 보고서에 Easy Center 실습 요약
-5. 버그: curl 7.81(Ubuntu)에서 웹 점검의 상태 코드·IP·인증서 검증 값이 비어 있음 — `webtools.py` 정규식이 curl 8의 `certs` 첫 키를 가정
+5. curl 7.81(Ubuntu 22.04) 실물에서 웹 점검 확인(1.4.1에서 파서 수정, 형식은 자동 테스트로만 확인)
 6. README 스크린샷 중 nmap 실행·자산 화면은 실제 Kali에서 추가 촬영 필요
 7. README 스크린샷(docs/screenshots/)을 1.4 화면으로 다시 촬영(현재 새 화면은 docs/ui/after/에만 있음)
-- 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 8분; 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음
+8. 감사 미수정 Low(AUD-13): 조작된 요청(숫자 아닌 설정 값 등)에 FastAPI 기본 422 JSON — docs/verification/REMEDIATION_REPORT.md
+- 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 5~8분; SIGKILL·전원 차단 시 실행 중 도구는 정리 불가(다음 시작 시 interrupted); 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음

@@ -1,4 +1,5 @@
 """Entry point: python -m ksc. Binds 127.0.0.1 unless KSC_BIND is set explicitly; refuses to run as root."""
+import fcntl
 import os
 import socket
 import sys
@@ -16,6 +17,20 @@ def free_port(host, start):
     sys.exit("no free port found")
 
 
+_lock_fh = None
+
+
+def single_instance():
+    """One server per data directory: a second one would mark the first one's running jobs 'interrupted'."""
+    global _lock_fh
+    db.DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    _lock_fh = open(db.DATA_DIR / "ksc.lock", "w")
+    try:
+        fcntl.flock(_lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(f"KSC is already running on {db.DATA_DIR}. Use ./run.sh --restart or stop it first.")
+
+
 def main():
     if os.geteuid() == 0:
         sys.exit("KSC must not run as root. Run ./run.sh as a normal user.")
@@ -25,6 +40,7 @@ def main():
         db.run("DELETE FROM sessions")
         print(f"admin password reset. New one-time password: {auth.ensure_admin()}")
         return
+    single_instance()
     host = os.environ.get("KSC_BIND", "127.0.0.1")
     port = free_port(host, int(os.environ.get("KSC_PORT", "8000")))
     os.environ["KSC_PORT"] = str(port)
