@@ -1,9 +1,10 @@
 # PROJECT_STATUS
 
-Version: see `VERSION` · Updated: 2026-12-09
+Version: see `VERSION` · Updated: 2026-12-10
 
 | Milestone | State |
 |---|---|
+| 1.4.2 보안 검증·Security & Trust | ✅ 완료 (10개 분야 실측, SEC-01~04 수정·재검사, /trust 화면 — docs/SECURITY_ASSURANCE_REPORT.md) |
 | M0 기반 | ✅ 완료·검증 (VERIFICATION.md) |
 | M1 핵심 진단 흐름 | ✅ 완료·검증 (Nmap 실행→XML 파싱→자산·서비스→대시보드) |
 | M2 취약점·웹·보고 | ✅ 완료·검증 (curl/sslscan/WhatWeb/Nikto/Nuclei 실행→정규화→조치→재검증→보고서) |
@@ -94,5 +95,7 @@ Version: see `VERSION` · Updated: 2026-12-09
 5. curl 7.81(Ubuntu 22.04) 실물에서 웹 점검 확인(1.4.1에서 파서 수정, 형식은 자동 테스트로만 확인)
 6. README 스크린샷 중 nmap 실행·자산 화면은 실제 Kali에서 추가 촬영 필요
 7. README 스크린샷(docs/screenshots/)을 1.4 화면으로 다시 촬영(현재 새 화면은 docs/ui/after/에만 있음)
-8. 감사 미수정 Low(AUD-13): 조작된 요청(숫자 아닌 설정 값 등)에 FastAPI 기본 422 JSON — docs/verification/REMEDIATION_REPORT.md
+8. 보안 검증 BLOCKED 항목을 메모리 4GB 이상 환경에서 재실행: 수정 후 로그인 전 ZAP 전체 재스캔, ZAP DOM XSS 규칙, 전체 `scripts/ui_check.py`(/trust 포함)
+9. 재검사 후 `ksc/content/trust.json` 갱신 → `scripts/trust_md.py` → 지문은 `python -c "from ksc import trust; print(trust.fingerprint())"`
+10. 감사 미수정 Low(AUD-13): 조작된 요청(숫자 아닌 설정 값 등)에 FastAPI 기본 422 JSON — docs/verification/REMEDIATION_REPORT.md
 - 알려진 한계: Nuclei quick 프로필도 로컬 대상에 약 5~8분; SIGKILL·전원 차단 시 실행 중 도구는 정리 불가(다음 시작 시 interrupted); 시스템 모니터는 이 호스트만 표시; 프로젝트 없이 Easy Center 진행 상태는 저장하지 않음

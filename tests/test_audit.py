@@ -197,8 +197,8 @@ def test_shutdown_during_pre_exec_check_still_kills_tool():
     try:
         runner.shutdown()
         j = _wait(jid)
+        time.sleep(1.5)  # let pre() finish while still stopping; resetting earlier would let the job start sleep afterwards
     finally:
         runner._stopping = False
-    time.sleep(0.5)
     assert j["status"] == "interrupted"
     assert subprocess.run(["pgrep", "-fx", "sleep 61"], capture_output=True).returncode == 1

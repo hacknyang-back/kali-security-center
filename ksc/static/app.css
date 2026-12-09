@@ -775,3 +775,12 @@ a.mtag:hover { text-decoration: none; filter: brightness(1.15); }
   .sidebar, .topbar, .toasts, .rt-more, .related-tools { display: none !important; }
   .app { display: block; } .content { padding: 0; animation: none; } .card { box-shadow: none; break-inside: avoid; }
 }
+
+/* ---------- Security & Trust ---------- */
+.trust-check > summary { flex-wrap: wrap; row-gap: .25rem; }
+.trust-check .trust-name { font-weight: 650; }
+.trust-check .trust-tool { font-weight: 400; }
+.trust-dl { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .45rem 1rem; margin: 0; font-size: .86rem; line-height: 1.55; }
+.trust-dl dt { color: var(--muted); font-weight: 600; }
+.trust-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .trust-dl { grid-template-columns: 1fr; } .trust-dl dd { margin-bottom: .4rem; } }

@@ -11,7 +11,7 @@ STATIC = Path(appmod.__file__).parent / "static"
 
 def test_every_menu_once_and_group_breadcrumb():
     paths = [p for _, items in appmod.NAV for p, *_ in items]
-    assert len(paths) == len(set(paths)) == 23
+    assert len(paths) == len(set(paths)) == 24
     assert set(appmod.AREA_KEYS) <= {p.strip("/") for p in paths}
     assert appmod.nav_group("/") == "overview"
     assert appmod.nav_group("/discovery") == "assess"

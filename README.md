@@ -13,7 +13,7 @@
 ![Port 8001](https://img.shields.io/badge/Port-8001-blue)
 ![Language](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-English-8957e5)
 ![Education](https://img.shields.io/badge/%EC%8B%A4%EC%8A%B5%C2%B7%EA%B5%90%EC%9C%A1-HackNyang-f59e0b)
-![Version](https://img.shields.io/badge/version-1.4.1-555)
+![Version](https://img.shields.io/badge/version-1.4.2-555)
 
 [빠른 시작](#빠른-시작) · [핵심 기능](#핵심-기능) · [화면 둘러보기](#화면-둘러보기) · [실습 흐름](#실습-흐름) · [주의사항](#주의사항) · [문서](#문서)
 
@@ -281,6 +281,7 @@ KSC_BIND=0.0.0.0 KSC_PORT=8001 ./run.sh
 | [아키텍처](ARCHITECTURE.md) | 모듈, 실행 흐름, 카탈로그와 시나리오 구조 |
 | [프로젝트 상태](PROJECT_STATUS.md) · [변경 이력](CHANGELOG.md) | 버전별 구현 현황과 남은 과제 |
 | [검증 기록](VERIFICATION.md) · [콘텐츠 검증](docs/CONTENT_VERIFICATION.md) | 자동 테스트, 브라우저 점검, 도구 출력 및 교육 자료 검증 |
+| [보안 검증 현황 (Security & Trust)](docs/SECURITY_AND_TRUST.md) | 이 프로그램 자체의 보안 검사 결과·수정 이력·미검증 항목. 앱의 관리 → 보안 검증 화면과 같은 기록 |
 | [선택 도구 안내](docs/USER_ACTIONS.md) · [문제 해결](TROUBLESHOOTING.md) | 실습 환경 준비, 선택 의존성, 설치·로그인 문제 |
 | [요구사항](docs/REQUIREMENTS.md) | 제품 요구와 개발 목표 |
 

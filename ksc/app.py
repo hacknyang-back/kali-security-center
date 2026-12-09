@@ -16,7 +16,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import VERSION, auth, content, db, easy, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, webtools
+from . import VERSION, auth, content, db, easy, evidence, findings, i18n, imports, nmap, reports, runner, scope, sysinfo, tools, trust, webtools
 
 BASE = Path(__file__).parent
 
@@ -50,7 +50,7 @@ NAV = [
     ("respond", [("/remediation", "nav.remediation", "wrench", None), ("/reports", "nav.reports", "file", None)]),
     ("knowledge", [("/learn", "nav.learn", "book", None), ("/kb", "nav.kb", "library", None),
                    ("/tools", "nav.tools", "toolbox", None)]),
-    ("system", [("/settings", "nav.settings", "settings", None), ("/about", "nav.about", "info", None)]),
+    ("system", [("/trust", "nav.trust", "shield", None), ("/settings", "nav.settings", "settings", None), ("/about", "nav.about", "info", None)]),
 ]
 # path prefix -> nav group, for breadcrumbs (longest match wins; "/" only matches itself)
 NAV_GROUP = {path: g for g, items in NAV for path, *_ in items}
@@ -124,6 +124,8 @@ def back(req: Request, default="/", **params):
     ref = req.headers.get("referer", default)
     u = urlsplit(ref)
     target = u.path or default
+    if not target.startswith("/") or target.startswith(("//", "/\\")):  # protocol-relative paths leave the site
+        target = default
     if params:
         target += "?" + "&".join(f"{k}={v}" for k, v in params.items())
     return RedirectResponse(target, status_code=303)
@@ -155,11 +157,16 @@ async def guard(req: Request, call_next):
         if req.method != "GET":  # the one-time password only allows changing it
             return JSONResponse({"error": "must_change"}, status_code=403) if path.startswith("/api/") else RedirectResponse("/account/password", status_code=303)
         return RedirectResponse("/account/password", status_code=303)
-    resp = await call_next(req)
+    return await call_next(req)
+
+
+@app.middleware("http")
+async def harden(req: Request, call_next):
+    resp = await call_next(req)  # every response, including /login and redirects, gets the same headers
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
-    resp.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"
+    resp.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
     return resp
 
 
@@ -336,9 +343,10 @@ def project_delete(req: Request, pid: int, confirm: str = Form("")):
             runner.cancel(j["id"])
         # raw tool output and evidence files go with the project ("assets and results are deleted together")
         dirs = [r["out_dir"] for r in db.q("SELECT out_dir FROM jobs WHERE project_id=?", pid)]
-        dirs += [str(Path(r["path"]).parent) for r in db.q("SELECT path FROM evidence WHERE project_id=? AND path IS NOT NULL", pid)]
-        for d in dirs:
-            if d and Path(d).resolve().is_relative_to(db.DATA_DIR.resolve()) and Path(d).resolve() != db.DATA_DIR.resolve():
+        dirs += [str(db.DATA_DIR / "evidence" / str(r["id"])) for r in db.q("SELECT id FROM evidence WHERE project_id=?", pid)]
+        stores = {(db.DATA_DIR / "jobs").resolve(), (db.DATA_DIR / "evidence").resolve()}
+        for d in dirs:  # only a per-item folder (jobs/<id>, evidence/<id>), never a whole store or anything outside it
+            if d and Path(d).resolve().parent in stores:
                 shutil.rmtree(d, ignore_errors=True)
         db.run("DELETE FROM jobs WHERE project_id=?", pid)
         db.run("DELETE FROM evidence WHERE project_id=?", pid)
@@ -886,7 +894,7 @@ async def crypto_hash(req: Request):
     b = text.encode()
     salt1, salt2 = os.urandom(8), os.urandom(8)
     scr = lambda salt: hashlib.scrypt(b, salt=salt, n=2**14, r=8, p=1, dklen=32).hex()
-    return {"md5": hashlib.md5(b).hexdigest(), "sha1": hashlib.sha1(b).hexdigest(), "sha256": hashlib.sha256(b).hexdigest(),
+    return {"md5": hashlib.md5(b, usedforsecurity=False).hexdigest(), "sha1": hashlib.sha1(b, usedforsecurity=False).hexdigest(), "sha256": hashlib.sha256(b).hexdigest(),
             "sha256_tool": _local_tool(["sha256sum"], b).split()[0],  # real coreutils result, to compare with hashlib
             "cmd": f"printf %s {shlex.quote(text)} | sha256sum",
             "scrypt": [{"salt": s.hex(), "hash": scr(s)} for s in (salt1, salt2)]}
@@ -948,6 +956,12 @@ def settings_save(req: Request, max_concurrent: int = Form(2), timeout_min: int 
     db.set_setting("max_output_mb", max(1, min(max_output_mb, 500)))
     db.audit(req.state.sess["username"], "settings", f"{max_concurrent}/{timeout_min}/{max_output_mb}")
     return RedirectResponse("/settings?ok=1", status_code=303)
+
+
+@app.get("/trust", response_class=HTMLResponse)
+def trust_page(req: Request):
+    d = trust.load()
+    return page(req, "trust.html", d=d, fp=trust.fingerprint(), statuses=trust.STATUSES)
 
 
 @app.get("/about", response_class=HTMLResponse)

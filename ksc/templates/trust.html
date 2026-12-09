@@ -1,0 +1,61 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block title %}{{ t('nav.trust') }}{% endblock %}
+{% macro st(s) %}<span class="badge {{ {'PASS':'ok','FAIL':'sev-critical','RETEST REQUIRED':'warn','MITIGATED':'sev-low','ACCEPTED RISK':'warn'}.get(s, 'sev-info') }}">{{ t('trust.st.' ~ s) }}</span>{% endmacro %}
+{% macro check(c) %}
+<details class="card trust-check" id="chk-{{ c.id }}">
+  <summary><span class="trust-name">{{ L(c.name) }}</span><span class="help trust-tool">{% for x in c.tools %}{{ x.name }}{% if x.version %} {{ x.version }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</span><span class="spacer"></span>{{ st(c.status) }}<span class="help">{{ c.date or '—' }}</span></summary>
+  <dl class="trust-dl">
+    <dt>{{ t('trust.q.what') }}</dt><dd>{{ L(c.scope) }}</dd>
+    <dt>{{ t('trust.q.result') }}</dt><dd>{{ L(c.result) }}</dd>
+    <dt>{{ t('trust.q.issues') }}</dt><dd>{{ L(c.issues) or t('trust.none') }}</dd>
+    <dt>{{ t('trust.q.fix') }}</dt><dd>{{ L(c.fix) or t('trust.none') }}</dd>
+    <dt>{{ t('trust.q.untested') }}</dt><dd>{{ L(c.untested) or t('trust.none') }}</dd>
+    {% if c.tools | selectattr('url') | list %}<dt>{{ t('trust.q.ref') }}</dt><dd>{% for x in c.tools if x.url %}<a href="{{ x.url }}" rel="noopener noreferrer" target="_blank">{{ x.name }} {{ m.icon('external','sm') }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd>{% endif %}
+  </dl>
+</details>
+{% endmacro %}
+{% block content %}
+<div class="page-head"><div class="grow"><div class="crumb">{{ m.icon('shield','sm') }} {{ t('navg.' ~ nav_group) }}</div><h1>{{ t('nav.trust') }}</h1><p>{{ t('trust.desc') }}</p></div></div>
+
+{% set same = fp == d.fingerprint %}
+<div class="alert {{ 'ok' if same else 'error' }}" data-trust-build>{{ m.icon('check' if same else 'alert') }}<span>
+  {% if same %}{{ t('trust.build.same', v=d.version) }}{% else %}{{ t('trust.build.diff', v=d.version, run=version) }}{% endif %}
+  <br><small class="mono">{{ t('trust.build.fp') }} {{ d.fingerprint[:16] }} · {{ t('trust.build.commit') }} {{ d.commit[:10] }}</small></span></div>
+{% if d.age_days > 90 %}<div class="alert warn">{{ m.icon('alert') }}<span>{{ t('trust.old', n=d.age_days) }}</span></div>{% endif %}
+
+<div class="grid g4" style="margin-bottom:1rem">
+  <div class="card kpi"><span class="label">{{ m.icon('history','sm') }}{{ t('trust.k.date') }}</span><span class="value" style="font-size:1.3rem">{{ d.verified_at }}</span><span class="sub">{{ d.product }} {{ d.version }}</span></div>
+  <div class="card kpi"><span class="label">{{ m.icon('play','sm') }}{{ t('trust.k.executed') }}</span><span class="value">{{ d.executed }} / {{ d.total }}</span><span class="sub">{{ t('trust.k.executed.sub') }}</span></div>
+  <div class="card kpi"><span class="label">{{ m.icon('alert','sm') }}{{ t('trust.k.serious') }}</span><span class="value">{{ d.open_serious | length }}</span><span class="sub">{{ t('trust.k.serious.sub') }}</span></div>
+  <div class="card kpi"><span class="label">{{ m.icon('bug','sm') }}{{ t('trust.k.fixed') }}</span><span class="value">{{ d.findings | selectattr('state', 'equalto', 'fixed') | list | length }}</span><span class="sub">{{ t('trust.k.fixed.sub') }}</span></div>
+</div>
+
+<section class="card">
+  <div class="card-head">{{ m.icon('layers') }}<h2>{{ t('trust.counts') }}</h2></div>
+  <div class="row" style="gap:.45rem;flex-wrap:wrap">{% for s in statuses %}<span class="chip">{{ st(s) }} <b class="mono">{{ d.counts[s] }}</b></span>{% endfor %}</div>
+  <p class="help" style="margin-top:.6rem">{{ t('trust.counts.help') }}</p>
+  <div class="alert" style="margin:.8rem 0 0">{{ m.icon('info') }}<span><b>{{ t('trust.scope') }}</b> {{ L(d.deploy) }}</span></div>
+</section>
+
+<h2 class="section-title">{{ t('trust.common') }}</h2>
+<p class="help">{{ t('trust.common.help') }}</p>
+{% for c in d.checks %}{{ check(c) }}{% endfor %}
+
+<h2 class="section-title">{{ t('trust.product') }}</h2>
+<p class="help">{{ t('trust.product.help') }}</p>
+{% for c in d.product_checks %}{{ check(c) }}{% endfor %}
+
+<section class="card">
+  <div class="card-head">{{ m.icon('wrench') }}<h2>{{ t('trust.history') }}</h2></div>
+  <div class="table-wrap" data-grid><table><thead><tr><th>ID</th><th>{{ t('trust.h.type') }}</th><th>{{ t('trust.h.sev') }}</th><th>{{ t('trust.h.risk') }}</th><th>{{ t('trust.h.fixed') }}</th><th>{{ t('trust.h.retest') }}</th><th>{{ t('trust.h.limit') }}</th></tr></thead><tbody>
+  {% for f in d.findings %}<tr><td class="mono">{{ f.id }}</td><td>{{ L(f.type) }}</td><td>{{ m.sev(f.severity) }}</td><td>{{ L(f.risk) }}</td><td>{% if f.state == 'fixed' %}{{ f.fixed_in }}{% else %}{{ st(f.state_status) }}{% endif %}</td><td>{{ st(f.retest) }}</td><td>{{ L(f.limits) or '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="help">{{ t('trust.history.help') }}</p>
+</section>
+
+<section class="card">
+  <div class="card-head">{{ m.icon('info') }}<h2>{{ t('trust.limits') }}</h2></div>
+  <ul>{% for x in d.limits %}<li>{{ L(x) }}</li>{% endfor %}</ul>
+  <p class="help">{{ t('trust.source') }}</p>
+</section>
+{% endblock %}

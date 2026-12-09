@@ -1,0 +1,876 @@
+{
+ "product": "HackNyang KSC Scout",
+ "version": "1.4.2",
+ "verified_at": "2026-12-09",
+ "commit": "a8357b0",
+ "fingerprint": "04504c2942fce95a78224402ad6c94a8bb5ffcb14a006e8321f63b454962b806",
+ "deploy": {
+  "ko": "1인 사용자가 자기 PC(127.0.0.1 바인딩)에서 소유하거나 허가받은 실습 대상을 진단·학습하는 용도로 검증했습니다. 인터넷에 공개하는 서버, 여러 사용자가 함께 쓰는 운영 서비스, 운영망 대상 진단 용도로는 검증하지 않았습니다. 높음 이상의 미해결 위험은 없습니다.",
+  "en": "Verified for one user on their own computer (bound to 127.0.0.1) assessing and learning on targets they own or are authorized to test. Not verified as an internet-facing server, a shared multi-user service, or for assessing production networks. No open high or critical risks."
+ },
+ "checks": [
+  {
+   "id": "sast",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "SAST · 정적 소스 보안 검사",
+    "en": "SAST · static source analysis"
+   },
+   "tools": [
+    {
+     "name": "Bandit",
+     "version": "1.9.4",
+     "url": "https://bandit.readthedocs.io/"
+    }
+   ],
+   "scope": {
+    "ko": "ksc/ 전체 Python 소스와 scripts/(개발용 스크립트), 약 3,000줄.",
+    "en": "All Python source in ksc/ and scripts/ (developer scripts), about 3,000 lines."
+   },
+   "result": {
+    "ko": "경고는 모두 실제 실행 경로를 확인해 분류했습니다. 실제 취약점으로 확정된 것은 없습니다. 주요 분류: 외부 도구 실행(B603/B607) — 셸 없이 argv 배열·허용 목록 옵션만 사용하는 설계, SQL 문자열 조립(B608) — 자리표시자 개수만 조립하고 값은 모두 매개변수로 전달, XML 파서(B314) — Expat 2.10의 엔티티 증폭 차단과 외부 엔티티 미해석을 실제로 확인, 0.0.0.0 바인딩(B104) — 사용자가 명시할 때만 경고와 함께 동작. scripts/의 os.system(B605)은 개발자가 직접 지정한 환경변수만 실행하는 테스트 도구로, 제품에 포함되어 실행되지 않습니다.",
+    "en": "Every warning was classified by checking its real execution path; none was a confirmed vulnerability. Main groups: running external tools (B603/B607) by design with argv arrays and allow-listed options and no shell; SQL string building (B608) only builds placeholder lists while values are bound parameters; XML parsing (B314) where Expat 2.10's amplification limit and unresolved external entities were tested; binding 0.0.0.0 (B104) only when the user sets it explicitly, with a warning. os.system in scripts/ (B605) is a developer test helper that runs only a command the developer sets in an environment variable; it is not run by the product."
+   },
+   "issues": {
+    "ko": "암호 실습 화면의 MD5·SHA-1 사용 경고(B324): 교육용 표시 전용이라 보안 용도가 아님을 코드에 명시했습니다.",
+    "en": "MD5/SHA-1 in the crypto lab (B324): display-only teaching use, now marked as non-security use in code."
+   },
+   "fix": {
+    "ko": "1.4.2에서 usedforsecurity=False 지정 후 재검사, 해당 경고 사라짐.",
+    "en": "Marked usedforsecurity=False in 1.4.2 and re-scanned; the warning is gone."
+   },
+   "untested": {
+    "ko": "JavaScript(app.js)와 Jinja 템플릿은 Bandit 대상이 아닙니다. 이 부분은 직접 검토(innerHTML 사용처 이스케이프, 자동 이스케이프 유지)와 DAST로 대신했습니다.",
+    "en": "JavaScript (app.js) and Jinja templates are outside Bandit. They were covered by manual review (escaping at innerHTML sinks, autoescape on) and by DAST instead."
+   }
+  },
+  {
+   "id": "sca",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "SCA · 의존성 취약점 검사",
+    "en": "SCA · dependency vulnerabilities"
+   },
+   "tools": [
+    {
+     "name": "pip-audit",
+     "version": "2.10.1",
+     "url": "https://github.com/pypa/pip-audit"
+    }
+   ],
+   "scope": {
+    "ko": "requirements.txt의 고정 버전과 실제 설치된 가상환경 패키지 전체.",
+    "en": "Pinned versions in requirements.txt and every package installed in the virtual environment."
+   },
+   "result": {
+    "ko": "알려진 취약점 0건(PyPI 권고 데이터베이스 기준, 검사 당일).",
+    "en": "0 known vulnerabilities (PyPI advisory database, on the day of the scan)."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "Kali가 제공하는 외부 보안 도구(nmap, nikto 등)와 운영체제 패키지는 이 검사의 범위가 아닙니다. 검사일 이후 공개된 취약점은 반영되지 않습니다.",
+    "en": "Kali's external security tools (nmap, nikto, ...) and OS packages are outside this check. Vulnerabilities published after the scan date are not reflected."
+   }
+  },
+  {
+   "id": "secret",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Secret Scanning · 인증정보 노출",
+    "en": "Secret scanning · exposed credentials"
+   },
+   "tools": [
+    {
+     "name": "Gitleaks",
+     "version": "8.30.1",
+     "url": "https://github.com/gitleaks/gitleaks"
+    }
+   ],
+   "scope": {
+    "ko": "Git 전체 이력(모든 커밋)과 현재 작업 트리.",
+    "en": "The whole Git history (every commit) and the current working tree."
+   },
+   "result": {
+    "ko": "노출된 비밀정보 0건. 최초 관리자 비밀번호는 첫 실행 때 한 번만 화면에 출력되고 저장소에 기록되지 않습니다.",
+    "en": "0 leaked secrets. The initial admin password is printed once on first run and never written to the repository."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "사용자 PC의 데이터 디렉터리(DB, 증거 파일)는 저장소 밖이라 검사 대상이 아닙니다.",
+    "en": "The user's data directory (database, evidence files) lives outside the repository and was not scanned."
+   }
+  },
+  {
+   "id": "dast",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "DAST · 실행 중인 웹/API 검사",
+    "en": "DAST · running web app and API"
+   },
+   "tools": [
+    {
+     "name": "OWASP ZAP",
+     "version": "2.17.0",
+     "url": "https://www.zaproxy.org/"
+    }
+   ],
+   "scope": {
+    "ko": "격리된 임시 인스턴스(127.0.0.1, 합성 데이터, 보안 도구가 없는 실행 경로)에 대해 실행했습니다. 수정 전: 로그인 전 스캔(요청 951건)과 로그인 후 스파이더·패시브·액티브 스캔(URL 552개, 요청 19,752건, 15분 제한). 수정 후(1.4.2): 로그인 후 재스캔(URL 1,980개, 요청 20,737건, 8분 제한). 로그아웃·비밀번호 변경·프로젝트 삭제는 제외했습니다.",
+    "en": "Run against an isolated scratch instance (127.0.0.1, synthetic data, no security tools on its path). Before the fixes: an unauthenticated scan (951 requests) and an authenticated spider, passive and active scan (552 URLs, 19,752 requests, 15-minute limit). After the fixes (1.4.2): an authenticated re-scan (1,980 URLs, 20,737 requests, 8-minute limit). Logout, password change and project delete were excluded."
+   },
+   "result": {
+    "ko": "높음 위험 경고 0건. 주입(SQL·명령)·XSS·경로 조작 등 액티브 스캔 규칙에서 확인된 취약점 없음. 중간·낮음 경고는 아래와 같이 분류했습니다.",
+    "en": "0 high-risk alerts. No confirmed injection (SQL, command), XSS or path manipulation in the active rules. Medium and low alerts were classified as below."
+   },
+   "issues": {
+    "ko": "실제 문제 2건: 로그인 화면 등 로그인 전 응답에 보안 헤더(CSP, 프레임 차단)가 빠져 있었음, CSP에 form-action·base-uri 지시자가 없었음. 오탐·설계: 확인 대화상자(method=dialog) 폼의 CSRF 토큰 부재, 학습 콘텐츠의 예시 사설 IP, 프로젝트 선택 쿠키(비밀 아님, 화면 스크립트가 바꿔야 함)의 HttpOnly 부재. 로그인 폼은 토큰 대신 출처(Origin) 확인으로 방어됨을 확인. 수용: 인라인 스타일 허용(style-src 'unsafe-inline').",
+    "en": "2 real issues: pre-login responses such as the login page lacked the security headers (CSP, framing block); the CSP had no form-action or base-uri directive. False positives or by design: no CSRF token on confirmation dialogs (method=dialog), example private IPs in learning content, no HttpOnly on the project-selection cookie (not a secret, the page script must change it). The login form is protected by an Origin check instead of a token (verified). Accepted: inline styles allowed (style-src 'unsafe-inline')."
+   },
+   "fix": {
+    "ko": "1.4.2에서 모든 응답에 같은 보안 헤더를 붙이고 CSP 지시자를 추가했습니다. 로그인 후 ZAP 재스캔에서 두 경고가 사라졌고, 로그인 전 응답(로그인 화면·리다이렉트·401·정적 파일)은 curl과 자동 테스트로 재확인했습니다.",
+    "en": "1.4.2 adds the same security headers to every response and the missing CSP directives. Both alerts are gone in the authenticated ZAP re-scan; pre-login responses (login page, redirects, 401, static files) were re-checked with curl and automated tests."
+   },
+   "untested": {
+    "ko": "수정 후 로그인 전 ZAP 전체 재스캔은 메모리 부족(1.9GB VM, 스왑 소진)으로 실행하지 못했습니다(해당 경고는 curl·테스트로 재확인). 액티브 스캔은 시간 제한 안에서만 돌렸고, 브라우저를 띄우는 DOM XSS 규칙은 같은 이유로 수정 후 재스캔에서 제외했습니다. 실제 도구 결과 화면을 대상으로 한 액티브 스캔은 하지 않았습니다.",
+    "en": "A full unauthenticated ZAP re-scan after the fixes could not run for lack of memory (1.9 GB VM, swap exhausted); those alerts were re-checked with curl and tests. Active scans ran only within their time limits, and the browser-based DOM XSS rule was left out of the re-scan for the same reason. Pages showing real tool results were not actively scanned."
+   }
+  },
+  {
+   "id": "malware",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Malware Scanning · 배포 파일 검사",
+    "en": "Malware scanning · release files"
+   },
+   "tools": [
+    {
+     "name": "ClamAV",
+     "version": "1.4.7",
+     "url": "https://www.clamav.net/"
+    }
+   ],
+   "scope": {
+    "ko": "현재 빌드의 배포 묶음(git archive)과 작업 트리 290개 파일(번들 글꼴·이미지·테스트 픽스처 포함). 메모리 부족으로 시그니처를 한 번에 올리지 못해 main·bytecode·daily(10묶음)로 나눠 같은 시그니처 전체(3,637,943개)를 적용했습니다. 시그니처는 검사 당일 최신.",
+    "en": "The current build's release bundle (git archive) and working tree, 290 files (bundled fonts, images and test fixtures included). Memory did not allow loading all signatures at once, so the same full set (3,637,943 signatures) was applied in parts: main, bytecode and daily (10 groups). Same-day signatures."
+   },
+   "result": {
+    "ko": "감염 파일 0건.",
+    "en": "0 infected files."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "시그니처 기반 검사이므로 알려지지 않은 악성코드는 탐지하지 못합니다. 설치 때 내려받는 Python 패키지는 SCA·해시 고정으로만 다룹니다.",
+    "en": "Signature-based, so unknown malware is not detected. Python packages downloaded at install time are covered only by SCA and pinned versions."
+   }
+  },
+  {
+   "id": "network",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Network Analysis · 외부 통신 분석",
+    "en": "Network analysis · outbound traffic"
+   },
+   "tools": [
+    {
+     "name": "TShark",
+     "version": "4.6.10",
+     "url": "https://www.wireshark.org/docs/man-pages/tshark.html"
+    },
+    {
+     "name": "strace",
+     "version": "7.3",
+     "url": "https://strace.io/"
+    }
+   ],
+   "scope": {
+    "ko": "KSC가 실습 대상(127.0.0.1)에 실제 도구를 실행하는 동안 외부 인터페이스를 캡처하고, KSC와 그 자식 프로세스의 모든 연결 시도를 기록해 대조했습니다.",
+    "en": "The external interface was captured while KSC ran real tools against a lab target (127.0.0.1), and every connection attempt by KSC and its child processes was recorded and compared."
+   },
+   "result": {
+    "ko": "KSC는 사용자가 지정한 대상 외에 어떤 외부 주소에도 연결하지 않았습니다(업데이트 확인·원격 측정·CDN 없음). 캡처된 외부 트래픽은 모두 같은 PC의 다른 프로그램 것이었습니다.",
+    "en": "KSC connected to nothing except the user's chosen target (no update checks, telemetry or CDN). All external traffic captured belonged to other programs on the same computer."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "원격 실습 VM을 대상으로 한 진단 중의 트래픽은 측정하지 않았습니다. 외부 도구(nuclei 템플릿 업데이트 등) 자체의 통신은 각 도구의 동작입니다.",
+    "en": "Traffic while assessing a remote lab VM was not measured. Network activity of the external tools themselves (e.g. nuclei template updates) belongs to those tools."
+   }
+  },
+  {
+   "id": "behavior",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Behavior Analysis · 프로세스·파일 행위",
+    "en": "Behavior analysis · processes and files"
+   },
+   "tools": [
+    {
+     "name": "strace",
+     "version": "7.3",
+     "url": "https://strace.io/"
+    }
+   ],
+   "scope": {
+    "ko": "실제 스캔·가져오기·실습·화면 이동을 하는 동안 KSC와 모든 자식 프로세스의 실행(execve)·연결·파일 열기를 추적했습니다.",
+    "en": "Process execution (execve), connections and file opens of KSC and every child process were traced during real scans, imports, labs and page views."
+   },
+   "result": {
+    "ko": "실행된 프로그램은 요청한 보안 도구와 환경 확인용 시스템 명령뿐이었고, KSC가 셸을 실행한 경우는 없었습니다(Kali의 nmap 실행 래퍼 스크립트만 셸로 동작, 인자 그대로 전달). 파일 쓰기는 데이터 디렉터리 안으로 한정됐고, 권한 상승 시도는 없었습니다.",
+    "en": "Only the requested security tools and system commands used for environment checks were executed, and KSC never started a shell (only Kali's own nmap wrapper script runs as a shell, passing the arguments unchanged). File writes stayed inside the data directory and there were no privilege-escalation attempts."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "모든 도구를 추적하지는 않았습니다(nmap·curl·sslscan·whatweb·tshark 등 대표 도구). 서버가 강제 종료(SIGKILL·전원 차단)될 때 남는 자식 프로세스는 정리할 수 없습니다.",
+    "en": "Not every tool was traced (representative ones: nmap, curl, sslscan, whatweb, tshark). Child processes cannot be cleaned up if the server is killed hard (SIGKILL, power loss)."
+   }
+  },
+  {
+   "id": "integrity",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Integrity Check · 무결성 검사",
+    "en": "Integrity check"
+   },
+   "tools": [
+    {
+     "name": "sha256sum",
+     "version": "GNU coreutils 9.12",
+     "url": "https://www.gnu.org/software/coreutils/"
+    }
+   ],
+   "scope": {
+    "ko": "저장소의 모든 추적 파일을 SHA256SUMS와 대조, 번들 글꼴은 원본 배포처 해시와 대조, 증거 파일은 저장 시 SHA-256 기록 후 재확인.",
+    "en": "Every tracked file against SHA256SUMS, bundled fonts against their upstream hashes, and evidence files re-checked against the SHA-256 recorded when they were stored."
+   },
+   "result": {
+    "ko": "불일치 0건.",
+    "en": "0 mismatches."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "SHA256SUMS에 서명이 없어 손상은 찾지만, 같은 저장소의 SHA256SUMS까지 고칠 수 있는 공격자의 변조는 막지 못합니다.",
+    "en": "SHA256SUMS is unsigned: it detects corruption but not tampering by someone who can also edit SHA256SUMS in the same repository."
+   }
+  },
+  {
+   "id": "input",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Input Validation · 입력·명령·경로 검증",
+    "en": "Input validation · input, commands and paths"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "url": "https://docs.pytest.org/"
+    }
+   ],
+   "scope": {
+    "ko": "대상·옵션 허용 목록, 명령 인자 주입, 업로드 파일 이름(., .., 경로 구분자, 제어 문자), 가져오기 파일 형식, 리다이렉트 경로, 화면 출력 이스케이프.",
+    "en": "Target and option allow-lists, argument injection, upload file names (., .., path separators, control characters), import formats, redirect paths, output escaping."
+   },
+   "result": {
+    "ko": "수정 후 모든 입력 검증 테스트 통과.",
+    "en": "All input-validation tests pass after the fixes."
+   },
+   "issues": {
+    "ko": "실제 문제 2건: 업로드 파일 이름이 '.'이면 증거 저장 위치가 폴더 자체가 되어, 그 프로젝트를 지울 때 모든 프로젝트의 증거 파일이 함께 지워질 수 있었음(중간). 이전 화면으로 돌아가는 리다이렉트가 '//'로 시작하는 경로를 그대로 사용해 다른 사이트로 보낼 수 있었음(낮음, 출처 확인 때문에 실제 악용은 어려움).",
+    "en": "2 real issues: an upload named '.' made the evidence location the folder itself, so deleting that project could delete every project's evidence (medium). The return-to-previous-page redirect accepted paths starting with '//', which leave the site (low; the origin check makes real abuse hard)."
+   },
+   "fix": {
+    "ko": "1.4.2에서 점으로만 된 이름을 안전한 이름으로 바꾸고, 삭제는 항목별 폴더에만 허용하며, 사이트 밖으로 나가는 리다이렉트를 막았습니다. 수정 전에 실패하는 회귀 테스트로 확인했습니다.",
+    "en": "1.4.2 renames dot-only names, allows deletion only of per-item folders and blocks redirects that leave the site, confirmed by regression tests that failed before the fix."
+   },
+   "untested": {
+    "ko": "퍼징(무작위 입력 대량 생성)은 하지 않았습니다. 실제 DNS 재바인딩 공격은 재현하지 않았습니다(실행 직전 재확인 코드는 테스트로만 확인).",
+    "en": "No fuzzing. A real DNS-rebinding attack was not reproduced (the pre-execution re-check is covered by tests only)."
+   }
+  },
+  {
+   "id": "access",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "Access Control · 인증·인가·권한 통제",
+    "en": "Access control · authentication and authorization"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "url": "https://docs.pytest.org/"
+    },
+    {
+     "name": "curl",
+     "version": "8.23.0",
+     "url": "https://curl.se/"
+    }
+   ],
+   "scope": {
+    "ko": "등록된 모든 경로를 자동으로 나열해 로그인 없이 접근, CSRF 토큰 없음·잘못된 토큰·다른 출처 요청을 각각 시도. 세션 쿠키 속성, 비밀번호 변경 시 세션 종료, 최초 비밀번호 변경 강제.",
+    "en": "Every registered route is enumerated automatically and tried without login, and every state-changing route without a CSRF token, with a wrong token and from another origin. Session cookie flags, session revocation on password change, forced first password change."
+   },
+   "result": {
+    "ko": "로그인 없이 열리는 경로는 로그인 화면과 정적 파일뿐. 상태를 바꾸는 모든 요청이 토큰·출처 확인에서 거부됨. 세션 쿠키는 HttpOnly·SameSite=Strict.",
+    "en": "Only the login page and static files open without login. Every state-changing request is refused without a valid token and origin. The session cookie is HttpOnly and SameSite=Strict."
+   },
+   "issues": {
+    "ko": "1.4.1 감사에서 비밀번호 변경 후 다른 세션 유지, 최초 비밀번호 변경 전 상태 변경 가능 문제를 찾아 수정했습니다.",
+    "en": "The 1.4.1 audit found and fixed: other sessions survived a password change; state changes were possible before the first password change."
+   },
+   "fix": {
+    "ko": "1.4.1 수정, 1.4.2 전체 경로 테스트로 재확인.",
+    "en": "Fixed in 1.4.1, re-confirmed in 1.4.2 by the all-routes tests."
+   },
+   "untested": {
+    "ko": "단일 관리자 계정 구조라 사용자 간 권한 분리(역할)는 해당 없음. 로그인 시도 횟수 제한은 없음(아래 제품 특화 항목 참고).",
+    "en": "Single admin account, so per-user roles do not apply. No login attempt limit (see the product-specific checks)."
+   }
+  }
+ ],
+ "product_checks": [
+  {
+   "id": "scope-enforce",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "스캔 범위 강제",
+    "en": "Scan scope enforcement"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "기본 거부, 범위 밖 대상 거부, 미리보기와 실행 직전 두 번 확인(DNS 재조회), URL 범위는 그 출처(scheme·host·port)만 허용.",
+    "en": "Default deny, out-of-scope targets refused, checked at preview and again right before execution (DNS re-resolved), URL entries allow only their origin (scheme, host, port)."
+   },
+   "result": {
+    "ko": "범위 밖 대상은 실행되지 않음을 테스트로 확인.",
+    "en": "Tests confirm out-of-scope targets never run."
+   },
+   "issues": {
+    "ko": "1.4.1 감사에서 URL 범위가 같은 호스트의 모든 포트를 허용하던 문제(높음)를 찾아 수정.",
+    "en": "The 1.4.1 audit found and fixed URL entries allowing every port of the same host (high)."
+   },
+   "fix": {
+    "ko": "1.4.1 수정·재검증.",
+    "en": "Fixed and re-verified in 1.4.1."
+   },
+   "untested": {
+    "ko": "실제 DNS 재바인딩 공격은 재현하지 않았습니다.",
+    "en": "A real DNS-rebinding attack was not reproduced."
+   }
+  },
+  {
+   "id": "exec-argv",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "도구 실행 방식(셸 없음·옵션 허용 목록)",
+    "en": "Tool execution (no shell, allow-listed options)"
+   },
+   "tools": [
+    {
+     "name": "strace",
+     "version": "7.3",
+     "url": ""
+    },
+    {
+     "name": "Bandit",
+     "version": "1.9.4",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "명령은 argv 배열로만 실행, 자유 입력 옵션 없음, 화면에 보이는 명령과 실제 실행 명령의 일치.",
+    "en": "Commands run only as argv arrays, no free-text options, and the command shown on screen equals the one executed."
+   },
+   "result": {
+    "ko": "셸 실행 없음(strace), 셸 사용 코드 없음(Bandit), 미리보기와 실제 실행 명령 일치(브라우저 회귀 검사).",
+    "en": "No shell started (strace), no shell-using code (Bandit), preview equals executed command (browser regression)."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "외부 도구 자체의 취약점은 이 제품의 검증 범위가 아닙니다.",
+    "en": "Vulnerabilities inside the external tools are outside this product's verification."
+   }
+  },
+  {
+   "id": "no-root",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "root 없이 실행",
+    "en": "Runs without root"
+   },
+   "tools": [
+    {
+     "name": "strace",
+     "version": "7.3",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "웹 프로세스와 자식 프로세스의 사용자, sudo·권한 상승 사용 여부.",
+    "en": "The user of the web process and its children, any sudo or privilege escalation."
+   },
+   "result": {
+    "ko": "일반 사용자로만 실행, sudo·setuid 사용 없음. 원시 패킷 스캔은 Kali가 nmap에 이미 준 권한(cap_net_raw)만 사용.",
+    "en": "Runs as a normal user only, no sudo or setuid. Raw-packet scans use only the capability Kali already grants nmap (cap_net_raw)."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "Kali 외 배포판, 컨테이너 안 실행 환경의 권한 구성은 확인하지 않았습니다.",
+    "en": "Privilege setups on distributions other than Kali or inside containers were not checked."
+   }
+  },
+  {
+   "id": "evidence-data",
+   "status": "PASS",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "결과·증거 데이터 보호",
+    "en": "Result and evidence data"
+   },
+   "tools": [
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "url": ""
+    },
+    {
+     "name": "sha256sum",
+     "version": "GNU coreutils 9.12",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "증거 파일 SHA-256 기록·읽기 전용 보관·재확인, 프로젝트 삭제 시 그 프로젝트 데이터만 삭제, 보고서의 실데이터/샘플 구분.",
+    "en": "Evidence SHA-256 recorded, stored read-only and re-checked; deleting a project removes only that project's data; real versus sample data in reports."
+   },
+   "result": {
+    "ko": "수정 후 다른 프로젝트의 증거가 지워지지 않음을 테스트로 확인.",
+    "en": "After the fix, tests confirm other projects' evidence is never removed."
+   },
+   "issues": {
+    "ko": "업로드 이름 '.' 문제(중간, 위 입력 검증 항목)와 1.4.1의 삭제 후 파일 잔존 문제.",
+    "en": "The '.' upload-name issue (medium, see input validation) and files left after delete in 1.4.1."
+   },
+   "fix": {
+    "ko": "1.4.1·1.4.2에서 수정·재검사.",
+    "en": "Fixed and re-tested in 1.4.1 and 1.4.2."
+   },
+   "untested": {
+    "ko": "데이터베이스와 증거 파일은 암호화하지 않고 사용자 홈의 파일 권한에 의존합니다.",
+    "en": "The database and evidence files are not encrypted; they rely on file permissions in the user's home."
+   }
+  },
+  {
+   "id": "login-limit",
+   "status": "ACCEPTED RISK",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "로그인 시도 제한",
+    "en": "Login attempt limiting"
+   },
+   "tools": [
+    {
+     "name": "직접 검토 · manual review",
+     "version": "1.4.2",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "반복 로그인 시도에 대한 제한·지연 여부.",
+    "en": "Whether repeated login attempts are limited or slowed."
+   },
+   "result": {
+    "ko": "횟수 제한은 없습니다. 기본 127.0.0.1 바인딩, 무작위 초기 비밀번호, 느린 해시(scrypt), 최소 10자 비밀번호로 위험을 낮춘 상태에서 수용했습니다.",
+    "en": "There is no attempt limit. Accepted given the default 127.0.0.1 binding, a random initial password, a slow hash (scrypt) and a 10-character minimum."
+   },
+   "issues": {
+    "ko": "LAN에 공개(KSC_BIND=0.0.0.0)하면 같은 네트워크에서 비밀번호 대입 시도가 가능합니다.",
+    "en": "When exposed on a LAN (KSC_BIND=0.0.0.0), password guessing from the same network is possible."
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "LAN 공개 상태에서 실제 대입 공격 속도는 측정하지 않았습니다.",
+    "en": "Real guessing speed with LAN exposure was not measured."
+   }
+  },
+  {
+   "id": "lan-tls",
+   "status": "ACCEPTED RISK",
+   "date": "2026-12-09",
+   "name": {
+    "ko": "LAN 공개 시 전송 암호화",
+    "en": "Transport encryption on a LAN"
+   },
+   "tools": [
+    {
+     "name": "직접 검토 · manual review",
+     "version": "1.4.2",
+     "url": ""
+    }
+   ],
+   "scope": {
+    "ko": "KSC_BIND로 LAN에 공개할 때 HTTPS 제공 여부.",
+    "en": "Whether HTTPS is offered when exposed on a LAN with KSC_BIND."
+   },
+   "result": {
+    "ko": "KSC는 HTTP만 제공합니다. 기본값(127.0.0.1)에서는 통신이 PC 밖으로 나가지 않으며, LAN 공개 시 시작 화면에 경고를 출력합니다.",
+    "en": "KSC serves HTTP only. With the default (127.0.0.1) traffic never leaves the computer; exposing it on a LAN prints a warning at start."
+   },
+   "issues": {
+    "ko": "LAN 공개 시 비밀번호와 진단 결과가 평문으로 전송됩니다. 필요하면 앞단에 TLS 리버스 프록시를 두세요.",
+    "en": "On a LAN, passwords and results travel in plain text. Put a TLS reverse proxy in front if you need this."
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "TLS 리버스 프록시 구성은 이 제품의 검증 범위 밖입니다.",
+    "en": "TLS reverse-proxy setups are outside this product's verification."
+   }
+  },
+  {
+   "id": "remote-lab",
+   "status": "NOT TESTED",
+   "date": "",
+   "name": {
+    "ko": "원격 실습 VM 대상 진단",
+    "en": "Assessing a remote lab VM"
+   },
+   "tools": [],
+   "scope": {
+    "ko": "다른 호스트(원격 실습 VM)를 대상으로 한 실제 진단 흐름.",
+    "en": "The real assessment flow against another host (a remote lab VM)."
+   },
+   "result": {
+    "ko": "허가된 원격 실습 VM이 준비되지 않아 수행하지 않았습니다. 모든 실측은 같은 PC(127.0.0.1)의 실습 대상으로 했습니다.",
+    "en": "Not done: no authorized remote lab VM was available. All measurements used a lab target on the same computer (127.0.0.1)."
+   },
+   "issues": {
+    "ko": "",
+    "en": ""
+   },
+   "fix": {
+    "ko": "",
+    "en": ""
+   },
+   "untested": {
+    "ko": "이 항목 전체.",
+    "en": "This whole item."
+   }
+  }
+ ],
+ "findings": [
+  {
+   "id": "SEC-01",
+   "severity": "medium",
+   "state": "fixed",
+   "fixed_in": "1.4.2",
+   "retest": "PASS",
+   "type": {
+    "ko": "업로드 파일 이름 검증",
+    "en": "Upload file name validation"
+   },
+   "risk": {
+    "ko": "특정 이름으로 올린 파일 때문에 프로젝트 하나를 지울 때 다른 프로젝트의 증거 파일까지 지워질 수 있었습니다.",
+    "en": "A file uploaded under a particular name could make deleting one project remove other projects' evidence."
+   },
+   "limits": {
+    "ko": "1.4.1 이전에 그런 이름으로 저장된 기록이 있어도 삭제는 항목별 폴더로만 제한됩니다.",
+    "en": "Even for records stored that way before 1.4.2, deletion is limited to per-item folders."
+   }
+  },
+  {
+   "id": "SEC-02",
+   "severity": "low",
+   "state": "fixed",
+   "fixed_in": "1.4.2",
+   "retest": "PASS",
+   "type": {
+    "ko": "열린 리다이렉트",
+    "en": "Open redirect"
+   },
+   "risk": {
+    "ko": "'이전 화면으로 돌아가기'가 다른 사이트 주소로 이동할 수 있었습니다. 출처 확인 때문에 실제 악용은 어려웠습니다.",
+    "en": "'Return to the previous page' could move to another site. The origin check made real abuse hard."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "SEC-03",
+   "severity": "low",
+   "state": "fixed",
+   "fixed_in": "1.4.2",
+   "retest": "PASS",
+   "type": {
+    "ko": "로그인 전 응답의 보안 헤더 누락",
+    "en": "Missing security headers before login"
+   },
+   "risk": {
+    "ko": "로그인 화면을 다른 사이트가 프레임에 넣을 수 있었습니다(클릭재킹).",
+    "en": "Another site could frame the login page (clickjacking)."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "SEC-04",
+   "severity": "low",
+   "state": "fixed",
+   "fixed_in": "1.4.2",
+   "retest": "PASS",
+   "type": {
+    "ko": "CSP 지시자 누락(form-action, base-uri)",
+    "en": "Missing CSP directives (form-action, base-uri)"
+   },
+   "risk": {
+    "ko": "다른 결함과 결합될 때 폼 전송 대상이나 기준 URL을 바꿀 여지가 있었습니다.",
+    "en": "Combined with another flaw, form targets or the base URL could have been changed."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "SEC-05",
+   "severity": "low",
+   "state": "accepted",
+   "state_status": "ACCEPTED RISK",
+   "fixed_in": "",
+   "retest": "ACCEPTED RISK",
+   "type": {
+    "ko": "CSP 인라인 스타일 허용",
+    "en": "CSP allows inline styles"
+   },
+   "risk": {
+    "ko": "스크립트는 자기 파일만 허용하지만, 화면 배치용 인라인 스타일은 허용합니다. 스타일 주입만으로는 스크립트 실행이 불가능합니다.",
+    "en": "Scripts are limited to the app's own files, but inline styles used for layout are allowed. Style injection alone cannot run script."
+   },
+   "limits": {
+    "ko": "템플릿의 인라인 스타일을 모두 CSS로 옮기면 제거할 수 있습니다.",
+    "en": "Removable by moving every inline style in the templates into CSS."
+   }
+  },
+  {
+   "id": "AUD-01",
+   "severity": "high",
+   "state": "fixed",
+   "fixed_in": "1.4.1",
+   "retest": "PASS",
+   "type": {
+    "ko": "스캔 범위 과다 허용",
+    "en": "Scan scope too broad"
+   },
+   "risk": {
+    "ko": "URL 하나를 범위에 넣으면 같은 호스트의 모든 포트 스캔이 허용됐습니다.",
+    "en": "Adding one URL to the scope allowed scanning every port of that host."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "AUD-02",
+   "severity": "medium",
+   "state": "fixed",
+   "fixed_in": "1.4.1",
+   "retest": "PASS",
+   "type": {
+    "ko": "서버 종료 후 스캔 지속",
+    "en": "Scans continued after server stop"
+   },
+   "risk": {
+    "ko": "서버를 멈춰도 실행 중이던 스캔이 계속 대상에 요청을 보냈습니다.",
+    "en": "Running scans kept sending traffic to the target after the server stopped."
+   },
+   "limits": {
+    "ko": "강제 종료(SIGKILL·전원 차단) 때는 정리할 수 없습니다.",
+    "en": "Not possible after a hard kill (SIGKILL, power loss)."
+   }
+  },
+  {
+   "id": "AUD-06",
+   "severity": "medium",
+   "state": "fixed",
+   "fixed_in": "1.4.1",
+   "retest": "PASS",
+   "type": {
+    "ko": "삭제 후 데이터 잔존",
+    "en": "Data left after delete"
+   },
+   "risk": {
+    "ko": "프로젝트를 지워도 원본 출력·패킷 캡처 같은 결과 파일이 남았습니다.",
+    "en": "Raw outputs and packet captures remained after a project was deleted."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "AUD-08",
+   "severity": "low",
+   "state": "fixed",
+   "fixed_in": "1.4.1",
+   "retest": "PASS",
+   "type": {
+    "ko": "비밀번호 변경 후 세션 유지",
+    "en": "Sessions kept after password change"
+   },
+   "risk": {
+    "ko": "비밀번호를 바꿔도 다른 곳의 로그인이 유지됐습니다.",
+    "en": "Other logins stayed valid after a password change."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "AUD-09",
+   "severity": "low",
+   "state": "fixed",
+   "fixed_in": "1.4.1",
+   "retest": "PASS",
+   "type": {
+    "ko": "최초 비밀번호 변경 강제 우회",
+    "en": "First password change could be skipped"
+   },
+   "risk": {
+    "ko": "최초 비밀번호를 바꾸기 전에도 프로젝트 생성 같은 변경 요청이 가능했습니다.",
+    "en": "Changes such as creating a project were possible before the first password change."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "AUD-13",
+   "severity": "low",
+   "state": "accepted",
+   "state_status": "ACCEPTED RISK",
+   "fixed_in": "",
+   "retest": "ACCEPTED RISK",
+   "type": {
+    "ko": "조작된 요청의 오류 형식",
+    "en": "Error format for crafted requests"
+   },
+   "risk": {
+    "ko": "화면을 거치지 않은 조작 요청에는 프레임워크 기본 오류(JSON)가 나옵니다. 내부 정보는 포함되지 않습니다.",
+    "en": "Crafted requests that bypass the UI get the framework's default error (JSON). No internal details are included."
+   },
+   "limits": {
+    "ko": "",
+    "en": ""
+   }
+  }
+ ],
+ "limits": [
+  {
+   "ko": "이 기록은 표시된 검증 빌드에만 해당합니다. 지금 실행 중인 빌드가 다르면 화면 위에 경고가 나옵니다.",
+   "en": "This record applies only to the verified build shown. If the running build differs, a warning appears at the top."
+  },
+  {
+   "ko": "모든 실측은 메모리 1.9GB의 단일 Kali VM에서, 같은 PC(127.0.0.1)의 실습 대상으로 했습니다.",
+   "en": "All measurements ran on one Kali VM with 1.9 GB memory, against lab targets on the same computer (127.0.0.1)."
+  },
+  {
+   "ko": "OpenVAS·PingCastle·Suricata·airodump 결과 가져오기는 공개 형식 예시 데이터로만 검증했습니다.",
+   "en": "OpenVAS, PingCastle, Suricata and airodump imports were verified only with public sample-format data."
+  },
+  {
+   "ko": "외부 침투 테스트(제3자)와 코드 서명은 하지 않았습니다.",
+   "en": "No third-party penetration test and no code signing."
+  },
+  {
+   "ko": "검사 결과는 검사 당일 기준입니다. 이후 공개되는 의존성 취약점은 다시 검사해야 반영됩니다.",
+   "en": "Results are as of the scan date. Dependency vulnerabilities published later need a new scan."
+  }
+ ]
+}

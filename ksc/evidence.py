@@ -38,7 +38,8 @@ def _file(args, path) -> str:
 
 def store(project_id, name, src: Path, source, actor) -> dict:
     """Move a file into the evidence store read-only and record its intake hash."""
-    name = SAFE.sub("_", os.path.basename(name or "evidence"))[:120] or "evidence"
+    # "." / ".." would turn the destination into a directory (the evidence/<id> folder itself or the whole store)
+    name = SAFE.sub("_", os.path.basename(name or "")).lstrip(".")[:120] or "evidence"
     eid = db.run("INSERT INTO evidence(project_id,name,created,actor,source) VALUES(?,?,?,?,?)", project_id, name, time.time(), actor, source)
     dest = db.DATA_DIR / "evidence" / str(eid) / name
     dest.parent.mkdir(parents=True, exist_ok=True)

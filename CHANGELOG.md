@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2 — 2026-12-10 (Security Assurance & Trust Center — 기능 추가 없음, 보안 검증·수정·공개)
+- 보안 검증 10개 분야 실행: Bandit, pip-audit, Gitleaks, OWASP ZAP, ClamAV, TShark, strace, SHA-256, pytest(전 경로 인증·CSRF·입력) — `docs/SECURITY_ASSURANCE_REPORT.md`
+- 보안(Medium) SEC-01: 업로드 이름 `.`/`..`이 증거 폴더 자체를 가리켜, 프로젝트 삭제 시 모든 프로젝트의 증거가 지워질 수 있던 문제. 삭제는 항목별 폴더로만 제한
+- 보안(Low) SEC-02 Referer 기반 리다이렉트가 `//`로 사이트 밖 이동, SEC-03 로그인 전 응답에 보안 헤더 누락(로그인 화면 프레임 삽입), SEC-04 CSP `form-action`·`base-uri` 추가
+- 교육용 MD5·SHA-1에 `usedforsecurity=False` 명시
+- 관리 → **보안 검증 · Security & Trust** 화면(`/trust`): 검증 빌드 지문과 실행 중 빌드 비교(다르면 경고), 상태별 개수(미검사는 통과로 세지 않음), 10개 분야·제품 특화 검증 세부, 보완 이력, 한계.
+  데이터는 비식별 `ksc/content/trust.json`, 공개 보고서 `docs/SECURITY_AND_TRUST.md`는 같은 JSON에서 생성(`scripts/trust_md.py`, 테스트로 일치 확인)
+- `scripts/security_scan.sh`: 자동 검사 재실행(증거는 저장소 밖)
+- 테스트 124개 추가(`tests/test_security.py`, `tests/test_trust.py`), 기존 테스트의 순서 의존 결함 2건 수정
+
 ## 1.4.1 — 2026-12-09 (기능 실증 감사·결함 수정 — 기능 추가 없음)
 - 감사: 70개 기능을 실제 도구·실습 대상(127.0.0.1)으로 6단계 검증, 원본 출력과 화면/DB 대조 — `docs/verification/`
 - 보안(High): URL 범위 항목이 그 출처(scheme·host·port)만 허용하도록 수정. 이전에는 같은 호스트의 모든 포트·Nmap 전체 스캔을 허용
