@@ -11,7 +11,7 @@ Version: see `VERSION` · Updated: 2026-12-10
 | 03 | Enterprise UI/UX Redesign | Completed (1.4.0) |
 | 04 | Deep Functional Audit & Remediation | Completed (1.4.1) |
 | 05 | Security Assurance & Trust Center | Completed (1.4.2) |
-| 06 | Stable Baseline Release | In Progress (v1.4.2) |
+| 06 | Stable Baseline Release | Completed (v1.4.2, 2026-12-10 GitHub 공개) |
 | 07 | AI Agent Boarding (Claude Code·Codex) | Planned |
 | 08 | Red Team / Blue Team Integration Validation (FAC Aegis 연동) | Planned |
 | 09 | Final Security & Regression | Planned |
